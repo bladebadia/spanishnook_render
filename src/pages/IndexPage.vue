@@ -13,14 +13,17 @@
     />
 
     <section class="sn-contenedor ini-cabecera">
-      <h1 class="ini-h1">{{ t('indexeUnLugarDonde') }}</h1>
-      <p class="ini-entrada ini-entrada--larga">{{ t('indexAprenderEspañolPuede') }}</p>
+      <h1 class="ini-h1" data-anim-hero>{{ t('indexeUnLugarDonde') }}</h1>
+      <p class="ini-entrada ini-entrada--larga" data-anim-hero>
+        {{ t('indexAprenderEspañolPuede') }}
+      </p>
       <q-btn
         color="primary"
         unelevated
         no-caps
         size="lg"
         class="ini-boton q-mt-lg"
+        data-anim-hero
         :label="t('indexCreaTuEspacio')"
         @click="handleCreaTuEspacio"
       />
@@ -29,7 +32,7 @@
     <!-- 2. Descubre nuestras clases (ilustración de la sillita) y qué encontrarás -->
     <section class="ini-seccion ini-seccion--pegada">
       <div class="sn-contenedor ini-descubre">
-        <article class="ini-descubre__tarjeta">
+        <article class="ini-descubre__tarjeta" data-anim="subir">
           <img
             class="ini-descubre__img"
             src="/img/web/inicio_principal_OK.webp"
@@ -48,8 +51,8 @@
           />
         </article>
         <div>
-          <h2 class="ini-h2">{{ t('indexQueEncontraras') }}</h2>
-          <ul class="ini-ventajas">
+          <h2 class="ini-h2" data-anim="subir">{{ t('indexQueEncontraras') }}</h2>
+          <ul class="ini-ventajas" data-anim-grupo>
             <li v-for="v in ventajas" :key="v.texto">
               <q-icon :name="v.icono" class="ini-ventajas__icono" />
               <span>{{ v.texto }}</span>
@@ -62,8 +65,8 @@
     <!-- 3. Diferentes caminos: individuales, grupos y packs -->
     <section class="ini-seccion ini-seccion--papel">
       <div class="sn-contenedor">
-        <h2 class="ini-h2 ini-h2--centro">{{ t('indexDiferentesCaminos') }}</h2>
-        <div class="ini-ofertas">
+        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexDiferentesCaminos') }}</h2>
+        <div class="ini-ofertas" data-anim-grupo>
           <router-link
             v-for="oferta in ofertas"
             :key="oferta.titulo"
@@ -91,15 +94,14 @@
     <!-- 4. Opiniones -->
     <section class="ini-seccion">
       <div class="sn-contenedor">
-        <p class="ini-antetitulo ini-antetitulo--centro">{{ t('indexOpinionesVerificadas') }}</p>
-        <h2 class="ini-h2 ini-h2--centro">{{ t('indexConoceExperiencias') }}</h2>
+        <p class="ini-antetitulo ini-antetitulo--centro" data-anim="subir">
+          {{ t('indexOpinionesVerificadas') }}
+        </p>
+        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexConoceExperiencias') }}</h2>
 
-        <div class="carousel-container">
+        <div class="carousel-container" data-anim="subir">
           <div v-if="cargandoOpiniones" class="ini-opiniones-cargando" aria-hidden="true" />
-          <div
-            v-else-if="todasLasOpiniones.length === 0"
-            class="text-center q-pa-xl text-grey-7"
-          >
+          <div v-else-if="todasLasOpiniones.length === 0" class="text-center q-pa-xl text-grey-7">
             {{ t('indexSeElPrimeroEnOpinar') }}
           </div>
           <q-carousel
@@ -159,7 +161,7 @@
 
     <!-- 5. Test de nivel -->
     <section class="degradado-fondo">
-      <div class="sn-bloque-test">
+      <div class="sn-bloque-test" data-anim="escala">
         <h2 class="sn-bloque-test__titulo">{{ t('indexDescubreTuPunto') }}</h2>
         <p class="sn-bloque-test__texto">{{ t('indexEnSolo') }}</p>
         <q-btn
@@ -200,7 +202,10 @@
             class="column flex-center q-px-xl"
           >
             <q-card class="carta-contenido">
-              <q-img :src="cuaderno.imagen_portada || '/img/Logo_rectangular_320.png'" height="200px">
+              <q-img
+                :src="cuaderno.imagen_portada || '/img/Logo_rectangular_320.png'"
+                height="200px"
+              >
                 <div
                   class="ini-material__precio"
                   :class="{ 'ini-material__precio--gratis': !cuaderno.precio }"
@@ -210,7 +215,9 @@
               </q-img>
               <q-card-section class="col-grow text-center q-pa-md flex column justify-center">
                 <div class="text-h6 text-weight-bold q-mb-sm" style="line-height: 1.2">
-                  {{ locale === 'en-US' && cuaderno.titulo_en ? cuaderno.titulo_en : cuaderno.titulo }}
+                  {{
+                    locale === 'en-US' && cuaderno.titulo_en ? cuaderno.titulo_en : cuaderno.titulo
+                  }}
                 </div>
                 <div class="text-body2 text-grey-8 ellipsis-3-lines">
                   {{
@@ -242,15 +249,18 @@
       <div class="sn-contenedor ini-quien">
         <img
           class="ini-quien__foto"
+          data-anim="escala"
           src="/img/paula-perfil-inicio.webp"
           alt="Paula, SpanishNook"
           loading="lazy"
         />
-        <div>
+        <div data-anim-grupo>
           <h2 class="ini-h2">{{ t('indexQuienHayDetras') }}</h2>
           <p class="ini-parrafo">{{ t('indexDetrasDeSpanishnook1') }}</p>
           <p class="ini-parrafo">{{ t('indexDetrasDeSpanishnook2') }}</p>
-          <p class="ini-parrafo"><strong>{{ t('indexDetrasDeSpanishnook3') }}</strong></p>
+          <p class="ini-parrafo">
+            <strong>{{ t('indexDetrasDeSpanishnook3') }}</strong>
+          </p>
           <q-btn
             outline
             color="primary"
@@ -266,8 +276,8 @@
     <!-- 8. Preguntas frecuentes -->
     <section class="ini-seccion">
       <div class="sn-contenedor ini-faq">
-        <h2 class="ini-h2 ini-h2--centro">{{ t('indexPreguntasFrecuentes') }}</h2>
-        <div class="ini-faq__lista">
+        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexPreguntasFrecuentes') }}</h2>
+        <div class="ini-faq__lista" data-anim-grupo>
           <q-expansion-item
             v-for="p in preguntas"
             :key="p.pregunta"
@@ -282,7 +292,7 @@
 
     <!-- 9. Contacto -->
     <section class="ini-seccion ini-seccion--papel">
-      <div class="sn-contenedor ini-contacto">
+      <div class="sn-contenedor ini-contacto" data-anim-grupo>
         <h2 class="ini-h2 ini-h2--centro">{{ t('indexAunTienesDudas') }}</h2>
         <p class="ini-entrada">{{ t('indexEstamosAlOtroLado') }}</p>
         <q-btn
@@ -399,6 +409,7 @@ import { useMeta } from 'quasar';
 import '../css/pages/IndexPage.css';
 import '../css/pages/EstilosGenerales.css';
 import OpinioneVerificadas from '../components/OpinioneVerificadas.vue';
+import { useAnimaciones } from 'src/composables/useAnimaciones';
 // Calculamos el estilo de forma consistente
 const customStyleFn = () => {
   // Ignoramos el offset que Quasar calcula y usamos nuestro valor fijo
@@ -526,6 +537,38 @@ const router = useRouter();
 const $q = useQuasar();
 const { user } = useAuth();
 
+// Animaciones (GSAP): las marcadas con data-anim en la plantilla y dos efectos propios
+useAnimaciones(
+  () => document.querySelector<HTMLElement>('.ini-pagina'),
+  (gsap, _st, raiz) => {
+    // Banner: entra con un zoom lento y se desplaza más despacio que el scroll
+    const banner = raiz.querySelector<HTMLElement>('.sn-hero-banner');
+    const fondo = banner?.querySelector<HTMLElement>('.q-img__container') ?? null;
+    if (banner && fondo) {
+      gsap.fromTo(fondo, { scale: 1.18 }, { scale: 1.06, duration: 1.8, ease: 'power2.out' });
+      gsap.to(fondo, {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: { trigger: banner, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }
+    // La sillita gira un poco mientras pasa por la pantalla
+    const sillita = raiz.querySelector('.ini-descubre__img');
+    if (sillita) {
+      gsap.fromTo(
+        sillita,
+        { rotation: -8, y: 24 },
+        {
+          rotation: 5,
+          y: -16,
+          ease: 'none',
+          scrollTrigger: { trigger: sillita, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      );
+    }
+  },
+);
+
 // 1. Añadimos el inglés a la plantilla
 interface CuadernoCarrusel {
   id: number;
@@ -561,8 +604,7 @@ const fetchCuadernosInicio = async () => {
   }
 };
 
-const defaultAvatar =
-  '/img/web/Logotexto_circ.webp';
+const defaultAvatar = '/img/web/Logotexto_circ.webp';
 
 // Estados para los diálogos
 const showLoginDialog = ref(false);
@@ -733,7 +775,6 @@ onMounted(async () => {
   await Promise.all([fetchOpiniones(), fetchCuadernosInicio()]);
   cargandoOpiniones.value = false;
 });
-
 </script>
 
 <style scoped>

@@ -429,3 +429,9 @@ a:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+// Animaciones (useAnimaciones): cabeceras ocultas hasta que GSAP las hace entrar.
+// La clase la pone un script en index.html y se quita sola a los 4 s si algo falla.
+.sn-anima [data-anim-hero] {
+  visibility: hidden;
+}
