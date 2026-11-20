@@ -127,10 +127,13 @@
             animated
             infinite
             control-color="primary"
-            :autoplay="6000"
+            :autoplay="pausaOpiniones ? false : tiempoLectura"
             :arrows="$q.screen.gt.sm"
-            height="300px"
+            height="auto"
             class="opinions-carousel bg-transparent"
+            @mouseenter="pausaOpiniones = true"
+            @mouseleave="pausaOpiniones = false"
+            @touchstart.passive="pausaOpiniones = true"
           >
             <q-carousel-slide
               v-for="(opinion, index) in todasLasOpiniones"
@@ -491,6 +494,14 @@ useMeta(() => ({
 }));
 
 const currentSlide = ref(0);
+// Carrusel de opiniones: cada una se queda el tiempo de leerla (unas 3,5 palabras por
+// segundo, mínimo 9 s) y se para mientras el ratón está encima o tras tocarlo en el móvil
+const pausaOpiniones = ref(false);
+const tiempoLectura = computed(() => {
+  const texto = todasLasOpiniones.value[currentSlide.value]?.comment ?? '';
+  const palabras = texto.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(9000, Math.round((palabras / 3.5) * 1000) + 3000);
+});
 
 // "Crea tu espacio": al área personal si hay sesión, si no a registrarse
 const handleCreaTuEspacio = () => {

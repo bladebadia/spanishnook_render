@@ -245,3 +245,12 @@
     min-height: 12px;
   }
 }
+
+/* Carrusel de opiniones: la altura sigue a la opinión (sin barra de scroll dentro) */
+.opinions-carousel {
+  min-height: 300px;
+}
+.opinions-carousel .q-carousel__slide {
+  overflow: visible;
+  padding-block: 8px 16px;
+}
