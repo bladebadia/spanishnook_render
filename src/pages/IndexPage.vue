@@ -51,7 +51,7 @@
           />
         </article>
         <div>
-          <h2 class="ini-h2" data-anim="subir">{{ t('indexQueEncontraras') }}</h2>
+          <h2 class="ini-h2" data-anim="titulo">{{ t('indexQueEncontraras') }}</h2>
           <ul class="ini-ventajas" data-anim-grupo>
             <li v-for="v in ventajas" :key="v.texto">
               <q-icon :name="v.icono" class="ini-ventajas__icono" />
@@ -65,7 +65,7 @@
     <!-- 3. Diferentes caminos: individuales, grupos y packs -->
     <section class="ini-seccion ini-seccion--papel">
       <div class="sn-contenedor">
-        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexDiferentesCaminos') }}</h2>
+        <h2 class="ini-h2 ini-h2--centro" data-anim="titulo">{{ t('indexDiferentesCaminos') }}</h2>
         <div class="ini-ofertas" data-anim-grupo>
           <router-link
             v-for="oferta in ofertas"
@@ -97,7 +97,7 @@
         <p class="ini-antetitulo ini-antetitulo--centro" data-anim="subir">
           {{ t('indexOpinionesVerificadas') }}
         </p>
-        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexConoceExperiencias') }}</h2>
+        <h2 class="ini-h2 ini-h2--centro" data-anim="titulo">{{ t('indexConoceExperiencias') }}</h2>
 
         <div class="carousel-container" data-anim="subir">
           <div v-if="cargandoOpiniones" class="ini-opiniones-cargando" aria-hidden="true" />
@@ -249,7 +249,7 @@
       <div class="sn-contenedor ini-quien">
         <img
           class="ini-quien__foto"
-          data-anim="escala"
+          data-anim="revelar"
           src="/img/paula-perfil-inicio.webp"
           alt="Paula, SpanishNook"
           loading="lazy"
@@ -276,7 +276,9 @@
     <!-- 8. Preguntas frecuentes -->
     <section class="ini-seccion">
       <div class="sn-contenedor ini-faq">
-        <h2 class="ini-h2 ini-h2--centro" data-anim="subir">{{ t('indexPreguntasFrecuentes') }}</h2>
+        <h2 class="ini-h2 ini-h2--centro" data-anim="titulo">
+          {{ t('indexPreguntasFrecuentes') }}
+        </h2>
         <div class="ini-faq__lista" data-anim-grupo>
           <q-expansion-item
             v-for="p in preguntas"
@@ -545,9 +547,9 @@ useAnimaciones(
     const banner = raiz.querySelector<HTMLElement>('.sn-hero-banner');
     const fondo = banner?.querySelector<HTMLElement>('.q-img__container') ?? null;
     if (banner && fondo) {
-      gsap.fromTo(fondo, { scale: 1.18 }, { scale: 1.06, duration: 1.8, ease: 'power2.out' });
+      gsap.fromTo(fondo, { scale: 1.1 }, { scale: 1.03, duration: 2.4, ease: 'expo.out' });
       gsap.to(fondo, {
-        yPercent: 12,
+        yPercent: 8,
         ease: 'none',
         scrollTrigger: { trigger: banner, start: 'top top', end: 'bottom top', scrub: true },
       });
@@ -557,10 +559,10 @@ useAnimaciones(
     if (sillita) {
       gsap.fromTo(
         sillita,
-        { rotation: -8, y: 24 },
+        { rotation: -4, y: 16 },
         {
-          rotation: 5,
-          y: -16,
+          rotation: 3,
+          y: -10,
           ease: 'none',
           scrollTrigger: { trigger: sillita, start: 'top bottom', end: 'bottom top', scrub: true },
         },

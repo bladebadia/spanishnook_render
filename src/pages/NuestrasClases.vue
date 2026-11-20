@@ -41,7 +41,7 @@
           <q-img
             src="/img/web/clases-spanish-individuales.webp"
             class="cl-intro__img"
-            data-anim="izquierda"
+            data-anim="revelar"
             :ratio="1"
             fit="cover"
             :alt="t('NuestrasClases.clasesIndividualesPersonalizadas')"
@@ -56,7 +56,7 @@
           </div>
         </div>
 
-        <div class="cl-modalidades">
+        <div class="cl-modalidades" data-anim-grupo>
           <article class="cl-modalidad sn-sello-conversacion">
             <q-img
               src="/img/web/modalidad-conversacion2.webp"
@@ -95,7 +95,9 @@
           </article>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo">{{ t('PaginaClases.comoFuncionanIndividuales') }}</h3>
+        <h3 class="cl-h3 cl-subtitulo" data-anim="titulo">
+          {{ t('PaginaClases.comoFuncionanIndividuales') }}
+        </h3>
         <ul class="cl-checks" data-anim-grupo>
           <li v-for="punto in puntosIndividuales" :key="punto.titulo">
             <q-icon name="check_circle" class="cl-checks__icono" />
@@ -143,7 +145,7 @@
           <q-img
             src="/img/web/clases-spanish-conversacion-intro.webp"
             class="cl-intro__img"
-            data-anim="derecha"
+            data-anim="revelar"
             :ratio="1"
             fit="cover"
             :alt="t('PaginaClases.gruposTitulo')"
@@ -199,7 +201,9 @@
           </div>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo">{{ t('PaginaClases.gruposAbiertos') }}</h3>
+        <h3 class="cl-h3 cl-subtitulo" data-anim="titulo">
+          {{ t('PaginaClases.gruposAbiertos') }}
+        </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
           <PromoCard
             v-for="curso in cursosPromo"

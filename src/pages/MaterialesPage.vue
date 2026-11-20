@@ -2,9 +2,9 @@
   <q-page class="ma-pagina">
     <!-- Cabecera corta: lo importante son los cuadernos -->
     <section class="sn-contenedor ma-cabecera">
-      <h1 class="ma-h1">{{ t('MaterialesPage.titulo1') }}</h1>
-      <p class="ma-entrada">{{ t('MaterialesPage.descripcion') }}</p>
-      <p class="ma-claim">{{ t('MaterialesPage.claim') }}</p>
+      <h1 class="ma-h1" data-anim-hero>{{ t('MaterialesPage.titulo1') }}</h1>
+      <p class="ma-entrada" data-anim-hero>{{ t('MaterialesPage.descripcion') }}</p>
+      <p class="ma-claim" data-anim-hero>{{ t('MaterialesPage.claim') }}</p>
     </section>
 
     <!-- Catálogo -->
@@ -18,7 +18,7 @@
         <p>{{ t('MaterialesPage.proximamente') }}</p>
       </div>
 
-      <div v-else class="ma-rejilla">
+      <div v-else class="ma-rejilla" data-anim-grupo>
         <article
           v-for="mat in materiales"
           :key="mat.id"
@@ -61,11 +61,11 @@
     <!-- Qué hay en cada cuaderno -->
     <section class="ma-seccion">
       <div class="sn-contenedor ma-contenido">
-        <div>
+        <div data-anim-grupo>
           <h2 class="ma-h2">{{ t('MaterialesPage.quehay') }}</h2>
           <p class="ma-parrafo">{{ t('MaterialesPage.descripcion2') }}</p>
         </div>
-        <ul class="ma-checks">
+        <ul class="ma-checks" data-anim-grupo>
           <li v-for="n in 5" :key="n">
             <q-icon :name="ICONOS_CONTENIDO[n - 1]" class="ma-checks__icono" />
             <span>
@@ -83,10 +83,7 @@
         <!-- 2. Aquí está el truco: le decimos a esta sección que ocupe máximo el 70% de la pantalla (70vh). Si se pasa, hace scroll interno -->
         <q-card-section class="scroll q-pa-none" style="max-height: 70vh">
           <q-img
-            :src="
-              materialSeleccionado?.imagen_portada ||
-              '/img/Logo_rectangular_320.png'
-            "
+            :src="materialSeleccionado?.imagen_portada || '/img/Logo_rectangular_320.png'"
             height="280px"
           />
           <div class="q-pa-lg">
@@ -170,19 +167,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { supabase } from 'src/supabaseClient';
 import { useQuasar, useMeta } from 'quasar';
 import { useAuth } from 'src/stores/auth';
 import { useI18n } from 'vue-i18n'; // <-- IMPORTAMOS EL IDIOMA
 import '../css/pages/EstilosGenerales.css';
+import { useAnimaciones } from 'src/composables/useAnimaciones';
 
 const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const { user } = useAuth();
 const { locale, t } = useI18n();
+
+const { refrescar } = useAnimaciones(() => document.querySelector<HTMLElement>('.ma-pagina'));
 // `t` se utiliza desde la plantilla; evitamos la regla de "no-unused-vars" referenciándola aquí
 void t;
 
@@ -282,6 +282,7 @@ const cargarCatalogo = async () => {
     $q.notify({ type: 'negative', message: t('MaterialesPage.errorCatalogo') });
   } finally {
     cargando.value = false;
+    void nextTick(refrescar);
   }
 };
 

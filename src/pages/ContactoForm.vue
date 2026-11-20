@@ -1,13 +1,13 @@
 <template>
   <q-page class="co-pagina">
     <section class="sn-contenedor co-cabecera">
-      <h1 class="co-h1">{{ t('ContactoPagina.titulo') }}</h1>
-      <p class="co-entrada">{{ t('ContactoPagina.entrada') }}</p>
+      <h1 class="co-h1" data-anim-hero>{{ t('ContactoPagina.titulo') }}</h1>
+      <p class="co-entrada" data-anim-hero>{{ t('ContactoPagina.entrada') }}</p>
     </section>
 
     <section class="sn-contenedor co-rejilla">
       <!-- Formas de contacto -->
-      <div class="co-vias">
+      <div class="co-vias" data-anim-grupo>
         <a
           class="co-via co-via--whatsapp"
           href="https://wa.me/34694280178"
@@ -58,7 +58,7 @@
       </div>
 
       <!-- Formulario -->
-      <div class="co-formulario">
+      <div class="co-formulario" data-anim="subir">
         <h2 class="co-h2">{{ t('Contacto.formulario') }}</h2>
         <q-form class="co-campos" @submit="onSubmit">
           <q-input
@@ -129,10 +129,13 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMeta } from 'quasar';
+import { useAnimaciones } from 'src/composables/useAnimaciones';
 import { mdiInstagram, mdiMusicNote, mdiWhatsapp, mdiYoutube } from '@quasar/extras/mdi-v6';
 import { supabase } from 'src/supabaseClient';
 
 const { t } = useI18n();
+
+useAnimaciones(() => document.querySelector<HTMLElement>('.co-pagina'));
 
 const EMAIL = 'info@spanishnook.com';
 
