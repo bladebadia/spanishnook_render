@@ -74,7 +74,7 @@
             class="ini-oferta"
             :class="oferta.sello"
           >
-            <div class="ini-oferta__img">
+            <div class="ini-oferta__img" data-anim-imagen>
               <img :src="oferta.imagen" :alt="oferta.titulo" loading="lazy" />
             </div>
             <div class="ini-oferta__cuerpo">
@@ -90,6 +90,20 @@
         </div>
       </div>
     </section>
+
+    <!-- Cinta de texto que se desliza con el scroll (decorativa) -->
+    <div class="ini-cinta" data-anim-cinta aria-hidden="true">
+      <div class="ini-cinta__pista">
+        <span v-for="n in 4" :key="n" class="ini-cinta__grupo">
+          <template v-for="(frase, i) in cinta" :key="i">
+            <span class="ini-cinta__texto" :class="{ 'ini-cinta__texto--hueca': i % 2 === 1 }">
+              {{ frase }}
+            </span>
+            <span class="ini-cinta__punto">✦</span>
+          </template>
+        </span>
+      </div>
+    </div>
 
     <!-- 4. Opiniones -->
     <section class="ini-seccion">
@@ -161,7 +175,7 @@
 
     <!-- 5. Test de nivel -->
     <section class="degradado-fondo">
-      <div class="sn-bloque-test" data-anim="escala">
+      <div class="sn-bloque-test" data-anim-grupo>
         <h2 class="sn-bloque-test__titulo">{{ t('indexDescubreTuPunto') }}</h2>
         <p class="sn-bloque-test__texto">{{ t('indexEnSolo') }}</p>
         <q-btn
@@ -534,7 +548,11 @@ const ventajas = computed(() => [
   { icono: 'menu_book', texto: t('indexMaterialesExclusivos') },
   { icono: 'local_cafe', texto: t('indexAmbienteRelajado') },
 ]);
-const { t, locale } = useI18n();
+const i18n = useI18n();
+const { t, locale } = i18n;
+
+// Frases de la cinta que se desliza entre secciones
+const cinta = computed(() => i18n.tm('Inicio.cinta').map((m) => i18n.rt(m)));
 const router = useRouter();
 const $q = useQuasar();
 const { user } = useAuth();
@@ -542,14 +560,24 @@ const { user } = useAuth();
 // Animaciones (GSAP): las marcadas con data-anim en la plantilla y dos efectos propios
 useAnimaciones(
   () => document.querySelector<HTMLElement>('.ini-pagina'),
-  (gsap, _st, raiz) => {
-    // Banner: entra con un zoom lento y se desplaza más despacio que el scroll
+  ({ gsap }, raiz) => {
+    // Banner: se abre como una cortina con un zoom lento y luego va más despacio que el scroll
     const banner = raiz.querySelector<HTMLElement>('.sn-hero-banner');
     const fondo = banner?.querySelector<HTMLElement>('.q-img__container') ?? null;
     if (banner && fondo) {
-      gsap.fromTo(fondo, { scale: 1.1 }, { scale: 1.03, duration: 2.4, ease: 'expo.out' });
+      gsap.fromTo(
+        banner,
+        { clipPath: 'inset(0% 0% 100% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.4,
+          ease: 'expo.inOut',
+          clearProps: 'clipPath',
+        },
+      );
+      gsap.fromTo(fondo, { scale: 1.25 }, { scale: 1.05, duration: 2.6, ease: 'expo.out' });
       gsap.to(fondo, {
-        yPercent: 8,
+        yPercent: 10,
         ease: 'none',
         scrollTrigger: { trigger: banner, start: 'top top', end: 'bottom top', scrub: true },
       });
@@ -944,6 +972,7 @@ onMounted(async () => {
 .ini-oferta__img {
   background: var(--sn-sello-tenue, var(--sn-papel));
   height: 180px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -952,6 +981,43 @@ onMounted(async () => {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+/* Cinta de texto entre secciones (se mueve con GSAP; sin JS queda quieta) */
+.ini-cinta {
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 32px) 0;
+  border-block: 1px solid var(--sn-borde);
+  background: var(--sn-papel);
+}
+.ini-cinta__pista {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.ini-cinta__grupo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ini-cinta__texto {
+  font-family: var(--sn-fuente-titulos);
+  font-size: clamp(1.75rem, 1.2rem + 3vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--sn-burdeos);
+  padding-inline: clamp(14px, 2vw, 28px);
+}
+.ini-cinta__texto--hueca {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--sn-burdeos);
+}
+.ini-cinta__punto {
+  font-size: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+  color: var(--sn-sello-conversacion, #7b4f96);
+}
+.ini-cinta__grupo .ini-cinta__punto:nth-of-type(4n + 2) {
+  color: var(--sn-sello-general, #2f6e9f);
 }
 .ini-oferta__cuerpo {
   display: flex;

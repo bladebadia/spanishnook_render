@@ -263,6 +263,14 @@ export default {
     ofertaGruposBoton: 'Ver cursos en grupo',
     ofertaPacksTexto: 'Compra 5 o 10 clases por adelantado y úsalas cuando quieras.',
     ofertaPacksPrecio: 'Ahorra hasta 48 €',
+    cinta: [
+      'Clases individuales',
+      'Conversación',
+      'Cursos en grupo',
+      'A tu ritmo',
+      'Desde tu sitio',
+      'Con profesora nativa',
+    ],
   },
   subirImagen: {
     etiqueta: 'Imagen de la tarjeta',

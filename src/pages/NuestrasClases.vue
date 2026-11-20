@@ -42,6 +42,7 @@
             src="/img/web/clases-spanish-individuales.webp"
             class="cl-intro__img"
             data-anim="revelar"
+            data-anim-imagen
             :ratio="1"
             fit="cover"
             :alt="t('NuestrasClases.clasesIndividualesPersonalizadas')"
@@ -146,6 +147,7 @@
             src="/img/web/clases-spanish-conversacion-intro.webp"
             class="cl-intro__img"
             data-anim="revelar"
+            data-anim-imagen
             :ratio="1"
             fit="cover"
             :alt="t('PaginaClases.gruposTitulo')"
