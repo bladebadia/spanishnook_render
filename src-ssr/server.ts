@@ -53,6 +53,23 @@ export const create = defineSsrCreate((/* { ... } */) => {
     app.use(compression());
   }
 
+  // 301 a la capitalización canónica (p. ej. /sobreSpanish -> /SobreSpanish)
+  const rutasCanonicas = new Map(
+    [
+      '/Clases', '/ComprarPacks', '/Reservas', '/ReservasCursos', '/TestNivel',
+      '/Materiales', '/SobreSpanish', '/Contacto', '/Aviso', '/Privacidad',
+      '/Cookies', '/Condiciones',
+    ].map((p) => [p.toLowerCase(), p]),
+  );
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const limpio = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+    const destino = rutasCanonicas.get(limpio.toLowerCase());
+    if (!destino || destino === req.path) return next();
+    const i = req.originalUrl.indexOf('?');
+    res.redirect(301, destino + (i >= 0 ? req.originalUrl.slice(i) : ''));
+  });
+
   // ✅ SERVIR ARCHIVOS ESTÁTICOS - CRUCIAL PARA PRODUCCIÓN
   // En producción, los archivos estáticos están en dist/ssr/public
   if (process.env.PROD) {
