@@ -27,6 +27,26 @@ const DIST_SSR_PATH = join(__dirname, '../dist/ssr');
 const RENDER_TEMPLATE_PATH = join(DIST_SSR_PATH, 'render-template.js');
 const SERVER_ENTRY_PATH = join(DIST_SSR_PATH, 'server/server-entry.js');
 
+const RUTAS_CANONICAS = new Map(
+  [
+    '/Clases', '/ComprarPacks', '/Reservas', '/ReservasCursos', '/TestNivel',
+    '/Materiales', '/SobreSpanish', '/Contacto', '/Aviso', '/Privacidad',
+    '/Cookies', '/Condiciones',
+  ].map((p) => [p.toLowerCase(), p]),
+);
+
+/**
+ * Devuelve la URL con la capitalización correcta si difiere, o null
+ */
+function urlCanonicaRedirect(req) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null;
+  const [pathname, ...resto] = req.url.split('?');
+  const limpio = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const destino = RUTAS_CANONICAS.get(limpio.toLowerCase());
+  if (!destino || destino === pathname) return null;
+  return resto.length ? `${destino}?${resto.join('?')}` : destino;
+}
+
 /**
  * Determina si la URL es un archivo estático
  */
@@ -281,6 +301,15 @@ export default async function handler(req, res) {
 
   try {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+
+    // 0. Redirigir mayúsculas/minúsculas a la URL canónica
+    const destino = urlCanonicaRedirect(req);
+    if (destino) {
+      res.statusCode = 301;
+      res.setHeader('Location', destino);
+      res.end();
+      return;
+    }
 
     // 1. Servir archivos estáticos
     if (isStaticFile(req.url)) {

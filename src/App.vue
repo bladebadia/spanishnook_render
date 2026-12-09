@@ -28,8 +28,11 @@ const layoutComponent = computed(() =>
 );
 
 // URL canónica de la ruta actual, sin query ni barra final
+// Usa la capitalización de la ruta declarada (/sobreSpanish -> /SobreSpanish)
 const urlCanonica = computed(() => {
-  const ruta = route.path.replace(/\/+$/, '');
+  const declarada = route.matched[0]?.path;
+  const base = declarada && !declarada.includes(':') ? declarada : route.path;
+  const ruta = base.replace(/\/+$/, '');
   return `${SITIO}${ruta || '/'}`;
 });
 
