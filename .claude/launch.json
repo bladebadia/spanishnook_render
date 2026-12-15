@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 9000
+    },
+    {
+      "name": "dev-9001",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["quasar", "dev", "--port", "9001"],
+      "port": 9001
+    },
+    {
+      "name": "dev-ssr",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["quasar", "dev", "-m", "ssr", "--port", "9200"],
+      "port": 9200
+    }
+  ]
+}
