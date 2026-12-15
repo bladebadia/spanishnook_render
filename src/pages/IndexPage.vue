@@ -261,12 +261,11 @@
       </div>
     </section>
 
-    <!-- 7. Quién hay detrás -->
+    <!-- 7. Quién hay detrás (la foto de Paula, fija: sin efecto de entrada) -->
     <section class="ini-seccion ini-seccion--papel">
       <div class="sn-contenedor ini-quien">
         <img
           class="ini-quien__foto"
-          data-anim="revelar"
           src="/img/paula-perfil-inicio.webp"
           alt="Paula, SpanishNook"
           loading="lazy"
