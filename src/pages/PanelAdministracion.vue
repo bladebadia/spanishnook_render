@@ -3189,7 +3189,7 @@ const confirmarConflictosCurso = async (esCerrado: boolean): Promise<string[] | 
     .join('');
   const mas = lista.length > MAX ? `<p>… y ${lista.length - MAX} más.</p>` : '';
 
-  return new Promise<boolean>((resolve) => {
+  return new Promise<string[] | null>((resolve) => {
     $q.dialog({
       title: 'Hay clases particulares a la hora del curso',
       message:

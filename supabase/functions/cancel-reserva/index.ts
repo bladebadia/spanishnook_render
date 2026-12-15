@@ -97,7 +97,10 @@ function correoPorCurso(nombre: string | null, reservas: Reserva[], idioma: Idio
           : `Te hemos devuelto <strong>${n} crédito(s)</strong> a tu saldo, pagaras como pagaras. Elige otra hora cuando quieras.`) +
         parrafo(en
           ? "If none of the free times suit you, reply to this email and we will find one together."
-          : "Si no te viene bien ninguna de las horas libres, responde a este correo y buscamos una juntos."),
+          : "Si no te viene bien ninguna de las horas libres, responde a este correo y buscamos una juntos.") +
+        parrafo(en
+          ? "Please accept our apologies for the inconvenience."
+          : "Te pedimos disculpas por las molestias."),
       boton: { texto: en ? "Choose another time" : "Elegir otra hora", url: URL_RESERVAR },
     }),
   };
