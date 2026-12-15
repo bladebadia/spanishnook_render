@@ -109,6 +109,7 @@
             <q-editor
               v-model="form.intro_html"
               :toolbar="BARRA"
+              :definitions="DEFINICIONES"
               min-height="10rem"
               class="q-mb-lg"
             />
@@ -152,7 +153,12 @@
                   @click="quitarSemana(i)"
                 />
               </div>
-              <q-editor v-model="s.html" :toolbar="BARRA" min-height="5rem" />
+              <q-editor
+                v-model="s.html"
+                :toolbar="BARRA"
+                :definitions="DEFINICIONES"
+                min-height="5rem"
+              />
             </div>
             <q-btn
               outline
@@ -169,6 +175,7 @@
             <q-editor
               v-model="form.notas_html"
               :toolbar="BARRA_CORTA"
+              :definitions="DEFINICIONES"
               min-height="4rem"
               class="q-mb-lg"
             />
@@ -189,6 +196,7 @@
             <q-editor
               v-model="form.textos_en.intro_html"
               :toolbar="BARRA"
+              :definitions="DEFINICIONES"
               min-height="10rem"
               class="q-mb-lg"
             />
@@ -203,7 +211,12 @@
                 :label="t('adminProgramas.tituloSemana', { n: i + 1 })"
                 :hint="s.titulo"
               />
-              <q-editor v-model="semanasEn[i]!.html" :toolbar="BARRA" min-height="5rem" />
+              <q-editor
+                v-model="semanasEn[i]!.html"
+                :toolbar="BARRA"
+                :definitions="DEFINICIONES"
+                min-height="5rem"
+              />
             </div>
             <p v-if="!form.semanas.length" class="ap-ayuda">
               {{ t('adminProgramas.sinSemanas') }}
@@ -213,6 +226,7 @@
             <q-editor
               v-model="form.textos_en.notas_html"
               :toolbar="BARRA_CORTA"
+              :definitions="DEFINICIONES"
               min-height="4rem"
               class="q-mb-lg"
             />
@@ -361,6 +375,12 @@ const BARRA = [
   ['link', 'removeFormat'],
   ['undo', 'redo'],
 ];
+// Los botones de formato de bloque se ven con texto: los iconos de Quasar son iguales
+const DEFINICIONES = {
+  h2: { label: 'Título', icon: '', tip: 'Título' },
+  h3: { label: 'Subtítulo', icon: '', tip: 'Subtítulo' },
+  p: { label: 'Normal', icon: '', tip: 'Texto normal' },
+};
 const BARRA_CORTA = [['bold', 'italic', 'underline'], ['unordered'], ['link', 'removeFormat']];
 
 const programas = ref<ProgramaCurso[]>([]);

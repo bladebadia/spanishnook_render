@@ -197,6 +197,8 @@ export default defineConfig((ctx) => {
         'QLinearProgress',
         'QCircularProgress',
         'QPagination',
+        // Editor de texto de los programas de curso (panel)
+        'QEditor',
       ],
 
       // Directivas que usas
