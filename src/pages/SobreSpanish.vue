@@ -101,8 +101,16 @@ const { t } = useI18n();
 
 const valores = computed(() => [
   { icono: 'favorite', titulo: t('SobreSpanish.cercaniaBold'), texto: t('SobreSpanish.cercania') },
-  { icono: 'event_available', titulo: t('SobreSpanish.flexibilidadBold'), texto: t('SobreSpanish.flexibilidad') },
-  { icono: 'verified', titulo: t('SobreSpanish.confianzaBold'), texto: t('SobreSpanish.confianza') },
+  {
+    icono: 'event_available',
+    titulo: t('SobreSpanish.flexibilidadBold'),
+    texto: t('SobreSpanish.flexibilidad'),
+  },
+  {
+    icono: 'verified',
+    titulo: t('SobreSpanish.confianzaBold'),
+    texto: t('SobreSpanish.confianza'),
+  },
 ]);
 
 useMeta(() => ({
@@ -121,7 +129,8 @@ useMeta(() => ({
     ogTitle: { property: 'og:title', content: 'Sobre SpanishNook | Conoce quién hay detrás' },
     ogDescription: {
       property: 'og:description',
-      content: 'Conoce la historia y la filosofía de SpanishNook, el proyecto de clases de español online.',
+      content:
+        'Conoce la historia y la filosofía de SpanishNook, el proyecto de clases de español online.',
     },
     ogImage: {
       property: 'og:image',

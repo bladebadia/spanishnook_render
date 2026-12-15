@@ -92,7 +92,9 @@
           </article>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo">{{ t('PaginaClases.comoFuncionanIndividuales') }}</h3>
+        <h3 class="cl-h3 cl-subtitulo">
+          {{ t('PaginaClases.comoFuncionanIndividuales') }}
+        </h3>
         <ul class="cl-checks">
           <li v-for="punto in puntosIndividuales" :key="punto.titulo">
             <q-icon name="check_circle" class="cl-checks__icono" />
@@ -195,7 +197,9 @@
           </div>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo">{{ t('PaginaClases.gruposAbiertos') }}</h3>
+        <h3 class="cl-h3 cl-subtitulo">
+          {{ t('PaginaClases.gruposAbiertos') }}
+        </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
           <PromoCard
             v-for="curso in cursosPromo"
@@ -283,6 +287,7 @@ const route = useRoute();
 const { getScrollTarget, setVerticalScrollPosition } = scroll;
 const { t, locale } = useI18n();
 
+// Animaciones (GSAP): las marcadas con en la plantilla
 // Precios de las clases sueltas (los fija el servidor en stripe-webhook; aquí solo se muestran)
 const PRECIO_GENERAL = 32;
 const PRECIO_CONVERSACION = 27;

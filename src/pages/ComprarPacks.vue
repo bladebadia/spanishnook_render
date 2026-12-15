@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-lg">
+  <q-page class="q-pa-lg pk-pagina">
     <div class="pk-cabecera">
       <h1 class="pk-h1">{{ t('comprarPacks.packsCreditos') }}</h1>
       <p class="pk-entrada">{{ t('comprarPacks.compraClases') }}</p>
@@ -34,9 +34,7 @@
         <div class="row q-col-gutter-lg justify-center">
           <div class="col-12 col-md-4" v-for="pack in packsNormales" :key="pack.id">
             <q-card class="card-pack column">
-              <div
-                class="pack-header sn-sello-general sn-sello-banda q-pa-md text-center"
-              >
+              <div class="pack-header sn-sello-general sn-sello-banda q-pa-md text-center">
                 <div class="text-h5 text-weight-bold">{{ pack.nombre }}</div>
                 <div class="text-subtitle2">{{ pack.creditosTexto }}</div>
               </div>
@@ -89,9 +87,7 @@
         <div class="row q-col-gutter-lg justify-center">
           <div class="col-12 col-md-4" v-for="pack in packsConversacion" :key="pack.id">
             <q-card class="card-pack column">
-              <div
-                class="pack-header sn-sello-conversacion sn-sello-banda q-pa-md text-center"
-              >
+              <div class="pack-header sn-sello-conversacion sn-sello-banda q-pa-md text-center">
                 <div class="text-h5 text-weight-bold">{{ pack.nombre }}</div>
                 <div class="text-subtitle2">{{ pack.creditosTexto }}</div>
               </div>
@@ -109,7 +105,9 @@
                   {{ pack.precioOriginal }}€
                 </div>
 
-                <div class="text-h3 text-weight-bolder q-mb-sm sn-sello-conversacion sn-sello-texto">
+                <div
+                  class="text-h3 text-weight-bolder q-mb-sm sn-sello-conversacion sn-sello-texto"
+                >
                   {{ pack.precio }}€
                 </div>
 
@@ -163,6 +161,7 @@ import { useQuasar, useMeta } from 'quasar';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
+
 const { user } = useAuth();
 const $q = useQuasar();
 

@@ -251,6 +251,14 @@ export default {
     ofertaGruposBoton: 'See group courses',
     ofertaPacksTexto: 'Buy 5 or 10 lessons in advance and use them whenever you like.',
     ofertaPacksPrecio: 'Save up to €48',
+    cinta: [
+      'Private lessons',
+      'Conversation',
+      'Group courses',
+      'At your pace',
+      'From your place',
+      'With a native teacher',
+    ],
   },
   subirImagen: {
     etiqueta: 'Card image',

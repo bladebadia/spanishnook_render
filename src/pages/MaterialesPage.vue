@@ -83,10 +83,7 @@
         <!-- 2. Aquí está el truco: le decimos a esta sección que ocupe máximo el 70% de la pantalla (70vh). Si se pasa, hace scroll interno -->
         <q-card-section class="scroll q-pa-none" style="max-height: 70vh">
           <q-img
-            :src="
-              materialSeleccionado?.imagen_portada ||
-              '/img/Logo_rectangular_320.png'
-            "
+            :src="materialSeleccionado?.imagen_portada || '/img/Logo_rectangular_320.png'"
             height="280px"
           />
           <div class="q-pa-lg">
@@ -183,6 +180,7 @@ const route = useRoute();
 const router = useRouter();
 const { user } = useAuth();
 const { locale, t } = useI18n();
+
 // `t` se utiliza desde la plantilla; evitamos la regla de "no-unused-vars" referenciándola aquí
 void t;
 

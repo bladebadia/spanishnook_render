@@ -14,6 +14,19 @@
     <link rel="icon" type="image/png" href="/img/favicon.ico.png" />
     <link rel="apple-touch-icon" href="/img/favicon.ico.png" />
 
+    <!-- Animaciones: las cabeceras marcadas con data-anim-hero esperan ocultas a GSAP
+         (useAnimaciones quita la clase). Si algo falla, se muestran a los 4 s. -->
+    <script>
+      (function () {
+        try {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var h = document.documentElement;
+          h.classList.add('sn-anima');
+          setTimeout(function () { h.classList.remove('sn-anima'); }, 4000);
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Datos estructurados Schema.org: Organización educativa -->
     <script type="application/ld+json">
     {
