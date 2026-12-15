@@ -502,7 +502,8 @@ async function cargarCursosPromo(): Promise<void> {
       fecha_fin,
       tipo_curso,
       categoria,
-      precio_total_centimos
+      precio_total_centimos,
+      programa_id
     `,
     )
     .eq('visibilidad', true)
@@ -514,8 +515,20 @@ async function cargarCursosPromo(): Promise<void> {
   }
 
   // Filtrar además por estados activos
-  const visibles = (data ?? []).filter((c) =>
+  const activos = (data ?? []).filter((c) =>
     ['Activo', 'Completo', 'Lista de espera'].includes(c.estado_curso ?? 'Activo'),
+  );
+
+  // Un programa con varios grupos (horarios) sale como una sola tarjeta: la de su
+  // primer grupo (el más antiguo), que lleva a la página del programa
+  const primerGrupo = new Map<number, number>();
+  for (const c of activos) {
+    if (c.programa_id == null) continue;
+    const actual = primerGrupo.get(c.programa_id);
+    if (actual === undefined || c.id < actual) primerGrupo.set(c.programa_id, c.id);
+  }
+  const visibles = activos.filter(
+    (c) => c.programa_id == null || primerGrupo.get(c.programa_id) === c.id,
   );
 
   cursosPromo.value = visibles.map((c) => ({
@@ -531,7 +544,10 @@ async function cargarCursosPromo(): Promise<void> {
     price: c.precio_curso ?? '',
     originalPrice: c.precio_original ?? '',
     // Todas las tarjetas llevan a la ficha del curso (allí se ve si hay plazas o lista de espera)
-    buttonLink: `/ReservasCursos?id=${c.id}`,
+    buttonLink:
+      c.programa_id != null
+        ? `/ReservasCursos?programa=${c.programa_id}`
+        : `/ReservasCursos?id=${c.id}`,
     fechaInicio: c.fecha_inicio ?? '',
     tipoCurso: c.tipo_curso ?? 'suscripcion',
     precioTotalCentimos: c.precio_total_centimos ?? null,

@@ -41,7 +41,13 @@
             <span v-if="curso.nivel" class="rc-etiqueta">{{ curso.nivel }}</span>
           </div>
 
-          <h1 class="rc-h1">{{ textoCurso(curso, 'nombre_curso', locale) }}</h1>
+          <h1 class="rc-h1">
+            {{
+              programa
+                ? tituloPrograma(programa, locale)
+                : textoCurso(curso, 'nombre_curso', locale)
+            }}
+          </h1>
 
           <p class="rc-estado">
             <span class="rc-estado__punto" :class="`rc-estado__punto--${claseEstado}`" />
@@ -51,7 +57,10 @@
             </span>
           </p>
 
-          <p v-if="textoCurso(curso, 'descripcion', locale)" class="rc-descripcion">
+          <!-- Programa: presentación con formato (HTML del panel, limpio) -->
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-if="programa && introHtml" class="rc-prosa" v-html="introHtml" />
+          <p v-else-if="textoCurso(curso, 'descripcion', locale)" class="rc-descripcion">
             {{ textoCurso(curso, 'descripcion', locale) }}
           </p>
 
@@ -94,6 +103,36 @@
               <dd v-else>{{ t('reservasCursos.porDefinir') }}</dd>
             </div>
           </dl>
+
+          <!-- Programa: temario por semanas (acordeón) y PDF -->
+          <section v-if="temario.length" class="rc-temario">
+            <h2 class="rc-h2">{{ t('reservasCursos.temario') }}</h2>
+            <q-list class="rc-temario__lista">
+              <q-expansion-item
+                v-for="(semana, i) in temario"
+                :key="i"
+                :label="semana.titulo || t('reservasCursos.semanaN', { n: i + 1 })"
+                header-class="rc-temario__cabecera"
+                expand-icon-class="rc-temario__flecha"
+              >
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <div class="rc-prosa rc-temario__contenido" v-html="semana.html" />
+              </q-expansion-item>
+            </q-list>
+          </section>
+
+          <q-btn
+            v-if="programa?.pdf_url"
+            outline
+            color="primary"
+            no-caps
+            icon="picture_as_pdf"
+            class="rc-pdf"
+            :label="t('reservasCursos.descargarPrograma')"
+            :href="programa.pdf_url"
+            target="_blank"
+            rel="noopener"
+          />
         </article>
 
         <!-- Reserva -->
@@ -101,6 +140,21 @@
           <h2 class="rc-h2">
             {{ esCursoActivo ? t('reservasCursos.inscripcion') : t('reservasCursos.reservaTu') }}
           </h2>
+
+          <!-- Programa con varios grupos: el alumno elige su horario -->
+          <q-select
+            v-if="grupos.length > 1"
+            v-model="grupoId"
+            :options="opcionesGrupos"
+            emit-value
+            map-options
+            outlined
+            :label="t('reservasCursos.eligeHorario')"
+            class="rc-selector"
+            :loading="cambiandoGrupo"
+          >
+            <template #prepend><q-icon name="schedule" /></template>
+          </q-select>
 
           <!-- Curso cerrado: ya inscrito -->
           <div v-if="esCerrado && estaInscrito" class="rc-bloque">
@@ -136,6 +190,12 @@
               {{ precioTotalTexto }}
               <span class="rc-precio__nota">{{ t('reservasCursos.pagoUnico') }}</span>
             </p>
+            <!-- Notas y condiciones del programa (p. ej. mínimo de alumnos) -->
+            <div v-if="minimoTexto || notasHtml" class="rc-notas">
+              <p v-if="minimoTexto">{{ minimoTexto }}</p>
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <div v-if="notasHtml" v-html="notasHtml" />
+            </div>
             <p v-if="plazasLibres !== null" class="rc-texto">
               <q-icon name="group" /> {{ t('reservasCursos.plazasLibres', plazasLibres) }}
             </p>
@@ -179,6 +239,12 @@
                 t('reservasCursos.mes')
               }}</span>
             </p>
+            <!-- Notas y condiciones del programa (p. ej. mínimo de alumnos) -->
+            <div v-if="minimoTexto || notasHtml" class="rc-notas">
+              <p v-if="minimoTexto">{{ minimoTexto }}</p>
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <div v-if="notasHtml" v-html="notasHtml" />
+            </div>
             <template v-if="autenticado">
               <q-btn
                 color="primary"
@@ -314,7 +380,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar, useMeta } from 'quasar';
 import { supabase } from 'src/supabaseClient';
@@ -322,9 +388,20 @@ import type { User } from '@supabase/supabase-js';
 import { useSuscripciones } from 'src/composables/useSuscripciones';
 import { useI18n } from 'vue-i18n';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
+import { htmlConTexto, htmlSeguro } from 'src/utils/htmlSeguro';
+import {
+  COLUMNAS_PROGRAMA,
+  introPrograma,
+  notasPrograma,
+  programaDesdeFila,
+  semanasPrograma,
+  tituloPrograma,
+  type ProgramaCurso,
+} from 'src/utils/programaCurso';
 import {
   fechasDelCurso,
   formatFechaCalendario,
+  horaInicioLocal,
   hoyMadridISO,
   proximaFechaDiaSemana,
   rangoHoraLocal,
@@ -395,9 +472,41 @@ interface Curso {
   precio_total_centimos?: number | null;
   duracion_minutos?: number | null;
   textos_en?: TextosEn | null;
+  programa_id?: number | null;
 }
 
+const COLUMNAS_CURSO =
+  'id, nombre_curso, descripcion, estado_curso, max_estudiantes, dias_semana, horarios_curso, stripe_price_id, precio_curso, tipo_curso, fecha_inicio, fecha_fin, precio_total_centimos, duracion_minutos, nivel, categoria, textos_en, programa_id';
+
 const curso = ref<Curso | null>(null);
+
+// --- PROGRAMA: una ficha para varios grupos (horarios) del mismo curso ---
+const programa = ref<ProgramaCurso | null>(null);
+const grupos = ref<Curso[]>([]);
+const grupoId = ref<number | null>(null);
+const cambiandoGrupo = ref(false);
+
+const introHtml = computed(() => {
+  const html = programa.value ? introPrograma(programa.value, locale.value) : '';
+  return htmlConTexto(html) ? htmlSeguro(html) : '';
+});
+const notasHtml = computed(() => {
+  const html = programa.value ? notasPrograma(programa.value, locale.value) : '';
+  return htmlConTexto(html) ? htmlSeguro(html) : '';
+});
+const temario = computed(() =>
+  programa.value
+    ? semanasPrograma(programa.value, locale.value).map((s) => ({
+        titulo: s.titulo,
+        html: htmlSeguro(s.html),
+      }))
+    : [],
+);
+const minimoTexto = computed(() =>
+  programa.value?.minimo_alumnos
+    ? t('reservasCursos.minimoAlumnos', { n: programa.value.minimo_alumnos })
+    : '',
+);
 const cargando = ref(true);
 const reservando = ref(false);
 const user = ref<User | null>(null);
@@ -555,38 +664,134 @@ const cargarUsuario = async () => {
   user.value = data.user;
 };
 
-const cargarCurso = async () => {
+const normalizarCurso = (data: Record<string, unknown>): Curso =>
+  ({
+    ...data,
+    dias_semana: Array.isArray(data.dias_semana) ? data.dias_semana : [],
+    horarios_curso: Array.isArray(data.horarios_curso) ? data.horarios_curso : [],
+  }) as Curso;
+
+/** Carga un curso (o un grupo de un programa) y sus plazas ocupadas. */
+const cargarCurso = async (idNum: number) => {
+  const { data, error } = await supabase
+    .from('cursos_grupales')
+    .select(COLUMNAS_CURSO)
+    .eq('id', idNum)
+    .maybeSingle();
+  if (error) throw error;
+  curso.value = data ? normalizarCurso(data as Record<string, unknown>) : null;
+  ocupacionActual.value = 0;
+  if (curso.value) {
+    const { data: countData } = await supabase.rpc('get_curso_ocupacion', {
+      curso_id_param: idNum,
+    });
+    ocupacionActual.value = countData || 0;
+  }
+};
+
+/** Programa y sus grupos visibles (el primero, el más antiguo: Grupo 1). */
+const cargarPrograma = async (programaId: number) => {
+  const [resPrograma, resGrupos] = await Promise.all([
+    supabase.from('programas_curso').select(COLUMNAS_PROGRAMA).eq('id', programaId).maybeSingle(),
+    supabase
+      .from('cursos_grupales')
+      .select(COLUMNAS_CURSO)
+      .eq('programa_id', programaId)
+      .eq('visibilidad', true)
+      .order('id', { ascending: true }),
+  ]);
+  if (resPrograma.error) throw resPrograma.error;
+  if (resGrupos.error) throw resGrupos.error;
+  programa.value = resPrograma.data
+    ? programaDesdeFila(resPrograma.data as Record<string, unknown>)
+    : null;
+  grupos.value = (resGrupos.data ?? [])
+    .map((g) => normalizarCurso(g as Record<string, unknown>))
+    .filter((g) => g.estado_curso !== 'Finalizado');
+};
+
+/**
+ * /ReservasCursos?id=N       un curso (si pertenece a un programa, se ve el programa
+ *                             con ese grupo elegido; así funciona la vuelta de Stripe)
+ * /ReservasCursos?programa=N un programa: se elige el grupo abierto más antiguo
+ */
+const cargarPagina = async () => {
   cargando.value = true;
   try {
-    const idNum = Number(route.params.id || route.query.id);
-    if (isNaN(idNum)) throw new Error('ID no válido');
+    const idQ = Number(route.params.id || route.query.id);
+    const programaQ = Number(route.query.programa);
+    let idInicial = Number.isInteger(idQ) && idQ > 0 ? idQ : null;
+    let programaId = Number.isInteger(programaQ) && programaQ > 0 ? programaQ : null;
 
-    const { data, error } = await supabase
-      .from('cursos_grupales')
-      .select(
-        'id, nombre_curso, descripcion, estado_curso, max_estudiantes, dias_semana, horarios_curso, stripe_price_id, precio_curso, tipo_curso, fecha_inicio, fecha_fin, precio_total_centimos, duracion_minutos, nivel, categoria, textos_en',
-      )
-      .eq('id', idNum)
-      .maybeSingle();
-    if (error) throw error;
-
-    if (data) {
-      curso.value = {
-        ...data,
-        dias_semana: Array.isArray(data.dias_semana) ? data.dias_semana : [],
-        horarios_curso: Array.isArray(data.horarios_curso) ? data.horarios_curso : [],
-      } as Curso;
-      const { data: countData } = await supabase.rpc('get_curso_ocupacion', {
-        curso_id_param: idNum,
-      });
-      ocupacionActual.value = countData || 0;
+    if (idInicial) {
+      await cargarCurso(idInicial);
+      programaId = curso.value?.programa_id ?? programaId;
     }
+    if (programaId) {
+      await cargarPrograma(programaId);
+      if (!idInicial || !grupos.value.some((g) => g.id === idInicial)) {
+        const abierto = grupos.value.find((g) => g.estado_curso === 'Activo') ?? grupos.value[0];
+        idInicial = abierto?.id ?? null;
+      }
+      if (idInicial && curso.value?.id !== idInicial) await cargarCurso(idInicial);
+    }
+    if (!idInicial) curso.value = null;
+    grupoId.value = curso.value?.id ?? null;
   } catch {
     curso.value = null;
   } finally {
     cargando.value = false;
   }
 };
+
+/** Inscripción, suscripción o lista de espera del alumno en el curso elegido. */
+const comprobarEstadoAlumno = async () => {
+  estaInscrito.value = false;
+  estaSuscrito.value = false;
+  yaEnListaEspera.value = false;
+  if (!autenticado.value || !curso.value) return;
+  await comprobarListaEspera();
+  if (esCerrado.value) {
+    if (pagoOk.value) await esperarInscripcion();
+    else await comprobarInscripcion();
+  } else {
+    await comprobarSuscripcion();
+  }
+};
+
+// Etiqueta de cada grupo en el desplegable: días y hora del alumno (y de Madrid)
+const etiquetaGrupo = (g: Curso): string => {
+  const dias = g.dias_semana.map(traducirDia).join(', ');
+  const hora = g.horarios_curso[0];
+  if (!hora) return dias || textoCurso(g, 'nombre_curso', locale.value);
+  const fechaRef =
+    (g.tipo_curso === 'cerrado' && g.fecha_inicio) ||
+    proximaFechaDiaSemana(g.dias_semana[0] ?? '') ||
+    hoyMadridISO();
+  const local = horaInicioLocal(fechaRef, hora);
+  const madrid =
+    local === hora.slice(0, 5) ? '' : ` (${hora.slice(0, 5)} ${t('reservasCursos.madrid')})`;
+  return `${dias} · ${local}${madrid}`;
+};
+
+const opcionesGrupos = computed(() =>
+  grupos.value.map((g) => ({
+    label: etiquetaGrupo(g),
+    value: g.id,
+    disable: g.estado_curso !== 'Activo' && g.estado_curso !== 'Lista de espera',
+  })),
+);
+
+watch(grupoId, async (id, anterior) => {
+  if (!id || anterior == null || id === curso.value?.id) return;
+  cambiandoGrupo.value = true;
+  try {
+    await cargarCurso(id);
+    await comprobarEstadoAlumno();
+  } finally {
+    cambiandoGrupo.value = false;
+  }
+});
 
 const iniciarSuscripcion = async () => {
   if (!curso.value?.stripe_price_id)
@@ -744,19 +949,75 @@ const reservarAutenticado = async () => {
 onMounted(async () => {
   zonaHorariaUsuario.value = zonaUsuario();
   await cargarUsuario();
-  await cargarCurso();
-  if (!autenticado.value) return;
-  await comprobarListaEspera();
-  if (esCerrado.value) {
-    if (pagoOk.value) await esperarInscripcion();
-    else await comprobarInscripcion();
-  } else {
-    await comprobarSuscripcion();
-  }
+  await cargarPagina();
+  await comprobarEstadoAlumno();
 });
 </script>
 
 <style scoped>
+/* Texto con formato del programa (presentación y temario) */
+.rc-prosa {
+  max-width: var(--sn-prosa);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.rc-prosa :deep(h2),
+.rc-prosa :deep(h3),
+.rc-prosa :deep(h4) {
+  font-size: var(--sn-t-h4);
+  margin: 20px 0 8px;
+}
+.rc-prosa :deep(p) {
+  margin: 0 0 12px;
+}
+.rc-prosa :deep(ul),
+.rc-prosa :deep(ol) {
+  margin: 0 0 12px;
+  padding-left: 1.3em;
+}
+.rc-prosa :deep(li) {
+  margin-bottom: 4px;
+}
+.rc-temario {
+  margin-top: 28px;
+}
+.rc-temario__lista {
+  border: 1px solid var(--sn-borde);
+  border-radius: var(--sn-r-tarjeta);
+  background: var(--sn-hoja);
+  overflow: hidden;
+}
+.rc-temario__lista > :deep(.q-expansion-item + .q-expansion-item) {
+  border-top: 1px solid var(--sn-borde);
+}
+.rc-temario :deep(.rc-temario__cabecera) {
+  font-weight: 700;
+  min-height: 52px;
+}
+.rc-temario__contenido {
+  padding: 0 16px 8px;
+  margin-bottom: 0;
+}
+.rc-pdf {
+  margin-top: 20px;
+}
+.rc-selector {
+  margin-bottom: 16px;
+}
+.rc-notas {
+  margin: -4px 0 14px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--sn-tinta-suave);
+}
+.rc-notas p,
+.rc-notas :deep(p),
+.rc-notas :deep(ul) {
+  margin: 0 0 4px;
+}
+.rc-notas :deep(ul) {
+  padding-left: 1.2em;
+}
 .rc-pagina {
   background: var(--sn-papel);
   color: var(--sn-tinta);

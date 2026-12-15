@@ -48,6 +48,21 @@
             <q-item
               clickable
               v-ripple
+              :active="seccionActual === 'programas'"
+              @click="cambiarSeccion('programas')"
+              class="menu-item"
+            >
+              <q-item-section avatar>
+                <q-icon name="auto_stories" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>{{ t('adminProgramas.menu') }}</q-item-label>
+              </q-item-section>
+            </q-item>
+
+            <q-item
+              clickable
+              v-ripple
               :active="seccionActual === 'particulares'"
               @click="cambiarSeccion('particulares')"
               class="menu-item"
@@ -1929,6 +1944,11 @@
           </q-dialog>
         </div>
 
+        <!-- Sección Programas de curso (una ficha para varios horarios) -->
+        <div v-if="seccionActual === 'programas'">
+          <AdminProgramas />
+        </div>
+
         <!-- Sección Opiniones -->
         <div v-if="seccionActual === 'opiniones'">
           <AdminOpiniones @pendientes="(n) => (opinionesPendientes = n)" />
@@ -2031,12 +2051,18 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useQuasar } from 'quasar';
 import { supabase } from 'src/supabaseClient';
-import { fechasDelCurso, formatFechaCorta, hoyMadridISO } from 'src/utils/zonaHoraria';
+import {
+  fechasDelCurso,
+  formatFechaCalendario,
+  formatFechaCorta,
+  hoyMadridISO,
+} from 'src/utils/zonaHoraria';
 import { escaparHtml } from 'src/utils/html';
 import type { User } from '@supabase/supabase-js';
 import SubirImagen from 'src/components/SubirImagen.vue';
 import TextosInglesCurso from 'src/components/TextosInglesCurso.vue';
 import AdminOpiniones from 'src/components/admin/AdminOpiniones.vue';
+import AdminProgramas from 'src/components/admin/AdminProgramas.vue';
 import AdminMensajes from 'src/components/admin/AdminMensajes.vue';
 import { useI18n } from 'vue-i18n';
 import { limpiarTextosEn, type TextosEn } from 'src/utils/textoCurso';
@@ -3119,6 +3145,94 @@ const verificarYGenerarMeet = async (cursoId: number, datosCurso: CursoGrupal) =
 };
 
 // --- 2. FUNCIÓN
+interface ConflictoCurso {
+  reserva_id: string;
+  fecha: string;
+  hora: string;
+  tipo: string | null;
+  alumno: string;
+}
+
+/**
+ * Un curso activo bloquea sus horas para nuevas clases particulares, pero las que ya
+ * estaban reservadas siguen ahí. Antes de guardar se buscan y, si hay, se pregunta.
+ * Devuelve null si no hay que guardar, o los ids de las clases a cancelar al guardar
+ * (lista vacía si no hay ninguna).
+ */
+const confirmarConflictosCurso = async (esCerrado: boolean): Promise<string[] | null> => {
+  const f = cursoFormulario.value;
+  if (!f.dias_semana?.length || !f.horarios_curso?.length) return [];
+  const { data, error } = await supabase.rpc('reservas_en_conflicto', {
+    p_dias: f.dias_semana,
+    p_horarios: f.horarios_curso,
+    p_duracion: Number(f.duracion_minutos) || 90,
+    p_desde: f.fecha_inicio || null,
+    p_hasta: esCerrado ? f.fecha_fin || null : null,
+  });
+  if (error) {
+    // Sin la comprobación no se bloquea el guardado, pero queda en la consola
+    console.error('No se pudieron comprobar las clases particulares:', error.message);
+    return [];
+  }
+  const lista = (data ?? []) as ConflictoCurso[];
+  if (!lista.length) return [];
+
+  const MAX = 15;
+  const filas = lista
+    .slice(0, MAX)
+    .map(
+      (c) =>
+        `<li>${escaparHtml(formatFechaCalendario(c.fecha, 'es-ES'))} · ${escaparHtml(
+          String(c.hora).slice(0, 5),
+        )} · ${escaparHtml(c.alumno)}</li>`,
+    )
+    .join('');
+  const mas = lista.length > MAX ? `<p>… y ${lista.length - MAX} más.</p>` : '';
+
+  return new Promise<boolean>((resolve) => {
+    $q.dialog({
+      title: 'Hay clases particulares a la hora del curso',
+      message:
+        `<p>Estas clases ya están reservadas y coinciden con el horario del curso (hora de Madrid):</p>` +
+        `<ul>${filas}</ul>${mas}` +
+        `<p>Si guardas, esas clases se cancelan: cada alumno recupera su crédito y recibe un correo que le explica que a esa hora empieza un curso en grupo.</p>`,
+      html: true,
+      persistent: true,
+      cancel: { label: 'Revisar horario', flat: true, color: 'primary', noCaps: true },
+      ok: {
+        label: 'Guardar y cancelar esas clases',
+        color: 'negative',
+        unelevated: true,
+        noCaps: true,
+      },
+    })
+      .onOk(() => resolve(lista.map((c) => c.reserva_id)))
+      .onCancel(() => resolve(null));
+  });
+};
+
+/** Cancela las clases que chocan con el curso recién guardado (crédito + correo al alumno). */
+const cancelarClasesPorCurso = async (ids: string[]): Promise<void> => {
+  const { data, error } = await supabase.functions.invoke('cancel-reserva', {
+    body: { reservaIds: ids, motivo: 'curso' },
+  });
+  const r = (data ?? {}) as { canceladas?: number; fallidas?: number };
+  if (error || (r.fallidas ?? 0) > 0) {
+    console.error('Cancelación de clases por el curso:', error ?? data);
+    $q.notify({
+      type: 'warning',
+      timeout: 0,
+      closeBtn: 'Entendido',
+      message: `Se cancelaron ${r.canceladas ?? 0} de ${ids.length} clases. Revisa las demás en Clases Particulares.`,
+    });
+    return;
+  }
+  $q.notify({
+    type: 'positive',
+    message: `${r.canceladas ?? ids.length} clase(s) cancelada(s). Los alumnos tienen su crédito y un correo con el motivo.`,
+  });
+};
+
 const guardarCurso = async (): Promise<void> => {
   if (!cursoFormulario.value.codigo_curso || !cursoFormulario.value.nombre_curso) {
     $q.notify({ type: 'warning', message: 'Faltan datos obligatorios' });
@@ -3147,6 +3261,14 @@ const guardarCurso = async (): Promise<void> => {
       });
       return;
     }
+  }
+
+  // Clases particulares ya reservadas a la hora del curso: avisar antes de guardar
+  let clasesACancelar: string[] = [];
+  if (['Activo', 'Completo'].includes(cursoFormulario.value.estado_curso)) {
+    const conflictos = await confirmarConflictosCurso(esCerrado);
+    if (conflictos === null) return;
+    clasesACancelar = conflictos;
   }
 
   const precioTotalCentimos = esCerrado ? Math.round(Number(precioTotalEur.value) * 100) : null;
@@ -3286,6 +3408,9 @@ const guardarCurso = async (): Promise<void> => {
     if (cursoIdParaMeet) {
       await verificarYGenerarMeet(cursoIdParaMeet, cursoFormulario.value);
     }
+
+    // Con el curso ya guardado, se cancelan las clases que coinciden con él
+    if (clasesACancelar.length) await cancelarClasesPorCurso(clasesACancelar);
 
     await cargarCursosGrupales();
     cursoExpandido.value = null;

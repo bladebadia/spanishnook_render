@@ -6,14 +6,18 @@
  * Por cada reserva cancelada: borra la fila, devuelve 1 crédito (devolver_credito),
  * borra el evento de Google y, al final, correo al alumno y aviso a Paula.
  *
- * Petición: POST { reservaId?: string, reservaIds?: string[], idioma?: 'es'|'en', zonaHoraria?: string }
+ * Petición: POST { reservaId?: string, reservaIds?: string[], idioma?: 'es'|'en', zonaHoraria?: string,
+ *                 motivo?: 'curso' }
+ * motivo 'curso' (solo admin): la clase choca con un curso que Paula acaba de guardar en el
+ * panel. Se cancela aunque falten menos de 24 h (pero no si ya pasó) y el alumno recibe un
+ * correo que le explica el motivo, en lugar de la confirmación de "has cancelado".
  * Respuesta: { success, canceladas, fallidas, creditos, detalleFallidas: [{ id, motivo }] }
  */
 import { clienteAdmin, errores, esAdmin, esUuid, json, leerJson, preflight, usuarioDesdePeticion } from "../_shared/auth.ts";
 import { borrarEvento, tokenGoogle } from "../_shared/google.ts";
 import { CORREO_INTERNO, enviarCorreo } from "../_shared/resend.ts";
 import { escapar, nota, parrafo, plantillaCorreo, subtitulo, tablaDatos } from "../_shared/plantilla-correo.ts";
-import { filasClase, resolverIdioma, saludo, tipoClase, URL_AREA, type Idioma } from "../_shared/correo-comun.ts";
+import { filasClase, resolverIdioma, saludo, tipoClase, URL_AREA, URL_RESERVAR, type Idioma } from "../_shared/correo-comun.ts";
 import { formatFechaCalendario, horasHasta, normalizarZona } from "../_shared/fechas.ts";
 
 const HORAS_MINIMAS = 24;
@@ -60,7 +64,46 @@ function correoCancelacion(nombre: string | null, reservas: Reserva[], idioma: I
   };
 }
 
-function avisoInterno(nombre: string, email: string, reservas: Reserva[], porAdmin: boolean): string {
+/** Paula cancela la clase porque a esa hora empieza un curso en grupo. */
+function correoPorCurso(nombre: string | null, reservas: Reserva[], idioma: Idioma, zona: string) {
+  const en = idioma === "en";
+  const n = reservas.length;
+  const bloques = reservas
+    .map((r, i) =>
+      (n > 1 ? subtitulo(`${en ? "Class" : "Clase"} ${i + 1}`) : "") +
+      tablaDatos(filasClase({ fecha: r.fecha, hora: r.hora.slice(0, 5), tipo: r.tipo }, idioma, zona))
+    )
+    .join("");
+  return {
+    asunto: en ? "Your class has been cancelled" : "Hemos cancelado tu clase",
+    html: plantillaCorreo({
+      idioma,
+      titulo: en ? "We have had to cancel your class" : "Hemos tenido que cancelar tu clase",
+      resumen: en
+        ? `A group course starts at that time. Your ${n} credit(s) are back in your balance.`
+        : `A esa hora empieza un curso en grupo. Te hemos devuelto ${n} crédito(s).`,
+      cuerpo:
+        parrafo(saludo(nombre, idioma)) +
+        parrafo(en
+          ? (n > 1
+            ? "We are sorry: a group course is starting at the same time as these classes, so we have had to cancel them:"
+            : "We are sorry: a group course is starting at the same time as this class, so we have had to cancel it:")
+          : (n > 1
+            ? "Lo sentimos: a la misma hora que estas clases empieza un curso en grupo y hemos tenido que cancelarlas:"
+            : "Lo sentimos: a la misma hora que esta clase empieza un curso en grupo y hemos tenido que cancelarla:")) +
+        bloques +
+        nota(en
+          ? `<strong>+${n} credit(s)</strong> have been added back to your balance, whatever way you paid. Choose another time whenever you like.`
+          : `Te hemos devuelto <strong>${n} crédito(s)</strong> a tu saldo, pagaras como pagaras. Elige otra hora cuando quieras.`) +
+        parrafo(en
+          ? "If none of the free times suit you, reply to this email and we will find one together."
+          : "Si no te viene bien ninguna de las horas libres, responde a este correo y buscamos una juntos."),
+      boton: { texto: en ? "Choose another time" : "Elegir otra hora", url: URL_RESERVAR },
+    }),
+  };
+}
+
+function avisoInterno(nombre: string, email: string, reservas: Reserva[], porAdmin: boolean, porCurso = false): string {
   const filas: Array<[string, string]> = [
     ["Alumno", `${escapar(nombre)} (${escapar(email)})`],
     ...reservas.map((r): [string, string] => [
@@ -70,7 +113,9 @@ function avisoInterno(nombre: string, email: string, reservas: Reserva[], porAdm
   ];
   return plantillaCorreo({
     idioma: "es",
-    titulo: porAdmin ? "Clase cancelada desde el panel" : "Clase cancelada por el alumno",
+    titulo: porCurso
+      ? "Clase cancelada por coincidir con un curso"
+      : porAdmin ? "Clase cancelada desde el panel" : "Clase cancelada por el alumno",
     resumen: `${nombre} ha recuperado ${reservas.length} crédito(s).`,
     cuerpo: tablaDatos(filas) + parrafo(`Se han devuelto ${reservas.length} crédito(s) y se han borrado los eventos de Google Calendar.`),
   });
@@ -126,6 +171,8 @@ Deno.serve(async (req) => {
 
     const body = await leerJson(req);
     if (!body) return errores.entrada("JSON no válido.");
+    // Cancelación porque la clase choca con un curso (solo la administradora)
+    const porCurso = admin && body.motivo === "curso";
     const crudos = Array.isArray(body.reservaIds) ? body.reservaIds : body.reservaId !== undefined ? [body.reservaId] : [];
     const ids = [...new Set(crudos.filter(esUuid))].slice(0, MAX_RESERVAS);
     if (ids.length === 0) return errores.entrada("No se han indicado reservas.");
@@ -148,7 +195,11 @@ Deno.serve(async (req) => {
 
     for (const r of reservas) {
       const horas = horasHasta(r.fecha, r.hora);
-      if (horas === null || horas < HORAS_MINIMAS) {
+      if (horas === null || horas < 0) {
+        detalleFallidas.push({ id: r.id, motivo: "La clase ya ha pasado" });
+        continue;
+      }
+      if (!porCurso && horas < HORAS_MINIMAS) {
         detalleFallidas.push({ id: r.id, motivo: `Menos de ${HORAS_MINIMAS} h` });
         continue;
       }
@@ -175,13 +226,15 @@ Deno.serve(async (req) => {
       const esElAlumno = alumnoId === user.id;
       const idioma = resolverIdioma(esElAlumno ? body.idioma : null, perfil?.idioma_nativo);
       const zona = normalizarZona(esElAlumno ? body.zonaHoraria : null);
-      const correo = correoCancelacion(perfil?.nombre ?? null, lista, idioma, zona);
+      const correo = porCurso
+        ? correoPorCurso(perfil?.nombre ?? null, lista, idioma, zona)
+        : correoCancelacion(perfil?.nombre ?? null, lista, idioma, zona);
 
       await enviarCorreo({ to: email, subject: correo.asunto, html: correo.html });
       await enviarCorreo({
         to: CORREO_INTERNO,
-        subject: "Clase cancelada",
-        html: avisoInterno(perfil?.nombre || "Alumno", email, lista, !esElAlumno),
+        subject: porCurso ? "Clase cancelada por un curso" : "Clase cancelada",
+        html: avisoInterno(perfil?.nombre || "Alumno", email, lista, !esElAlumno, porCurso),
       });
     }
 
