@@ -2,13 +2,13 @@
   <q-page class="cl-pagina">
     <!-- 1. Cabecera y selector: las dos formas de aprender, con precio y botón -->
     <section class="sn-contenedor cl-cabecera">
-      <h1 class="cl-h1" data-anim-hero>{{ t('NuestrasClases.nuestrasClases') }}</h1>
-      <p class="cl-entrada" data-anim-hero>
+      <h1 class="cl-h1">{{ t('NuestrasClases.nuestrasClases') }}</h1>
+      <p class="cl-entrada">
         <strong>{{ t('NuestrasClases.textoNuestrasClasesbold') }}</strong>
         {{ t('NuestrasClases.textoNuestrasClases') }}
       </p>
 
-      <div class="cl-selector" data-anim-hero>
+      <div class="cl-selector">
         <a href="#individuales" class="cl-opcion" @click.prevent="irA('#individuales')">
           <q-icon name="person" class="cl-opcion__icono" />
           <span class="cl-opcion__titulo">{{ t('PaginaClases.individualesTitulo') }}</span>
@@ -41,13 +41,11 @@
           <q-img
             src="/img/web/clases-spanish-individuales.webp"
             class="cl-intro__img"
-            data-anim="revelar"
-            data-anim-imagen
             :ratio="1"
             fit="cover"
             :alt="t('NuestrasClases.clasesIndividualesPersonalizadas')"
           />
-          <div class="cl-intro__texto" data-anim-grupo>
+          <div class="cl-intro__texto">
             <p class="cl-antetitulo">{{ t('NuestrasClases.Modalidades') }}</p>
             <h2 class="cl-h2">{{ t('NuestrasClases.nuestrasClasesIndividuales') }}</h2>
             <p class="cl-parrafo">
@@ -57,12 +55,11 @@
           </div>
         </div>
 
-        <div class="cl-modalidades" data-anim-grupo>
+        <div class="cl-modalidades">
           <article class="cl-modalidad sn-sello-conversacion">
             <q-img
               src="/img/web/modalidad-conversacion2.webp"
               class="cl-modalidad__img"
-              data-anim="sello"
               fit="contain"
               alt=""
             />
@@ -80,7 +77,6 @@
             <q-img
               src="/img/web/modalidad-general2.webp"
               class="cl-modalidad__img"
-              data-anim="sello"
               fit="contain"
               alt=""
             />
@@ -96,10 +92,10 @@
           </article>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo" data-anim="titulo">
+        <h3 class="cl-h3 cl-subtitulo">
           {{ t('PaginaClases.comoFuncionanIndividuales') }}
         </h3>
-        <ul class="cl-checks" data-anim-grupo>
+        <ul class="cl-checks">
           <li v-for="punto in puntosIndividuales" :key="punto.titulo">
             <q-icon name="check_circle" class="cl-checks__icono" />
             <span>
@@ -146,13 +142,11 @@
           <q-img
             src="/img/web/clases-spanish-conversacion-intro.webp"
             class="cl-intro__img"
-            data-anim="revelar"
-            data-anim-imagen
             :ratio="1"
             fit="cover"
             :alt="t('PaginaClases.gruposTitulo')"
           />
-          <div class="cl-intro__texto" data-anim-grupo>
+          <div class="cl-intro__texto">
             <p class="cl-antetitulo">{{ t('PaginaClases.gruposTitulo') }}</p>
             <h2 class="cl-h2">{{ t('PaginaClases.gruposH2') }}</h2>
             <p class="cl-parrafo">
@@ -162,7 +156,7 @@
           </div>
         </div>
 
-        <div class="cl-claves" data-anim-grupo>
+        <div class="cl-claves">
           <div class="cl-claves__bloque">
             <p class="cl-antetitulo">{{ t('PaginaClases.queTipo') }}</p>
             <div class="cl-claves__fila">
@@ -203,7 +197,7 @@
           </div>
         </div>
 
-        <h3 class="cl-h3 cl-subtitulo" data-anim="titulo">
+        <h3 class="cl-h3 cl-subtitulo">
           {{ t('PaginaClases.gruposAbiertos') }}
         </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
@@ -289,14 +283,11 @@ import { scroll, useMeta } from 'quasar';
 import { formatFechaCorta } from 'src/utils/zonaHoraria';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
 import { elementoDeAncla } from 'src/utils/ancla';
-import { useAnimaciones } from 'src/composables/useAnimaciones';
 const route = useRoute();
 const { getScrollTarget, setVerticalScrollPosition } = scroll;
 const { t, locale } = useI18n();
 
-// Animaciones (GSAP): las marcadas con data-anim en la plantilla
-useAnimaciones(() => document.querySelector<HTMLElement>('.cl-pagina'));
-
+// Animaciones (GSAP): las marcadas con en la plantilla
 // Precios de las clases sueltas (los fija el servidor en stripe-webhook; aquí solo se muestran)
 const PRECIO_GENERAL = 32;
 const PRECIO_CONVERSACION = 27;

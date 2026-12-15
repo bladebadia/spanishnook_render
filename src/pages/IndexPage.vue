@@ -13,7 +13,7 @@
     />
 
     <section class="sn-contenedor ini-cabecera">
-      <h1 class="ini-h1" data-anim-hero>{{ t('indexeUnLugarDonde') }}</h1>
+      <h1 class="ini-h1">{{ t('indexeUnLugarDonde') }}</h1>
       <p class="ini-entrada ini-entrada--larga" data-anim-hero>
         {{ t('indexAprenderEspañolPuede') }}
       </p>
@@ -568,31 +568,11 @@ const router = useRouter();
 const $q = useQuasar();
 const { user } = useAuth();
 
-// Animaciones (GSAP): las marcadas con data-anim en la plantilla y dos efectos propios
+// Animaciones (GSAP): las marcadas con data-anim en la plantilla y la sillita
 useAnimaciones(
   () => document.querySelector<HTMLElement>('.ini-pagina'),
   ({ gsap }, raiz) => {
-    // Banner: se abre como una cortina con un zoom lento y luego va más despacio que el scroll
-    const banner = raiz.querySelector<HTMLElement>('.sn-hero-banner');
-    const fondo = banner?.querySelector<HTMLElement>('.q-img__container') ?? null;
-    if (banner && fondo) {
-      gsap.fromTo(
-        banner,
-        { clipPath: 'inset(0% 0% 100% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.4,
-          ease: 'expo.inOut',
-          clearProps: 'clipPath',
-        },
-      );
-      gsap.fromTo(fondo, { scale: 1.25 }, { scale: 1.05, duration: 2.6, ease: 'expo.out' });
-      gsap.to(fondo, {
-        yPercent: 10,
-        ease: 'none',
-        scrollTrigger: { trigger: banner, start: 'top top', end: 'bottom top', scrub: true },
-      });
-    }
+    // El banner y el titular se quedan fijos, sin efectos (decisión de Paula)
     // La sillita gira un poco mientras pasa por la pantalla
     const sillita = raiz.querySelector('.ini-descubre__img');
     if (sillita) {

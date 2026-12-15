@@ -3,10 +3,10 @@
     <!-- 1. Presentación con el vídeo -->
     <section class="sn-contenedor so-cabecera">
       <div class="so-cabecera__texto">
-        <h1 class="so-h1" data-anim-hero>{{ t('SobreSpanish.conoce') }}</h1>
-        <p class="so-entrada" data-anim-hero>{{ t('SobreSpanish.intro') }}</p>
+        <h1 class="so-h1">{{ t('SobreSpanish.conoce') }}</h1>
+        <p class="so-entrada">{{ t('SobreSpanish.intro') }}</p>
       </div>
-      <div class="so-video" data-anim-hero>
+      <div class="so-video">
         <video controls preload="metadata" playsinline>
           <source
             src="https://zleqsdfpjepdangitcxv.supabase.co/storage/v1/object/public/video/clases_espanol_video_subt.mp4"
@@ -19,7 +19,7 @@
 
     <!-- 2. Tu lugar -->
     <section class="so-seccion so-seccion--papel">
-      <div class="sn-contenedor so-prosa" data-anim-grupo>
+      <div class="sn-contenedor so-prosa">
         <h2 class="so-h2">{{ t('SobreSpanish.tulug') }}</h2>
         <p class="so-parrafo">{{ t('SobreSpanish.aprender') }}</p>
         <p class="so-parrafo">{{ t('SobreSpanish.enmedio') }}</p>
@@ -31,12 +31,11 @@
       <div class="sn-contenedor so-quien">
         <img
           class="so-quien__foto"
-          data-anim="revelar"
           src="/img/paula-perfil.webp"
           alt="Paula, SpanishNook"
           loading="lazy"
         />
-        <div data-anim-grupo>
+        <div>
           <h2 class="so-h2">{{ t('SobreSpanish.quien') }}</h2>
           <p class="so-parrafo">{{ t('SobreSpanish.soy') }}</p>
           <p class="so-parrafo">{{ t('SobreSpanish.tras1') }}</p>
@@ -48,12 +47,12 @@
     <!-- 4. Filosofía y valores -->
     <section class="so-seccion so-seccion--papel">
       <div class="sn-contenedor">
-        <div class="so-prosa" data-anim-grupo>
+        <div class="so-prosa">
           <h2 class="so-h2">{{ t('SobreSpanish.filosofía') }}</h2>
           <p class="so-parrafo">{{ t('SobreSpanish.mipropuesta') }}</p>
           <h3 class="so-h3">{{ t('SobreSpanish.loque') }}</h3>
         </div>
-        <div class="so-valores" data-anim-grupo>
+        <div class="so-valores">
           <article v-for="v in valores" :key="v.titulo" class="so-valor">
             <q-icon :name="v.icono" class="so-valor__icono" />
             <h4 class="so-valor__titulo">{{ v.titulo }}</h4>
@@ -65,7 +64,7 @@
 
     <!-- 5. Cierre -->
     <section class="so-seccion">
-      <div class="sn-contenedor so-prosa so-cierre" data-anim-grupo>
+      <div class="sn-contenedor so-prosa so-cierre">
         <p class="so-parrafo">{{ t('SobreSpanish.ojalá') }}</p>
         <p class="so-cierre__firma">{{ t('SobreSpanish.espero') }}</p>
         <div class="so-acciones">
@@ -97,11 +96,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMeta } from 'quasar';
-import { useAnimaciones } from 'src/composables/useAnimaciones';
 
 const { t } = useI18n();
-
-useAnimaciones(() => document.querySelector<HTMLElement>('.so-pagina'));
 
 const valores = computed(() => [
   { icono: 'favorite', titulo: t('SobreSpanish.cercaniaBold'), texto: t('SobreSpanish.cercania') },

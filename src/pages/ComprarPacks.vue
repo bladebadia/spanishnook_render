@@ -1,8 +1,8 @@
 <template>
   <q-page class="q-pa-lg pk-pagina">
     <div class="pk-cabecera">
-      <h1 class="pk-h1" data-anim-hero>{{ t('comprarPacks.packsCreditos') }}</h1>
-      <p class="pk-entrada" data-anim-hero>{{ t('comprarPacks.compraClases') }}</p>
+      <h1 class="pk-h1">{{ t('comprarPacks.packsCreditos') }}</h1>
+      <p class="pk-entrada">{{ t('comprarPacks.compraClases') }}</p>
     </div>
 
     <div class="row justify-center q-mb-lg">
@@ -31,7 +31,7 @@
 
     <q-tab-panels v-model="tab" animated class="bg-transparent">
       <q-tab-panel name="normal">
-        <div class="row q-col-gutter-lg justify-center" data-anim-grupo>
+        <div class="row q-col-gutter-lg justify-center">
           <div class="col-12 col-md-4" v-for="pack in packsNormales" :key="pack.id">
             <q-card class="card-pack column">
               <div class="pack-header sn-sello-general sn-sello-banda q-pa-md text-center">
@@ -84,7 +84,7 @@
       </q-tab-panel>
 
       <q-tab-panel name="conversacion">
-        <div class="row q-col-gutter-lg justify-center" data-anim-grupo>
+        <div class="row q-col-gutter-lg justify-center">
           <div class="col-12 col-md-4" v-for="pack in packsConversacion" :key="pack.id">
             <q-card class="card-pack column">
               <div class="pack-header sn-sello-conversacion sn-sello-banda q-pa-md text-center">
@@ -141,8 +141,8 @@
 
     <!-- Cómo funcionan los packs -->
     <section class="pk-pasos">
-      <h2 class="pk-h2" data-anim="titulo">{{ t('PacksPagina.comoFuncionan') }}</h2>
-      <ol class="pk-pasos__lista" data-anim-grupo>
+      <h2 class="pk-h2">{{ t('PacksPagina.comoFuncionan') }}</h2>
+      <ol class="pk-pasos__lista">
         <li v-for="(paso, i) in pasosPacks" :key="i" class="pk-paso">
           <span class="pk-paso__num">{{ i + 1 }}</span>
           <q-icon :name="paso.icono" class="pk-paso__icono" />
@@ -154,16 +154,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { supabase } from 'src/supabaseClient';
 import { useAuth } from 'src/stores/auth';
 import { useQuasar, useMeta } from 'quasar';
 import { useI18n } from 'vue-i18n';
-import { useAnimaciones } from 'src/composables/useAnimaciones';
 
 const { t } = useI18n();
 
-const { refrescar } = useAnimaciones(() => document.querySelector<HTMLElement>('.pk-pagina'));
 const { user } = useAuth();
 const $q = useQuasar();
 
@@ -211,8 +209,6 @@ useMeta(() => ({
 }));
 
 const tab = ref('normal');
-// Al cambiar de pestaña, las tarjetas del otro tipo de clase también entran en cascada
-watch(tab, () => setTimeout(refrescar, 50));
 const loading = ref<string | null>(null);
 
 interface PackCreditos {
