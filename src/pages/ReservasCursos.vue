@@ -486,16 +486,21 @@ const grupos = ref<Curso[]>([]);
 const grupoId = ref<number | null>(null);
 const cambiandoGrupo = ref(false);
 
+// El formato se limpia con el DOM del navegador: hasta montar se ve el texto plano
+// (lo mismo que pinta el servidor), y así no hay desajuste al hidratar
+const montado = ref(false);
 const introHtml = computed(() => {
+  if (!montado.value) return '';
   const html = programa.value ? introPrograma(programa.value, locale.value) : '';
   return htmlConTexto(html) ? htmlSeguro(html) : '';
 });
 const notasHtml = computed(() => {
+  if (!montado.value) return '';
   const html = programa.value ? notasPrograma(programa.value, locale.value) : '';
   return htmlConTexto(html) ? htmlSeguro(html) : '';
 });
 const temario = computed(() =>
-  programa.value
+  montado.value && programa.value
     ? semanasPrograma(programa.value, locale.value).map((s) => ({
         titulo: s.titulo,
         html: htmlSeguro(s.html),
@@ -947,6 +952,7 @@ const reservarAutenticado = async () => {
 };
 
 onMounted(async () => {
+  montado.value = true;
   zonaHorariaUsuario.value = zonaUsuario();
   await cargarUsuario();
   await cargarPagina();
