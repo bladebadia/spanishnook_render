@@ -617,7 +617,10 @@ async function avisarPaula(eventoId: string, asunto: string, titulo: string, fil
   });
 }
 
-async function procesarReembolso(eventoId: string, charge: Stripe.Charge): Promise<Response> {
+async function procesarReembolso(eventoId: string, chargeId: string): Promise<Response> {
+  // El aviso llega con la versión de API del webhook (2025-11), que ya no trae charge.invoice.
+  // Se relee con la versión de este cliente; además así se ve lo devuelto hasta ahora.
+  const charge = await clienteStripe().charges.retrieve(chargeId);
   const pi = idDe(charge.payment_intent);
   if (!pi) return ok();
 
@@ -746,7 +749,7 @@ async function webhook(req: Request, firma: string): Promise<Response> {
     return ok();
   }
 
-  if (evento.type === "charge.refunded") return await procesarReembolso(evento.id, evento.data.object as Stripe.Charge);
+  if (evento.type === "charge.refunded") return await procesarReembolso(evento.id, (evento.data.object as Stripe.Charge).id);
   if (evento.type === "charge.dispute.created") return await avisarDisputa(evento.id, evento.data.object as Stripe.Dispute);
   return ok();
 }

@@ -299,7 +299,9 @@ async function webhook(req: Request, firma: string): Promise<Response> {
         break;
       }
       case "invoice.payment_succeeded": {
-        const subId = idDe((evento.data.object as Stripe.Invoice).subscription);
+        // Se relee con la versión de API de este cliente: la del webhook ya no trae invoice.subscription
+        const { id } = evento.data.object as Stripe.Invoice;
+        const subId = id ? idDe((await clienteStripe().invoices.retrieve(id)).subscription) : null;
         if (subId) await syncSubscription(subId);
         break;
       }
