@@ -16,6 +16,8 @@ import { enviarCorreo } from "../_shared/resend.ts";
 import { nota, parrafo, plantillaCorreo, escapar } from "../_shared/plantilla-correo.ts";
 import { resolverIdioma, saludo, URL_CURSOS, type Idioma } from "../_shared/correo-comun.ts";
 
+const MOTIVO_REEMBOLSO = "Curso finalizado por la academia";
+
 function correoCierre(nombre: string | null, curso: string, idioma: Idioma) {
   const en = idioma === "en";
   const c = `<strong>${escapar(curso)}</strong>`;
@@ -92,13 +94,16 @@ Deno.serve(async (req) => {
             const total = sub.current_period_end - sub.current_period_start;
             const restante = sub.current_period_end - ahora;
             const importe = Math.floor(factura.amount_paid * (restante / total));
-            if (importe > 0) {
+            // Si un intento anterior ya devolvió el dinero y falló después, no se devuelve otra vez
+            const previos = await stripe.refunds.list({ payment_intent: String(factura.payment_intent), limit: 20 });
+            const yaDevuelto = previos.data.some((r) => r.metadata?.reason_custom === MOTIVO_REEMBOLSO && r.status !== "failed" && r.status !== "canceled");
+            if (importe > 0 && !yaDevuelto) {
               await stripe.refunds.create({
                 payment_intent: String(factura.payment_intent),
                 amount: importe,
                 reason: "requested_by_customer",
-                metadata: { reason_custom: "Curso finalizado por la academia" },
-              });
+                metadata: { reason_custom: MOTIVO_REEMBOLSO },
+              }, { idempotencyKey: `cierre-curso-${sub.id}-${factura.id}` }); // dos clics a la vez = un solo reembolso
               reembolsado = importe;
             }
           }

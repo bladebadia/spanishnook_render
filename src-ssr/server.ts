@@ -47,6 +47,25 @@ export const create = defineSsrCreate((/* { ... } */) => {
   // and then launch specifically-targeted attacks
   app.disable('x-powered-by');
 
+  // Cabeceras de seguridad (también en los archivos estáticos):
+  // - nadie puede incrustar la web en la suya (evita clics engañados en el panel);
+  // - el navegador usa siempre https y no adivina tipos de archivo;
+  // - los enlaces externos no reciben la ruta en la que estaba el visitante.
+  app.use((_req, res, next) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+    );
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (process.env.PROD) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    }
+    next();
+  });
+
   // place here any middlewares that
   // absolutely need to run before anything else
   if (process.env.PROD) {

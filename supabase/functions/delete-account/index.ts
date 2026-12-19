@@ -20,6 +20,8 @@
  * Errores con { error, motivo }: motivo = 'contrasena_incorrecta' | 'codigo_incorrecto' |
  *   'codigo_caducado' | 'demasiados_intentos' | 'espera' | 'falta_confirmacion'.
  */
+import { sacarDelCurso } from "../_shared/bajas.ts";
+import { cabeUnoMas } from "../_shared/limites.ts";
 import { createClient, type User } from "jsr:@supabase/supabase-js@2";
 import { clienteAdmin, errores, json, leerJson, preflight, usuarioDesdePeticion } from "../_shared/auth.ts";
 import { clienteStripe, MOTIVO_BAJA } from "../_shared/stripe.ts";
@@ -174,7 +176,9 @@ Deno.serve(async (req) => {
       if (!guardado || new Date(guardado.expira).getTime() < Date.now()) {
         return rechazo("codigo_caducado", "El código ha caducado. Pide uno nuevo.");
       }
-      if (guardado.intentos >= MAX_INTENTOS) {
+      // Contador atómico: varias peticiones a la vez no pueden pasar de MAX_INTENTOS
+      const dentro = await cabeUnoMas(`borrado:${user.id}:${guardado.expira}`, MAX_INTENTOS, MINUTOS_CODIGO * 60);
+      if (!dentro || guardado.intentos >= MAX_INTENTOS) {
         await supabase.from("codigos_borrado_cuenta").delete().eq("user_id", user.id);
         return rechazo("demasiados_intentos", "Demasiados intentos. Pide un código nuevo.", 429);
       }
@@ -214,12 +218,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Cursos de fechas cerradas: se le quita del evento de Google (las suscripciones lo hacen
+    // en subscription-webhook al cancelarse). Se leen antes de borrar, se aplican después.
+    const { data: inscripciones } = await supabase
+      .from("inscripciones_curso")
+      .select("curso_id")
+      .eq("user_id", user.id)
+      .eq("estado", "pagada");
+
     // 2. Borrar la cuenta
     const { error: errDel } = await supabase.auth.admin.deleteUser(user.id);
     if (errDel) {
       console.error("[delete-account] Error borrando usuario:", errDel.message);
       return errores.interno("No se pudo eliminar la cuenta.");
     }
+
+    for (const i of inscripciones ?? []) await sacarDelCurso(Number(i.curso_id), user.id, [user.email]);
 
     // 3. Correo de despedida (no bloquea)
     const correo = correoDespedida(perfil?.nombre ?? null, idioma);

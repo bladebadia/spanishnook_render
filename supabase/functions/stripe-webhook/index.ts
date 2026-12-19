@@ -3,11 +3,14 @@
  *
  * A) Con cabecera stripe-signature: webhook (STRIPE_WEBHOOK_SECRET).
  *    checkout.session.completed:
- *      - metadata.tipo_compra = 'bono_creditos'  → suma créditos (procesar_bono_seguro) + correos.
+ *      - metadata.tipo_compra = 'bono_creditos'  → suma créditos (procesar_bono_pago) + correos.
  *      - metadata.tipo = 'curso_cerrado'         → inscripción en un curso de fechas cerradas.
  *      - metadata.tipo = 'material_didactico'    → desbloquea el material (compras_materiales).
  *      - metadata.reservas                        → clases individuales pagadas con tarjeta.
- *    charge.refunded (reembolso total) → reservas 'cancelada' / inscripción 'reembolsada'.
+ *    charge.refunded (reembolso total) → se retira lo comprado: reservas 'cancelada' (y fuera de
+ *      Google Calendar), inscripción 'reembolsada' (y fuera del evento del curso), créditos del
+ *      pack y material (revertir_pago). Aviso a Paula con el resumen.
+ *    charge.refunded (parcial, hecho a mano) y charge.dispute.created → solo aviso a Paula.
  *
  * B) Sin firma, desde la web (requiere sesión): crea la Checkout Session de clases individuales.
  *    Petición: { reservas: [{ fecha: 'YYYY-MM-DD', hora: 'HH:mm', tipo: 'normal'|'conversacion' }], idioma?, zonaHoraria? }
@@ -16,8 +19,10 @@
  */
 import { clienteAdmin, errores, json, leerJson, origenSeguro, preflight, usuarioDesdePeticion } from "../_shared/auth.ts";
 import { caducidadCheckout, clienteStripe, eventoVerificado, idDe, type Stripe } from "../_shared/stripe.ts";
-import { crearEventoClase, anadirAsistente, tokenGoogle } from "../_shared/google.ts";
+import { anadirAsistente, borrarEvento, crearEventoClase, tokenGoogle } from "../_shared/google.ts";
 import { CORREO_INTERNO, enviarCorreo, REMITENTE_BIENVENIDA } from "../_shared/resend.ts";
+import { sacarDelCurso } from "../_shared/bajas.ts";
+import { cabeUnoMas } from "../_shared/limites.ts";
 import { escapar, nota, parrafo, plantillaCorreo, subtitulo, tablaDatos } from "../_shared/plantilla-correo.ts";
 import {
   enlaceSeguro,
@@ -96,14 +101,15 @@ async function procesarBono(session: Stripe.Checkout.Session): Promise<Response>
   }
 
   // Escudo atómico en BD: solo suma si la sesión no se había procesado
-  const { data: nuevo, error } = await clienteAdmin().rpc("procesar_bono_seguro", {
+  const { data: nuevo, error } = await clienteAdmin().rpc("procesar_bono_pago", {
     p_user_id: userId,
     p_session_id: session.id,
+    p_payment_intent: idDe(session.payment_intent),
     p_cantidad: creditos,
     p_tipo: tipo,
   });
   if (error) {
-    console.error("[stripe-webhook] Error en procesar_bono_seguro:", error.message);
+    console.error("[stripe-webhook] Error en procesar_bono_pago:", error.message);
     return json({ error: "DB Error" }, 500); // Stripe reintentará
   }
   if (nuevo === false) return ok({ ignored: true });
@@ -166,6 +172,15 @@ async function procesarMaterial(session: Stripe.Checkout.Session): Promise<Respo
     if (error.code === "23505") return ok({ ignored: true });
     console.error("[stripe-webhook] Error guardando compra de material:", error.message);
     return json({ error: "DB Error" }, 500);
+  }
+  // Para poder retirarlo si se reembolsa. Un segundo pago del mismo material no llega aquí:
+  // devolver el repetido no quita el material.
+  const pi = idDe(session.payment_intent);
+  if (pi) {
+    const { error: errEntrega } = await clienteAdmin().from("entregas_pago").insert({
+      stripe_payment_intent: pi, user_id: userId, concepto: "material", material_id: materialId, referencia: session.id,
+    });
+    if (errEntrega) console.error("[stripe-webhook] Material sin apuntar en entregas_pago:", errEntrega.message);
   }
   return ok({ processed: "material" });
 }
@@ -589,6 +604,122 @@ async function correosCursoCerrado(curso: any, d: { email: string | null; nombre
 }
 
 // =====================================================================
+// A.5 Reembolsos y disputas
+// =====================================================================
+
+async function avisarPaula(eventoId: string, asunto: string, titulo: string, filas: Array<[string, string]>, texto: string): Promise<void> {
+  // Stripe puede repetir el mismo evento: un solo correo por evento
+  if (!(await cabeUnoMas(`stripe:${eventoId}`, 1, 7 * 86_400))) return;
+  await enviarCorreo({
+    to: CORREO_INTERNO,
+    subject: asunto,
+    html: plantillaCorreo({ idioma: "es", titulo, cuerpo: tablaDatos(filas) + nota(texto) }),
+  });
+}
+
+async function procesarReembolso(eventoId: string, charge: Stripe.Charge): Promise<Response> {
+  const pi = idDe(charge.payment_intent);
+  if (!pi) return ok();
+
+  const devueltos = await clienteStripe().refunds.list({ payment_intent: pi, limit: 1 }); // el último
+  const meta = devueltos.data[0]?.metadata ?? {};
+  const automatico = meta.origen === "stripe-webhook" || !!meta.reason_custom; // ya lleva su propio correo
+  const correoPago = charge.billing_details?.email ?? charge.receipt_email ?? "";
+  const filas: Array<[string, string]> = [
+    ["Pago", escapar(pi)],
+    ["Alumno", escapar(correoPago)],
+    ["Devuelto", `${escapar(formatoEuros(charge.amount_refunded, "es"))} de ${escapar(formatoEuros(charge.amount, "es"))}`],
+  ];
+
+  if (charge.invoice) {
+    if (!automatico) {
+      await avisarPaula(eventoId, "Reembolso de una suscripción", "Has reembolsado una suscripción", filas,
+        "La suscripción <strong>sigue activa</strong> y se volverá a cobrar. Si el alumno se da de baja, cancélala también en Stripe.");
+    }
+    return ok();
+  }
+
+  // Parcial: no se sabe a qué corresponde, así que no se toca nada
+  if (!charge.refunded) {
+    if (!automatico) {
+      await avisarPaula(eventoId, "Reembolso parcial: revisa qué se queda el alumno", "Reembolso parcial", filas,
+        "En un reembolso parcial la web no retira nada. Si hay que anular una clase, hazlo desde el panel.");
+    }
+    return ok();
+  }
+
+  const supabase = clienteAdmin();
+  const resumen: Array<[string, string]> = [];
+
+  // 1. Créditos y materiales. Si falla, 500: Stripe lo reintenta y no se retira dos veces
+  const { data: entregas, error: errRev } = await supabase.rpc("revertir_pago", { p_payment_intent: pi });
+  if (errRev) {
+    console.error("[stripe-webhook] Error en revertir_pago:", errRev.message);
+    return json({ error: "DB Error" }, 500);
+  }
+  let faltan = 0;
+  for (const e of (entregas ?? []) as Array<{ concepto: string; tipo_credito: string | null; retirados: number; faltan: number }>) {
+    if (e.concepto === "material") resumen.push(["Material", "Ya no puede descargarlo"]);
+    else resumen.push([`Créditos (${escapar(tipoClase(e.tipo_credito, "es"))})`, `${e.retirados} retirados${e.faltan > 0 ? `, ${e.faltan} ya gastados` : ""}`]);
+    faltan += e.faltan;
+  }
+
+  // 2. Clases pagadas con ese cobro
+  const { data: reservas, error: errRes } = await supabase
+    .from("reservas")
+    .update({ estado: "cancelada" })
+    .eq("stripe_payment_intent", pi)
+    .eq("estado", "confirmada")
+    .select("fecha, hora, google_event_id");
+  if (errRes) return json({ error: "DB Error" }, 500);
+  let eventosOk = true;
+  const token = reservas?.some((r) => r.google_event_id) ? await tokenGoogle() : null;
+  for (const r of reservas ?? []) {
+    resumen.push(["Clase anulada", `${escapar(formatFechaCalendario(r.fecha))} · ${escapar(String(r.hora).slice(0, 5))} (Madrid)`]);
+    if (!r.google_event_id) continue;
+    try {
+      if (!token) throw new Error("sin token de Google");
+      await borrarEvento(token, r.google_event_id);
+    } catch (e) {
+      eventosOk = false;
+      console.error("[stripe-webhook] Evento de clase reembolsada sin borrar:", e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  // 3. Curso de fechas cerradas
+  const { data: inscripciones, error: errIns } = await supabase
+    .from("inscripciones_curso")
+    .update({ estado: "reembolsada" })
+    .eq("stripe_payment_intent", pi)
+    .eq("estado", "pagada")
+    .select("curso_id, user_id");
+  if (errIns) return json({ error: "DB Error" }, 500);
+  for (const i of inscripciones ?? []) {
+    const alumno = await datosAlumno(i.user_id);
+    if (!(await sacarDelCurso(Number(i.curso_id), i.user_id, [alumno?.email]))) eventosOk = false;
+    resumen.push(["Curso", "Plaza liberada"]);
+  }
+
+  if (resumen.length > 0) {
+    await avisarPaula(eventoId, faltan > 0 ? "Reembolso hecho: créditos ya gastados" : "Reembolso hecho", "Reembolso completo", [...filas, ...resumen],
+      (faltan > 0
+        ? `El alumno ya había gastado ${faltan} crédito(s) de ese pago. Si tiene clases reservadas con ellos, decide si las cancelas desde el panel. `
+        : "La web ya ha retirado lo que se compró con ese pago. ") +
+      (eventosOk ? "" : "<strong>No se ha podido actualizar Google Calendar:</strong> revísalo a mano."));
+  }
+  return ok({ processed: "reembolso" });
+}
+
+async function avisarDisputa(eventoId: string, d: Stripe.Dispute): Promise<Response> {
+  await avisarPaula(eventoId, "URGENTE: un alumno ha reclamado un pago al banco", "Disputa de un pago", [
+    ["Pago", escapar(idDe(d.payment_intent) ?? idDe(d.charge) ?? d.id)],
+    ["Importe", escapar(formatoEuros(d.amount, "es"))],
+    ["Motivo", escapar(d.reason)],
+  ], "Hay un plazo para responder: mira la disputa en Stripe. La web no ha retirado nada de lo comprado.");
+  return ok();
+}
+
+// =====================================================================
 // A) Webhook
 // =====================================================================
 
@@ -615,16 +746,8 @@ async function webhook(req: Request, firma: string): Promise<Response> {
     return ok();
   }
 
-  if (evento.type === "charge.refunded") {
-    const charge = evento.data.object as Stripe.Charge;
-    const pi = idDe(charge.payment_intent);
-    // Solo un reembolso TOTAL cancela; los parciales (franjas fallidas) no tocan las reservas válidas
-    if (pi && charge.refunded) {
-      const supabase = clienteAdmin();
-      await supabase.from("reservas").update({ estado: "cancelada" }).eq("stripe_payment_intent", pi);
-      await supabase.from("inscripciones_curso").update({ estado: "reembolsada" }).eq("stripe_payment_intent", pi);
-    }
-  }
+  if (evento.type === "charge.refunded") return await procesarReembolso(evento.id, evento.data.object as Stripe.Charge);
+  if (evento.type === "charge.dispute.created") return await avisarDisputa(evento.id, evento.data.object as Stripe.Dispute);
   return ok();
 }
 

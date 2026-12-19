@@ -151,7 +151,20 @@ async function cancelarUna(r: Reserva, tokenG: string | null): Promise<string | 
     return "Error técnico";
   }
 
-  // 3. Evento de Google (no bloquea)
+  // 3. Si se pagó con tarjeta, se apunta el crédito: si luego se reembolsa el pago, se retira
+  if (r.stripe_payment_intent) {
+    const { error: errEntrega } = await supabase.from("entregas_pago").insert({
+      stripe_payment_intent: r.stripe_payment_intent,
+      user_id: r.user_id,
+      concepto: "clase_cancelada",
+      tipo_credito: (r.tipo ?? "normal") === "normal" ? "normal" : "conversacion",
+      cantidad: 1,
+      referencia: `reserva:${r.id}`,
+    });
+    if (errEntrega) console.error(`[cancel-reserva] Crédito de ${r.id} sin apuntar en entregas_pago: ${errEntrega.message}`);
+  }
+
+  // 4. Evento de Google (no bloquea)
   if (r.google_event_id && tokenG) {
     try {
       await borrarEvento(tokenG, r.google_event_id);

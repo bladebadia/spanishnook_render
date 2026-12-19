@@ -91,6 +91,30 @@ export async function anadirAsistente(token: string, eventId: string, email: str
 }
 
 /**
+ * Quita asistentes de un evento (sin aviso de Google). Deja de verlo en su calendario y ya
+ * no entra directo en el Meet: tendría que pedir permiso a Paula. Si el evento no existe o
+ * no estaba invitado, no hace nada.
+ */
+export async function quitarAsistentes(token: string, eventId: string, emails: Array<string | null | undefined>): Promise<void> {
+  const fuera = new Set(emails.filter((e): e is string => !!e).map((e) => e.toLowerCase()));
+  if (fuera.size === 0) return;
+  const url = `${API}/${calendario()}/events/${encodeURIComponent(eventId)}`;
+  const getRes = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (getRes.status === 404 || getRes.status === 410) return;
+  if (!getRes.ok) throw new Error(`Error recuperando evento: ${getRes.status}`);
+  const evento = await getRes.json();
+  const asistentes: Array<{ email?: string }> = evento.attendees ?? [];
+  const quedan = asistentes.filter((a) => !fuera.has(a.email?.toLowerCase() ?? ""));
+  if (quedan.length === asistentes.length) return;
+  const patch = await fetch(`${url}?sendUpdates=none`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ attendees: quedan }),
+  });
+  if (!patch.ok) throw new Error(`Error actualizando asistentes: ${patch.status}`);
+}
+
+/**
  * Borra un evento. 404/410 cuentan como ya borrado. Lanza error en otros fallos.
  * Por defecto sin aviso de Google (sendUpdates=none): el evento desaparece del
  * calendario del alumno igual, y el aviso ya lo damos con nuestro correo.

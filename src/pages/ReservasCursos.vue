@@ -615,18 +615,16 @@ const formGuestValido = computed(
   () => !!formGuest.value.nombre && !!formGuest.value.email && aceptaCondicionesGuest.value,
 );
 
-// La lista de espera ya no es pública: se pregunta al servidor (con sesión, por tu id)
+// La lista de espera no es pública: con sesión se pregunta por tu propio id; sin sesión no
+// se puede preguntar (nadie debe poder averiguar si otro email está apuntado)
 const yaEnListaEspera = ref(false);
-const comprobarListaEspera = async (email?: string) => {
+const comprobarListaEspera = async () => {
   if (!curso.value) return;
-  if (!user.value && !email) {
+  if (!user.value) {
     yaEnListaEspera.value = false;
     return;
   }
-  const { data } = await supabase.rpc('en_lista_espera', {
-    p_course_id: curso.value.id,
-    p_email: email ?? null,
-  });
+  const { data } = await supabase.rpc('en_lista_espera', { p_course_id: curso.value.id });
   yaEnListaEspera.value = data === true;
 };
 
@@ -912,16 +910,15 @@ const reservarGuest = async () => {
   dialogGuestConfirm.value = false;
   reservando.value = true;
   try {
-    const { error } = await supabase.rpc('add_to_waitlist', {
-      p_course_id: curso.value.id,
-      p_email_or_id: formGuest.value.email,
+    const { error } = await supabase.functions.invoke('lista-espera', {
+      body: { cursoId: curso.value.id, email: formGuest.value.email },
     });
     if (error) throw error;
     $q.notify({ type: 'positive', message: t('reservasCursos.añadido') });
-    await comprobarListaEspera(formGuest.value.email);
+    yaEnListaEspera.value = true;
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : t('errorDesconocido');
-    $q.notify({ type: 'negative', message: t('reservasCursos.errorRegistrar', { mensaje: msg }) });
+    console.error('Error apuntando a la lista de espera:', err);
+    $q.notify({ type: 'negative', message: t('reservasCursos.ups') });
   } finally {
     reservando.value = false;
   }

@@ -15,6 +15,7 @@ import { enviarCorreo, CORREO_INTERNO } from "../_shared/resend.ts";
 import { escapar, nota, parrafo, plantillaCorreo, subtitulo, tablaDatos } from "../_shared/plantilla-correo.ts";
 import { filasClase, resolverIdioma, saludo, tipoClase, URL_AREA, type Idioma } from "../_shared/correo-comun.ts";
 import { formatFechaCalendario, normalizarZona } from "../_shared/fechas.ts";
+import { cabeUnoMas, huella } from "../_shared/limites.ts";
 
 const MAX_RESERVAS = 20;
 const VENTANA_LEGADO_MIN = 15;
@@ -109,6 +110,12 @@ Deno.serve(async (req) => {
     if (error) throw error;
     const reservas = (data ?? []) as Reserva[];
     if (reservas.length === 0) return errores.noEncontrado("No hay reservas que confirmar.");
+
+    // El mismo aviso no se repite (2 intentos al día por si el primero falló) y hay un tope por alumno
+    const grupo = await huella(reservas.map((r) => r.id).sort().join(","));
+    if (!(await cabeUnoMas(`reserva:${grupo}`, 2, 86_400)) || !(await cabeUnoMas(`reserva:usuario:${user.id}`, 20, 3600))) {
+      return json({ success: true, enviadas: 0 });
+    }
 
     const { data: perfil } = await supabase
       .from("datos_usuarios")

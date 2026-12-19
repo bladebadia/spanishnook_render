@@ -2,7 +2,9 @@
  * contacto — Formulario de contacto de la web.
  *
  * 1. Valida los campos (longitudes, email) y descarta bots (campo trampa "web").
- * 2. Limita a 3 mensajes por email cada hora.
+ * 2. Limita: 3 mensajes por email y 5 por IP cada hora; 100 al día en total. A partir de
+ *    20 por hora entre todos, el mensaje se guarda (se ve en el panel) pero no se manda
+ *    correo, para que una avalancha no agote los envíos de las confirmaciones de reserva.
  * 3. Guarda el mensaje en mensajes_contacto (clave de servicio).
  * 4. Avisa a Paula (CORREO_INTERNO) con "Responder" directo al remitente.
  *
@@ -14,8 +16,13 @@
 import { clienteAdmin, errores, json, leerJson, preflight } from "../_shared/auth.ts";
 import { CORREO_INTERNO, enviarCorreo } from "../_shared/resend.ts";
 import { escapar, plantillaCorreo, tablaDatos } from "../_shared/plantilla-correo.ts";
+import { cabeUnoMas, huella, ipDe } from "../_shared/limites.ts";
 
 const MAX_POR_HORA = 3;
+const MAX_IP_HORA = 5;
+const MAX_TOTAL_DIA = 100;
+const MAX_CORREOS_HORA = 20;
+const HORA = 3600;
 
 function texto(valor: unknown, max: number): string | null {
   if (typeof valor !== "string") return null;
@@ -43,6 +50,14 @@ Deno.serve(async (req) => {
       return errores.entrada("Revisa el nombre, el email y el mensaje.");
     }
 
+    const ip = await huella(ipDe(req));
+    if (
+      !(await cabeUnoMas(`contacto:ip:${ip}`, MAX_IP_HORA, HORA)) ||
+      !(await cabeUnoMas("contacto:total", MAX_TOTAL_DIA, 24 * HORA))
+    ) {
+      return json({ error: "Has enviado varios mensajes seguidos. Inténtalo más tarde." }, 429);
+    }
+
     const supabase = clienteAdmin();
 
     const haceUnaHora = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -62,6 +77,11 @@ Deno.serve(async (req) => {
       .from("mensajes_contacto")
       .insert({ nombre, email, mensaje: textoGuardado });
     if (errInsert) throw errInsert;
+
+    if (!(await cabeUnoMas("contacto:correos", MAX_CORREOS_HORA, HORA))) {
+      console.warn("[contacto] Demasiados mensajes en una hora: guardado sin avisar por correo");
+      return json({ ok: true });
+    }
 
     await enviarCorreo({
       to: CORREO_INTERNO,

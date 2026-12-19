@@ -3,8 +3,9 @@
  *
  * A) Con cabecera stripe-signature: webhook de Stripe (STRIPE_SUBSCRIPTION_WEBHOOK_SECRET).
  *    customer.subscription.created/updated, invoice.payment_succeeded → sincroniza user_subscriptions.
- *    created → invita al alumno al evento del curso (vía crear-meet) y correo de bienvenida + aviso a Paula.
- *    customer.subscription.deleted → estado 'canceled' y correo de despedida.
+ *    Al quedar activa (pagada) → invita al alumno al evento del curso (vía crear-meet) y correo de
+ *    bienvenida + aviso a Paula.
+ *    customer.subscription.deleted → estado 'canceled', fuera del evento de Google y correo de despedida.
  *
  * B) Sin firma, desde la web (requiere sesión):
  *    { action: 'toggle_cancel', subscriptionId, cancel: boolean }  → solo el dueño (o admin).
@@ -24,11 +25,12 @@ import {
   preflight,
   usuarioDesdePeticion,
 } from "../_shared/auth.ts";
-import { clienteStripe, eventoVerificado, idDe, MOTIVO_BAJA, type Stripe } from "../_shared/stripe.ts";
+import { caducidadCheckout, clienteStripe, eventoVerificado, idDe, MOTIVO_BAJA, type Stripe } from "../_shared/stripe.ts";
 import { CORREO_INTERNO, enviarCorreo, REMITENTE_BIENVENIDA } from "../_shared/resend.ts";
 import { escapar, nota, parrafo, plantillaCorreo, tablaDatos } from "../_shared/plantilla-correo.ts";
 import { enlaceSeguro, idiomaDesde, primeraHora, resolverIdioma, saludo, textoDias, URL_AREA, URL_CURSOS, type Idioma } from "../_shared/correo-comun.ts";
 import { rangoHoraMadrid } from "../_shared/fechas.ts";
+import { sacarDelCurso } from "../_shared/bajas.ts";
 
 // Estados en los que la suscripción ocupa plaza
 const ESTADOS_ACTIVOS = new Set(["active", "trialing", "past_due"]);
@@ -90,6 +92,21 @@ async function syncSubscription(subId: string): Promise<void> {
   if (esOtra && ESTADOS_ACTIVOS.has(existente.estado ?? "") && !ESTADOS_ACTIVOS.has(sub.status)) {
     console.warn(`[subscription-webhook] Evento antiguo de ${sub.id} ignorado: el alumno ya tiene otra suscripción activa`);
     return;
+  }
+
+  // Dos suscripciones vivas al mismo curso: la tabla solo guarda una, así que se avisa a Paula
+  if (esOtra && ESTADOS_ACTIVOS.has(existente.estado ?? "") && ESTADOS_ACTIVOS.has(sub.status)) {
+    console.error(`[subscription-webhook] Suscripción duplicada: ${existente.stripe_subscription_id} y ${sub.id}`);
+    await enviarCorreo({
+      to: CORREO_INTERNO,
+      subject: "Revisar: alumno con dos suscripciones al mismo curso",
+      html: plantillaCorreo({
+        idioma: "es",
+        titulo: "Suscripción duplicada",
+        cuerpo: parrafo("Un alumno tiene dos suscripciones activas al mismo curso. Cancela y reembolsa una en Stripe:") +
+          tablaDatos([["Anterior", escapar(existente.stripe_subscription_id)], ["Nueva", escapar(sub.id)]]),
+      }),
+    });
   }
 
   const { error } = await supabase.from("user_subscriptions").update(fila).eq("id", existente.id);
@@ -228,12 +245,22 @@ async function alCrearSuscripcion(sub: Stripe.Subscription): Promise<void> {
 
 async function alBorrarSuscripcion(sub: Stripe.Subscription): Promise<void> {
   await marcarCancelada(sub.id);
+  const { email, nombre: nombreStripe } = await emailCliente(sub.customer);
+
+  // Fuera del evento de Google, sea cual sea el motivo de la baja
+  const cursoBaja = enteroPositivo(sub.metadata?.course_id);
+  const userId = sub.metadata?.user_id ?? null;
+  if (cursoBaja) {
+    const { data: ficha } = userId
+      ? await clienteAdmin().from("datos_usuarios").select("email").eq("user_id", userId).maybeSingle()
+      : { data: null };
+    await sacarDelCurso(cursoBaja, userId, [email, ficha?.email]);
+  }
 
   // Si la cancelamos nosotros (cierre de curso o cuenta eliminada) ya se mandó otro correo
   const motivo = sub.cancellation_details?.comment;
   if (motivo === MOTIVO_BAJA.cursoCerrado || motivo === MOTIVO_BAJA.cuentaEliminada) return;
 
-  const { email, nombre: nombreStripe } = await emailCliente(sub.customer);
   if (!email) return;
   const alumno = await datosAlumno(sub.metadata?.user_id);
   const idioma = resolverIdioma(sub.metadata?.idioma, alumno?.idioma_nativo);
@@ -265,7 +292,11 @@ async function webhook(req: Request, firma: string): Promise<Response> {
       case "customer.subscription.updated": {
         const sub = evento.data.object as Stripe.Subscription;
         await syncSubscription(sub.id);
-        if (evento.type === "customer.subscription.created") await alCrearSuscripcion(sub);
+        // Bienvenida (con el enlace de Meet) solo cuando ya está pagada: al crearse activa o al
+        // pasar de 'incomplete' a activa
+        const pagada = sub.status === "active" || sub.status === "trialing";
+        const antes = (evento.data.previous_attributes as { status?: string } | undefined)?.status;
+        if (pagada && (evento.type === "customer.subscription.created" || antes === "incomplete")) await alCrearSuscripcion(sub);
         break;
       }
       case "invoice.payment_succeeded": {
@@ -353,6 +384,18 @@ async function crearCheckout(req: Request, user: { id: string; email?: string },
     metadata: { user_id: user.id },
   });
 
+  // Ya está suscrito según Stripe (el aviso del pago puede tardar en llegar a la base de datos)
+  const vivas = await stripe.subscriptions.list({ customer: customer.id, limit: 100 });
+  if (vivas.data.some((s) => s.metadata?.course_id === String(curso.id) && ESTADOS_ACTIVOS.has(s.status))) {
+    return errores.conflicto("Ya estás suscrito/a a este curso.");
+  }
+  // Solo puede quedar abierto un pago por curso: se anulan los de otras pestañas
+  const sesiones = await stripe.checkout.sessions.list({ customer: customer.id, limit: 100 });
+  for (const s of sesiones.data) {
+    if (s.status !== "open" || s.metadata?.course_id !== String(curso.id)) continue;
+    await stripe.checkout.sessions.expire(s.id);
+  }
+
   const idioma = idiomaDesde(body.idioma);
   const origen = origenSeguro(req);
   const session = await stripe.checkout.sessions.create({
@@ -360,6 +403,8 @@ async function crearCheckout(req: Request, user: { id: string; email?: string },
     payment_method_types: ["card"],
     mode: "subscription",
     line_items: [{ price: curso.stripe_price_id, quantity: 1 }],
+    expires_at: caducidadCheckout(),
+    metadata: { course_id: String(curso.id) },
     subscription_data: {
       metadata: { user_id: user.id, course_id: String(curso.id), ...(idioma ? { idioma } : {}) },
     },
