@@ -1416,7 +1416,7 @@ export default {
   avisoCookies: {
     titulo: 'Cookie notice',
     texto:
-      'We use our own cookies to make the site work and, if you accept them, Google analytics cookies to see which pages are visited.',
+      'May we use Google Analytics cookies? They tell us which pages are visited. If you reject them, the site works just the same.',
     politica: 'Cookie policy',
     cambiar: 'Change my cookie choice',
     aceptar: 'Accept',

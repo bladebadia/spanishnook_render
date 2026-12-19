@@ -1422,7 +1422,7 @@ export default {
   avisoCookies: {
     titulo: 'Aviso de cookies',
     texto:
-      'Usamos cookies propias para que la web funcione y, si las aceptas, cookies de análisis de Google para saber qué páginas se visitan.',
+      '¿Nos dejas usar cookies de Google Analytics? Sirven para saber qué páginas se visitan. Si las rechazas, la web funciona igual.',
     politica: 'Política de cookies',
     cambiar: 'Cambiar mi elección de cookies',
     aceptar: 'Aceptar',
