@@ -20,6 +20,7 @@ Todas tienen `verify_jwt = false`: la pasarela de Supabase no comprueba el JWT y
 | `send-booking-email` | 13 | false | Envía email de confirmación de reservas pagadas con créditos al alumno (`userId`) y aviso a Paula. Las reservas llegan en el body. | `CarritoCompra.vue` |
 | `create-bono-checkout` | 6 | false | Crea Checkout Session de pago para un pack de créditos con `priceId`, nº de créditos y tipo enviados por el cliente (metadata `tipo_compra = bono_creditos`). | `src/pages/ComprarPacks.vue` (fetch directo) |
 | `checkout-material` | 2 | false | Crea Checkout Session para comprar un material didáctico (PDF) con título y precio enviados por el cliente (metadata `tipo = material_didactico`). | `src/pages/MaterialesPage.vue` |
+| `lista-espera` | — | false | Apunta a un visitante sin sesión a la lista de espera de un curso, con límite por IP. Con sesión se usa el RPC `add_to_waitlist`. | `ReservasCursos.vue` |
 
 ## Secretos usados (nombres, no valores)
 

@@ -6,14 +6,14 @@ Web de clases de español online de Paula (hermana de Miguel). Producción: http
 
 - Español de España, frases cortas, al grano. Datos concretos antes que adjetivos. Sin exclamaciones ni urgencia falsa.
 - Si pide una decisión: una sola recomendación.
-- Commits en local en la rama `rediseno`: libres. **Antes de push o merge a `master`, preguntar** (Vercel despliega `master` a producción).
+- Commits en local en la rama `rediseno`: libres. **Antes de push o merge a `master`, preguntar** (`master` se despliega solo a producción).
 - **Antes de cualquier cambio en producción, preguntar**: migraciones de BD, despliegue de Edge Functions, SQL que escriba datos.
 - Stripe está en **modo live**: nada de pagos de prueba sin que Miguel lo pida; los reembolsos los hace él en el dashboard.
 - En español es "inicio", nunca "home". Todo texto nuevo va en i18n (`src/i18n/es-ES` y `src/i18n/en-US`; `en-US` es el esquema de tipos).
 
 ## Stack
 
-- Vue 3 + Quasar 2 (Composition API, TypeScript), **SSR** en Vercel (`npm run build:ssr`). vue-i18n es/en.
+- Vue 3 + Quasar 2 (Composition API, TypeScript), **SSR** en Render (`npm run build:ssr`; `www.spanishnook.com` apunta a `spanishnook-render.onrender.com`, comprobado el 19-dic). vue-i18n es/en.
 - Supabase (proyecto `zleqsdfpjepdangitcxv`): Auth, Postgres con RLS, Storage, Edge Functions (Deno).
 - Stripe (Checkout, webhooks), Resend (correo desde `info@spanishnook.com`; bienvenidas desde `hola@`; avisos internos a `paulaf@`). `contacto@` no existe, Google Calendar/Meet (OAuth de Paula).
 
@@ -56,8 +56,16 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
 5. Inglés: legales traducidos (`src/i18n/*/legal.ts`, módulo aparte de vue-i18n por los @ y llaves; prevalece el español). Cursos: columna `textos_en` (migración 20261111090000, aplicada y subida el 11-nov) que se rellena en el panel.
 6. ~~Postgres y OTP~~ Hecho el 10-nov: Postgres 17.11.0.018 (copia previa en `SpanishNook/backups/2026-11-10-antes-upgrade-postgres`, fuera del repo) y caducidad del OTP corregida. La protección de contraseñas filtradas requiere plan Pro: no se activa.
 7. Panel de administración con el estilo antiguo (funciona; solo es visual; Miguel no quiere cambiarlo). Opiniones y mensajes de contacto ya se gestionan desde el panel.
-8. Despliegue: Vercel instala con **pnpm** (`pnpm-lock.yaml` + override de `vue` en `package.json`). Al cambiar dependencias, regenerar con `npx pnpm@9.15.9 install --lockfile-only`; si no, el despliegue falla en silencio y producción se queda en la versión anterior.
+8. Despliegue (sirve Render, no Vercel; no se ha mirado cuál de los dos ficheros de bloqueo usa, así que se actualizan ambos): se instala con **pnpm** (`pnpm-lock.yaml` + override de `vue` en `package.json`). Al cambiar dependencias, regenerar con `npx pnpm@9.15.9 install --lockfile-only`; si no, el despliegue falla en silencio y producción se queda en la versión anterior.
 9. **Cursos con varios horarios** (en `master` desde el 19-dic): pestaña Cursos rehecha (`src/components/admin/AdminCursos.vue`). Un curso = ficha en `programas_curso` + un grupo de `cursos_grupales` por horario (plazas, alumnos, lista de espera, Meet y estado propios). Editor con formato limitado a la paleta de la marca (`EditorTexto.vue`, `estiloTexto.ts`, `htmlSeguro.ts`).
    - Migración `20261217090000_guardar_curso.sql` (funciones `guardar_curso` y `borrar_curso`) aplicada el 19-dic.
    - Falta probar con el curso de prueba oculto «PRUEBA: Conversación B1 en otoño» (programa 1, grupos 57 y 58, creado el 19-dic por SQL; `/ReservasCursos?programa=1`; no pagar, Stripe es live): en la web sale el desplegable «Elige tu horario» con la hora local del alumno y la de Madrid. Probar también el aviso de clases que chocan y `cancel-reserva` (motivo 'curso'). Borrar las pruebas al terminar (preguntar antes).
 10. **Calendario de disponibilidad de Paula** (en `master` desde el 19-dic): `src/components/admin/AdminCalendario.vue` + reglas en `src/utils/semanaTipo.ts`. Semana tipo aplicada hasta una fecha, cierre de vacaciones y edición de un día. Sin migración: la semana se deduce de la tabla `Calendario`. Al rellenar, `laborable` se actualiza, `especial` (cambiado a mano) y `festivo` (cerrado) se respetan. Falta que lo pruebe Paula con su sesión.
+11. **Seguridad y políticas** (rama `seguridad-politicas`, 19-dic, SIN subir ni desplegar). Orden obligatorio:
+   1. Migración `20261219090000_limites_y_reembolsos.sql` (solo añade).
+   2. Desplegar `lista-espera` (nueva), `contacto`, `send-booking-email`, `cancel-reserva`, `delete-account`, `cerrar-curso`, `stripe-webhook`, `subscription-webhook`.
+   3. Publicar la web.
+   4. Migración `20261219100000_cierre_permisos_anonimos.sql` (antes de publicar la web rompería la lista de espera de los visitantes). Desde entonces, cada migración tiene que dar sus permisos con `grant`.
+   5. En Stripe, añadir `charge.dispute.created` al webhook de `stripe-webhook` y confirmar que tiene `charge.refunded`.
+   - Reembolso total en Stripe = la web retira créditos, material, clases o plaza y avisa a Paula. Parcial o de suscripción: solo avisa. Pagos anteriores al despliegue no están en `entregas_pago`: créditos y materiales se retiran a mano.
+   - Condiciones reescritas: desistimiento de 14 días también en clases y cursos. Falta la casilla de consentimiento antes de pagar y el botón de desistimiento (obligatorio desde el 25-ene-2027, art. 106 bis TRLGDCU).
