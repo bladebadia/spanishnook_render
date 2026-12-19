@@ -991,8 +991,11 @@ export default {
   paulabras: {
     menu: 'Paulabras',
     titulo: 'Paulabras del español',
-    subtitulo: 'Enciclopedia de palabras y expresiones',
-    explica: 'Su significado, ejemplos de uso y traducción al inglés.',
+    subtitulo: 'Una enciclopedia para dejarse llevar por el idioma',
+    explica:
+      'En este rincón aprenderemos con regularidad palabras y expresiones nuevas: unas de uso diario y otras más curiosas. Veremos qué significan, cómo se usan y qué otros sentidos esconden.',
+    metaDescripcion:
+      'Enciclopedia de palabras y expresiones del español: qué significan, cómo se usan, ejemplos y traducción al inglés.',
     ultima: 'Última entrada',
     todas: 'Todas las entradas',
     buscar: 'Buscar una palabra o expresión',

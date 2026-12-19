@@ -102,7 +102,7 @@ const { datos, error, recargar } = useDatosSsr<{
   },
   meta: (d) => {
     const titulo = `${t('paulabras.titulo')} | SpanishNook`;
-    const descripcion = `${t('paulabras.subtitulo')}. ${t('paulabras.explica')}`;
+    const descripcion = t('paulabras.metaDescripcion');
     return {
       title: titulo,
       meta: {

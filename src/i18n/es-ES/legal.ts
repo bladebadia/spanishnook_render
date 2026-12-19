@@ -266,10 +266,11 @@ const legal: TextosLegales = {
           'Este resumen recoge los puntos principales. Las condiciones completas figuran en los apartados siguientes.',
         ],
         lista: [
-          '**Clase individual:** si el Usuario la cancela con al menos 24 horas de antelación, recupera un crédito para otra clase. Con menos de 24 horas, la clase se considera impartida.',
+          '**Clase individual:** si el Usuario la cancela con al menos 24 horas de antelación, recupera un crédito para otra clase, que no caduca. Con menos de 24 horas, la clase se considera impartida.',
           '**Curso con suscripción mensual:** el Usuario puede darse de baja en cualquier momento. No se realizan más cobros y el acceso se mantiene hasta el final del mes abonado.',
-          '**Curso de fechas cerradas:** se abona en un único pago. Si el curso no llega a celebrarse, se reembolsa el importe íntegro.',
-          '**Derecho de desistimiento:** durante los 14 días naturales siguientes a la compra, el Usuario puede desistir sin indicar el motivo y recuperar el importe de la parte no impartida.',
+          '**Curso de fechas cerradas:** se abona en un único pago. Si el curso no llega a realizarse, se reembolsa el importe íntegro.',
+          '**Reembolsos:** las cancelaciones se compensan con créditos, no con dinero. El reembolso es excepcional: se solicita por correo electrónico y lo valora SpanishNook.',
+          '**Derecho de desistimiento:** lo anterior no afecta al derecho que la ley reconoce al Usuario para desistir durante los 14 días naturales siguientes a la compra.',
         ],
       },
       {
@@ -343,7 +344,7 @@ const legal: TextosLegales = {
         titulo: 'Cancelación de una clase individual por el Usuario',
         subtitulo: true,
         lista: [
-          '**Con 24 horas o más de antelación** (hora de Madrid): el Usuario puede cancelar la clase desde su área personal y recibe un crédito, también si la abonó con tarjeta. Para cambiar la fecha, debe cancelar la clase y reservar otra con dicho crédito.',
+          '**Con 24 horas o más de antelación** (hora de Madrid): el Usuario puede cancelar la clase desde su área personal y recibe un crédito, también si la abonó con tarjeta. El crédito no caduca y puede utilizarse en cualquier momento. Para cambiar la fecha, debe cancelar la clase y reservar otra con dicho crédito.',
           '**Con menos de 24 horas de antelación, o en caso de no asistir:** la clase se considera impartida y no se recupera. SpanishNook valorará de forma individual las causas graves debidamente comunicadas, como una urgencia médica.',
         ],
       },
@@ -365,7 +366,7 @@ const legal: TextosLegales = {
         titulo: 'Cancelación por parte de SpanishNook',
         subtitulo: true,
         lista: [
-          '**Clase individual:** el Usuario puede elegir entre recuperar el crédito o recibir el reembolso de la clase.',
+          '**Clase individual:** SpanishNook propondrá otra fecha o devolverá el crédito, que no caduca. Si ninguna de estas opciones resulta adecuada, el Usuario puede solicitar el reembolso de la clase por correo electrónico.',
           '**Sesión de un curso:** se impartirá en otra fecha. Si no fuera posible, se reembolsará la parte correspondiente a esa sesión.',
           '**Curso con suscripción:** no se realizarán más cobros y se reembolsará la parte del mes no disfrutada.',
           '**Curso de fechas cerradas:** se reembolsará el importe íntegro si el curso no ha comenzado o, si ya ha comenzado, la parte correspondiente a las sesiones no impartidas.',
@@ -400,6 +401,9 @@ const legal: TextosLegales = {
       {
         titulo: 'Reembolsos',
         parrafos: [
+          'Con carácter general, las cancelaciones se compensan con créditos que no caducan y no con la devolución del dinero. Cada pago genera una comisión bancaria que no se recupera aunque se devuelva el importe.',
+          'De forma excepcional y por causas justificadas, el Usuario puede solicitar un reembolso escribiendo a info@spanishnook.com. SpanishNook valorará cada caso y comunicará su decisión por correo electrónico. La solicitud no implica su concesión automática.',
+          'Lo anterior no limita el derecho de desistimiento ni los demás reembolsos que establecen la ley y estas condiciones.',
           'Los reembolsos se efectúan por el mismo medio de pago utilizado en la compra y sin coste para el Usuario. En caso de desistimiento, se realizan en un plazo máximo de 14 días naturales desde su comunicación. La entidad bancaria puede tardar unos días más en reflejar el abono.',
           'El reembolso íntegro conlleva la retirada de lo adquirido: los créditos, la plaza en el curso o el acceso al material.',
         ],

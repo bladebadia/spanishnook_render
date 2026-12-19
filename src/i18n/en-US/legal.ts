@@ -290,10 +290,11 @@ const legal: TextosLegales = {
           'This summary sets out the main points. The full terms are in the sections below.',
         ],
         lista: [
-          '**One-to-one class:** if the User cancels it at least 24 hours in advance, they receive a credit for another class. With less than 24 hours, the class is considered given.',
+          '**One-to-one class:** if the User cancels it at least 24 hours in advance, they receive a credit for another class, which does not expire. With less than 24 hours, the class is considered given.',
           '**Course with a monthly subscription:** the User may cancel at any time. No further charges are made and access continues until the end of the month paid for.',
           '**Fixed-date course:** paid in a single payment. If the course does not take place, the full amount is refunded.',
-          '**Right of withdrawal:** for 14 calendar days after the purchase, the User may withdraw without giving a reason and recover the amount for the part not yet given.',
+          '**Refunds:** cancellations are compensated with credits, not money. Refunds are exceptional: they are requested by email and assessed by SpanishNook.',
+          '**Right of withdrawal:** the above does not affect the right that the law gives the User to withdraw for 14 calendar days after the purchase.',
         ],
       },
       {
@@ -367,7 +368,7 @@ const legal: TextosLegales = {
         titulo: 'Cancellation of a one-to-one class by the User',
         subtitulo: true,
         lista: [
-          '**24 hours or more in advance** (Madrid time): the User may cancel the class from their personal area and receives a credit, even if it was paid for by card. To change the date, the User must cancel the class and book another one with that credit.',
+          '**24 hours or more in advance** (Madrid time): the User may cancel the class from their personal area and receives a credit, even if it was paid for by card. The credit does not expire and may be used at any time. To change the date, the User must cancel the class and book another one with that credit.',
           '**Less than 24 hours in advance, or in the event of non-attendance:** the class is considered given and is not replaced. SpanishNook will assess individually any serious reasons duly communicated, such as a medical emergency.',
         ],
       },
@@ -389,7 +390,7 @@ const legal: TextosLegales = {
         titulo: 'Cancellation by SpanishNook',
         subtitulo: true,
         lista: [
-          '**One-to-one class:** the User may choose between recovering the credit and receiving a refund for the class.',
+          '**One-to-one class:** SpanishNook will propose another date or return the credit, which does not expire. If neither option is suitable, the User may request a refund for the class by email.',
           '**Course session:** it will be given on another date. If this is not possible, the part corresponding to that session will be refunded.',
           '**Subscription course:** no further charges will be made and the unused part of the month will be refunded.',
           '**Fixed-date course:** the full amount will be refunded if the course has not started or, if it has, the part corresponding to the sessions not given.',
@@ -424,6 +425,9 @@ const legal: TextosLegales = {
       {
         titulo: 'Refunds',
         parrafos: [
+          'As a general rule, cancellations are compensated with credits that do not expire and not by returning the money. Each payment carries a bank fee that is not recovered even if the amount is refunded.',
+          'Exceptionally and for justified reasons, the User may request a refund by writing to info@spanishnook.com. SpanishNook will assess each case and communicate its decision by email. A request does not mean that the refund is granted automatically.',
+          'The above does not limit the right of withdrawal or the other refunds established by law and by these terms.',
           'Refunds are made by the same means of payment used for the purchase and at no cost to the User. In the event of withdrawal, they are made within a maximum of 14 calendar days from the date it is communicated. The bank may take a few more days to show the refund.',
           'A full refund entails the removal of what was purchased: the credits, the place on the course or access to the material.',
         ],

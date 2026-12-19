@@ -987,8 +987,11 @@ export default {
   paulabras: {
     menu: 'Paulabras',
     titulo: 'Paulabras del español',
-    subtitulo: 'An encyclopedia of Spanish words and expressions',
-    explica: 'What they mean, examples of use and English translations.',
+    subtitulo: 'An encyclopedia for wandering through Spanish',
+    explica:
+      'In this nook we will regularly learn new words and expressions: some for everyday use and others more unusual. We will see what they mean, how they are used and what other meanings they hide.',
+    metaDescripcion:
+      'An encyclopedia of Spanish words and expressions: what they mean, how they are used, examples and English translations.',
     ultima: 'Latest entry',
     todas: 'All entries',
     buscar: 'Search for a word or expression',
