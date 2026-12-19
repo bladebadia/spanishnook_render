@@ -2,6 +2,7 @@
   <q-page class="pa">
     <div class="pa-contenedor">
       <header class="pa-cabecera">
+        <DibujoPaulabras class="pa-dibujo" />
         <h1 class="pa-h1">{{ t('paulabras.titulo') }}</h1>
         <p class="pa-subtitulo">{{ t('paulabras.subtitulo') }}</p>
         <p class="pa-explica">{{ t('paulabras.explica') }}</p>
@@ -77,6 +78,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import DibujoPaulabras from 'src/components/DibujoPaulabras.vue';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
 import {
@@ -152,16 +154,20 @@ const grupos = computed(() => {
   padding: clamp(24px, 5vw, 56px) var(--sn-margen) var(--sn-seccion);
 }
 .pa-cabecera {
-  margin-bottom: 36px;
+  margin-bottom: 44px;
+  text-align: center;
+}
+.pa-dibujo {
+  margin: 0 auto 20px;
 }
 .pa p {
   margin: 0;
 }
 .pa-h1 {
   font-family: var(--sn-fuente-titulos);
-  font-size: var(--sn-t-h1);
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: clamp(2.25rem, 1.3rem + 4.2vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
   color: var(--sn-burdeos);
   margin: 0 0 10px;
 }
@@ -171,7 +177,8 @@ const grupos = computed(() => {
 }
 .pa .pa-explica {
   color: var(--sn-tinta-suave);
-  margin-top: 6px;
+  max-width: 60ch;
+  margin: 10px auto 0;
 }
 .pa-aviso {
   padding: 32px 0;

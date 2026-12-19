@@ -24,7 +24,6 @@ create table if not exists public.paulabras (
   traduccion text not null default '',
   explicacion_html text not null default '',
   explicacion_texto text not null default '',
-  explicacion_en text not null default '',
   ejemplos jsonb not null default '[]'::jsonb,
   adjuntos jsonb not null default '[]'::jsonb,
   fecha_publicacion date not null default (now() at time zone 'Europe/Madrid')::date,

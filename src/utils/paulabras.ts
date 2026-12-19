@@ -42,7 +42,6 @@ export interface ResumenPaulabra {
 export interface Paulabra extends ResumenPaulabra {
   explicacion_html: string;
   explicacion_texto: string;
-  explicacion_en: string;
   ejemplos: EjemploPaulabra[];
   adjuntos: AdjuntoPaulabra[];
   publicada: boolean;
@@ -50,7 +49,7 @@ export interface Paulabra extends ResumenPaulabra {
 
 const COLUMNAS_RESUMEN = 'id,slug,titulo,tipo,traduccion,fecha_publicacion';
 export const COLUMNAS_PAULABRA =
-  'id,slug,titulo,tipo,traduccion,fecha_publicacion,explicacion_html,explicacion_texto,explicacion_en,ejemplos,adjuntos,publicada';
+  'id,slug,titulo,tipo,traduccion,fecha_publicacion,explicacion_html,explicacion_texto,ejemplos,adjuntos,publicada';
 
 // La base de datos ya oculta borradores y programadas a los visitantes. El filtro se repite
 // aquí porque la administradora sí puede leerlas y en la web tiene que ver lo mismo que todos.

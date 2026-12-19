@@ -148,13 +148,6 @@
                   v-model="form.explicacion_html"
                   :placeholder="t('adminPaulabras.explicacionAyuda')"
                 />
-                <q-input
-                  v-model="form.explicacion_en"
-                  outlined
-                  autogrow
-                  maxlength="1500"
-                  :label="t('adminPaulabras.explicacionEn')"
-                />
               </section>
 
               <section class="ap-bloque">
@@ -417,7 +410,6 @@ function vacio(): Formulario {
     fecha_publicacion: hoyMadridISO(),
     explicacion_html: '',
     explicacion_texto: '',
-    explicacion_en: '',
     ejemplos: [{ es: '', en: '' }],
     adjuntos: [],
     publicada: false,
@@ -619,7 +611,6 @@ async function guardar(publicar: boolean) {
     traduccion: f.traduccion.trim(),
     explicacion_html: html,
     explicacion_texto: htmlATexto(html),
-    explicacion_en: f.explicacion_en.trim(),
     ejemplos: f.ejemplos.map((x) => ({ es: x.es.trim(), en: x.en.trim() })).filter((x) => x.es),
     adjuntos: f.adjuntos.map((a) => ({ ...a, nombre: a.nombre.trim() })),
     fecha_publicacion: f.fecha_publicacion,

@@ -5,7 +5,6 @@
     </time>
 
     <div class="pe-cuerpo">
-      <p class="pe-tipo">{{ t(`paulabras.${entrada.tipo}`) }}</p>
       <component :is="principal ? 'h1' : 'h2'" class="pe-titulo" lang="es">
         <router-link v-if="enlace" :to="`/Paulabras/${entrada.slug}`">{{
           entrada.titulo
@@ -23,16 +22,13 @@
         lang="es"
         v-text="entrada.explicacion_texto"
       />
-      <p v-if="entrada.explicacion_en" class="pe-en pe-en--explica" lang="en">
-        {{ entrada.explicacion_en }}
-      </p>
 
       <template v-if="entrada.ejemplos.length">
         <h3 class="pe-h3">{{ t('paulabras.ejemplos') }}</h3>
         <ul class="pe-ejemplos">
           <li v-for="(ej, i) in entrada.ejemplos" :key="i">
             <p class="pe-ejemplo" lang="es">{{ ej.es }}</p>
-            <p v-if="ej.en" class="pe-en" lang="en">{{ ej.en }}</p>
+            <p v-if="ej.en" class="pe-en pe-en--ejemplo" lang="en">{{ ej.en }}</p>
           </li>
         </ul>
       </template>
@@ -133,15 +129,13 @@ const html = computed(() =>
     grid-template-columns: 96px minmax(0, 1fr);
     gap: 24px;
   }
+  /* La fecha, a la altura del título */
+  .pe-fecha {
+    padding-top: 0.7rem;
+  }
 }
 .pe p {
   margin: 0;
-}
-.pe .pe-tipo {
-  font-size: var(--sn-t-peq);
-  line-height: 1.5;
-  color: var(--sn-tinta-suave);
-  margin-bottom: 4px;
 }
 .pe-titulo {
   font-family: var(--sn-fuente-titulos);
@@ -165,9 +159,8 @@ const html = computed(() =>
   line-height: 1.5;
   color: var(--sn-tinta-suave);
 }
-.pe .pe-en--explica {
-  margin-top: 8px;
-  white-space: pre-line;
+.pe .pe-en--ejemplo {
+  font-style: italic;
 }
 .pe-explica {
   margin-top: 20px;
