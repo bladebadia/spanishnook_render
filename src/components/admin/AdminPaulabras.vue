@@ -158,6 +158,32 @@
               </section>
 
               <section class="ap-bloque">
+                <h3 class="ap-h3">{{ t('adminPaulabras.juego') }}</h3>
+                <p class="ap-ayuda">{{ t('adminPaulabras.juegoAyuda') }}</p>
+                <q-input
+                  v-model="form.juego.correcta"
+                  outlined
+                  dense
+                  maxlength="160"
+                  :label="t('adminPaulabras.juegoCorrecta')"
+                />
+                <q-input
+                  v-model="form.juego.falsas[0]"
+                  outlined
+                  dense
+                  maxlength="160"
+                  :label="t('adminPaulabras.juegoFalsa1')"
+                />
+                <q-input
+                  v-model="form.juego.falsas[1]"
+                  outlined
+                  dense
+                  maxlength="160"
+                  :label="t('adminPaulabras.juegoFalsa2')"
+                />
+              </section>
+
+              <section class="ap-bloque">
                 <h3 class="ap-h3">{{ t('paulabras.ejemplos') }}</h3>
                 <div v-for="(ej, i) in form.ejemplos" :key="i" class="ap-ejemplo">
                   <div class="ap-ejemplo__campos">
@@ -285,7 +311,7 @@
             <!-- Vista previa: el mismo componente que la web -->
             <aside class="ap-previa">
               <p class="ap-previa__rotulo">{{ t('adminPaulabras.vistaPrevia') }}</p>
-              <div class="ap-previa__hoja"><EntradaPaulabra :entrada="previa" /></div>
+              <div class="ap-previa__hoja"><EntradaPaulabra :entrada="previa" previa /></div>
             </aside>
           </div>
         </q-card-section>
@@ -340,12 +366,16 @@ import {
   COLUMNAS_PAULABRA,
   fechaCorta,
   idYoutube,
+  paraBuscar,
   type Paulabra,
   type TipoAdjunto,
 } from 'src/utils/paulabras';
 
 type Filtro = 'publicadas' | 'programadas' | 'borradores';
-type Formulario = Omit<Paulabra, 'id'> & { id: number | null };
+type Formulario = Omit<Paulabra, 'id' | 'juego'> & {
+  id: number | null;
+  juego: { correcta: string; falsas: [string, string] };
+};
 
 const $q = useQuasar();
 const { t, locale } = useI18n();
@@ -406,6 +436,7 @@ let inicial = '';
 /** Ficheros que tenía la entrada al abrirla y los subidos desde entonces. */
 let rutasAntes: string[] = [];
 let rutasSubidas: string[] = [];
+let teniaJuego = false;
 
 function vacio(): Formulario {
   return {
@@ -420,6 +451,7 @@ function vacio(): Formulario {
     estructura: '',
     ejemplos: [{ es: '', en: '' }],
     adjuntos: [],
+    juego: { correcta: '', falsas: ['', ''] },
     publicada: false,
   };
 }
@@ -479,11 +511,18 @@ function fechaSugerida(): string {
 
 function abrir(e?: Paulabra) {
   form.value = e
-    ? (JSON.parse(JSON.stringify(e)) as Formulario)
+    ? {
+        ...(JSON.parse(JSON.stringify(e)) as Paulabra),
+        juego: {
+          correcta: e.juego?.correcta ?? '',
+          falsas: [e.juego?.falsas[0] ?? '', e.juego?.falsas[1] ?? ''],
+        },
+      }
     : { ...vacio(), fecha_publicacion: fechaSugerida() };
   inicial = JSON.stringify(form.value);
   rutasAntes = form.value.adjuntos.map((a) => a.ruta).filter(Boolean);
   rutasSubidas = [];
+  teniaJuego = !!e?.juego;
   enlaceVideo.value = '';
   dialogo.value = true;
 }
@@ -601,6 +640,11 @@ function loQueFalta(publicar: boolean): string | null {
   if (!f.titulo.trim()) return t('adminPaulabras.faltaTitulo');
   if (!f.fecha_publicacion) return t('adminPaulabras.faltaFecha');
   if (publicar && !htmlConTexto(f.explicacion_html)) return t('adminPaulabras.faltaExplicacion');
+  const juego = [f.juego.correcta, ...f.juego.falsas].map((x) => x.trim());
+  if (juego.some(Boolean)) {
+    if (!juego.every(Boolean)) return t('adminPaulabras.faltaJuego');
+    if (new Set(juego.map(paraBuscar)).size < 3) return t('adminPaulabras.juegoRepetido');
+  }
   if (f.ejemplos.some((x) => !x.es.trim() && x.en.trim())) return t('adminPaulabras.faltaEjemplo');
   return null;
 }
@@ -612,6 +656,9 @@ async function guardar(publicar: boolean) {
     return;
   }
   const f = form.value;
+  const juego = f.juego.correcta.trim()
+    ? { correcta: f.juego.correcta.trim(), falsas: f.juego.falsas.map((x) => x.trim()) }
+    : null;
   const html = htmlConTexto(f.explicacion_html) ? htmlSeguro(f.explicacion_html) : '';
   const fila = {
     titulo: f.titulo.trim(),
@@ -622,6 +669,8 @@ async function guardar(publicar: boolean) {
     estructura: f.estructura.trim(),
     ejemplos: f.ejemplos.map((x) => ({ es: x.es.trim(), en: x.en.trim() })).filter((x) => x.es),
     adjuntos: f.adjuntos.map((a) => ({ ...a, nombre: a.nombre.trim() })),
+    // Solo si hay algo que guardar: sin juego se puede escribir aunque falte la columna
+    ...(juego || teniaJuego ? { juego } : {}),
     fecha_publicacion: f.fecha_publicacion,
     publicada: publicar,
     updated_at: new Date().toISOString(),

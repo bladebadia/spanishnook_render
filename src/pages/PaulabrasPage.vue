@@ -63,7 +63,9 @@
               <li v-for="e in g.entradas" :key="e.id">
                 <router-link :to="`/Paulabras/${e.slug}`" class="pa-fila">
                   <span class="pa-fila__titulo" lang="es">{{ e.titulo }}</span>
-                  <span v-if="e.traduccion" class="pa-fila__en" lang="en">{{ e.traduccion }}</span>
+                  <span v-if="e.traduccion && e.id !== tapada" class="pa-fila__en" lang="en">{{
+                    e.traduccion
+                  }}</span>
                 </router-link>
               </li>
             </ul>
@@ -78,10 +80,12 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
+import { partidas } from 'src/composables/useJuegoPaulabra';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
 import {
   cargarIndice,
   cargarPaulabra,
+  juegoDe,
   letraInicial,
   paraBuscar,
   type Paulabra,
@@ -116,6 +120,12 @@ const { datos, error, recargar } = useDatosSsr<{
       },
     };
   },
+});
+
+/** Entrada con el juego sin resolver: en el índice sale sin traducción para no dar la respuesta. */
+const tapada = computed(() => {
+  const u = datos.value?.ultima;
+  return u && juegoDe(u) && !partidas.has(u.id) ? u.id : null;
 });
 
 const busqueda = ref<string | null>('');

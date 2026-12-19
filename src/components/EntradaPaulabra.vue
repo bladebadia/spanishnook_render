@@ -11,79 +11,84 @@
         }}</router-link>
         <template v-else>{{ entrada.titulo }}</template>
       </component>
-      <p v-if="entrada.traduccion" class="pe-en" lang="en">{{ entrada.traduccion }}</p>
+      <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" />
 
-      <!-- El servidor pinta el texto sin formato; el formato (limpiado) aparece al cargar -->
-      <!-- eslint-disable-next-line vue/no-v-html -->
-      <div v-if="html" class="pe-explica" lang="es" v-html="html" />
-      <div
-        v-else-if="entrada.explicacion_texto"
-        class="pe-explica pe-explica--texto"
-        lang="es"
-        v-text="entrada.explicacion_texto"
-      />
+      <!-- Tapado hasta que se juega, pero siempre en el HTML: es lo que leen los buscadores -->
+      <div v-show="!tapada" class="pe-contenido" :class="{ 'pe-contenido--juego': juego }">
+        <p v-if="entrada.traduccion" class="pe-en" lang="en">{{ entrada.traduccion }}</p>
 
-      <p v-if="entrada.estructura" class="pe-estructura">
-        <span>{{ t('paulabras.estructura') }}:</span>
-        <strong lang="es">{{ entrada.estructura }}</strong>
-      </p>
+        <!-- El servidor pinta el texto sin formato; el formato (limpiado) aparece al cargar -->
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <div v-if="html" class="pe-explica" lang="es" v-html="html" />
+        <div
+          v-else-if="entrada.explicacion_texto"
+          class="pe-explica pe-explica--texto"
+          lang="es"
+          v-text="entrada.explicacion_texto"
+        />
 
-      <template v-if="entrada.ejemplos.length">
-        <h3 class="pe-h3">{{ t('paulabras.ejemplos') }}</h3>
-        <ul class="pe-ejemplos">
-          <li v-for="(ej, i) in entrada.ejemplos" :key="i">
-            <p class="pe-ejemplo" lang="es">{{ ej.es }}</p>
-            <p v-if="ej.en" class="pe-en pe-en--ejemplo" lang="en">{{ ej.en }}</p>
-          </li>
-        </ul>
-      </template>
+        <p v-if="entrada.estructura" class="pe-estructura">
+          <span>{{ t('paulabras.estructura') }}:</span>
+          <strong lang="es">{{ entrada.estructura }}</strong>
+        </p>
 
-      <div v-if="entrada.adjuntos.length" class="pe-adjuntos">
-        <template v-for="(a, i) in entrada.adjuntos" :key="a.url + i">
-          <figure v-if="a.tipo === 'imagen'" class="pe-figura">
-            <img :src="a.url" :alt="a.nombre || entrada.titulo" loading="lazy" />
-            <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
-          </figure>
-
-          <figure v-else-if="a.tipo === 'audio'" class="pe-figura">
-            <figcaption>{{ a.nombre || t('paulabras.escuchar') }}</figcaption>
-            <audio controls preload="none" :src="a.url" />
-          </figure>
-
-          <figure v-else-if="a.tipo === 'video'" class="pe-figura">
-            <video controls preload="metadata" playsinline :src="a.url" />
-            <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
-          </figure>
-
-          <!-- YouTube no se carga (ni pone cookies) hasta que se pulsa -->
-          <figure v-else-if="a.tipo === 'youtube' && idYoutube(a.url)" class="pe-figura">
-            <div class="pe-youtube">
-              <iframe
-                v-if="vistos.has(a.url)"
-                :src="`https://www.youtube-nocookie.com/embed/${idYoutube(a.url)}?autoplay=1`"
-                :title="a.nombre || entrada.titulo"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowfullscreen
-              />
-              <button v-else type="button" class="pe-youtube__boton" @click="vistos.add(a.url)">
-                <q-icon name="play_circle" size="48px" />
-                <span>{{ t('paulabras.verVideo') }}</span>
-              </button>
-            </div>
-            <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
-          </figure>
-
-          <a
-            v-else-if="a.tipo === 'documento'"
-            :href="a.url"
-            target="_blank"
-            rel="noopener"
-            class="pe-documento"
-          >
-            <q-icon name="description" size="20px" />
-            <span>{{ a.nombre || t('paulabras.documento') }}</span>
-          </a>
+        <template v-if="entrada.ejemplos.length">
+          <h3 class="pe-h3">{{ t('paulabras.ejemplos') }}</h3>
+          <ul class="pe-ejemplos">
+            <li v-for="(ej, i) in entrada.ejemplos" :key="i">
+              <p class="pe-ejemplo" lang="es">{{ ej.es }}</p>
+              <p v-if="ej.en" class="pe-en pe-en--ejemplo" lang="en">{{ ej.en }}</p>
+            </li>
+          </ul>
         </template>
+
+        <div v-if="entrada.adjuntos.length" class="pe-adjuntos">
+          <template v-for="(a, i) in entrada.adjuntos" :key="a.url + i">
+            <figure v-if="a.tipo === 'imagen'" class="pe-figura">
+              <img :src="a.url" :alt="a.nombre || entrada.titulo" loading="lazy" />
+              <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
+            </figure>
+
+            <figure v-else-if="a.tipo === 'audio'" class="pe-figura">
+              <figcaption>{{ a.nombre || t('paulabras.escuchar') }}</figcaption>
+              <audio controls preload="none" :src="a.url" />
+            </figure>
+
+            <figure v-else-if="a.tipo === 'video'" class="pe-figura">
+              <video controls preload="metadata" playsinline :src="a.url" />
+              <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
+            </figure>
+
+            <!-- YouTube no se carga (ni pone cookies) hasta que se pulsa -->
+            <figure v-else-if="a.tipo === 'youtube' && idYoutube(a.url)" class="pe-figura">
+              <div class="pe-youtube">
+                <iframe
+                  v-if="vistos.has(a.url)"
+                  :src="`https://www.youtube-nocookie.com/embed/${idYoutube(a.url)}?autoplay=1`"
+                  :title="a.nombre || entrada.titulo"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowfullscreen
+                />
+                <button v-else type="button" class="pe-youtube__boton" @click="vistos.add(a.url)">
+                  <q-icon name="play_circle" size="48px" />
+                  <span>{{ t('paulabras.verVideo') }}</span>
+                </button>
+              </div>
+              <figcaption v-if="a.nombre">{{ a.nombre }}</figcaption>
+            </figure>
+
+            <a
+              v-else-if="a.tipo === 'documento'"
+              :href="a.url"
+              target="_blank"
+              rel="noopener"
+              class="pe-documento"
+            >
+              <q-icon name="description" size="20px" />
+              <span>{{ a.nombre || t('paulabras.documento') }}</span>
+            </a>
+          </template>
+        </div>
       </div>
     </div>
   </article>
@@ -93,8 +98,10 @@
 /** Una entrada completa: la usan la página, la última entrada y la vista previa del panel. */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import JuegoPaulabra from 'src/components/JuegoPaulabra.vue';
+import { partidas } from 'src/composables/useJuegoPaulabra';
 import { htmlConTexto, htmlSeguro } from 'src/utils/htmlSeguro';
-import { fechaCorta, idYoutube, type Paulabra } from 'src/utils/paulabras';
+import { fechaCorta, idYoutube, juegoDe, type Paulabra } from 'src/utils/paulabras';
 
 const props = defineProps<{
   entrada: Paulabra;
@@ -102,8 +109,13 @@ const props = defineProps<{
   principal?: boolean;
   /** El título enlaza a la página de la entrada. */
   enlace?: boolean;
+  /** Vista previa del panel: la explicación se ve aunque no se haya jugado. */
+  previa?: boolean;
 }>();
 const { t, locale } = useI18n();
+
+const juego = computed(() => juegoDe(props.entrada));
+const tapada = computed(() => !!juego.value && !props.previa && !partidas.has(props.entrada.id));
 
 const vistos = reactive(new Set<string>());
 const montado = ref(false);
@@ -166,6 +178,11 @@ const html = computed(() =>
 }
 .pe .pe-en--ejemplo {
   font-style: italic;
+}
+.pe-contenido--juego {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--sn-borde);
 }
 .pe-explica {
   margin-top: 20px;

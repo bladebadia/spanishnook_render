@@ -30,6 +30,12 @@ export interface AdjuntoPaulabra {
   nombre: string;
 }
 
+/** Adivinar el significado entre tres antes de ver la explicación. */
+export interface JuegoPaulabra {
+  correcta: string;
+  falsas: string[];
+}
+
 export interface ResumenPaulabra {
   id: number;
   slug: string;
@@ -46,12 +52,14 @@ export interface Paulabra extends ResumenPaulabra {
   estructura: string;
   ejemplos: EjemploPaulabra[];
   adjuntos: AdjuntoPaulabra[];
+  /** null = sin juego. No llega si falta la migración 20261219120000. */
+  juego?: JuegoPaulabra | null;
   publicada: boolean;
 }
 
 const COLUMNAS_RESUMEN = 'id,slug,titulo,tipo,traduccion,fecha_publicacion';
-export const COLUMNAS_PAULABRA =
-  'id,slug,titulo,tipo,traduccion,fecha_publicacion,explicacion_html,explicacion_texto,estructura,ejemplos,adjuntos,publicada';
+// Todas: así la web y el panel funcionan también mientras falte la columna del juego
+export const COLUMNAS_PAULABRA = '*';
 
 // La base de datos ya oculta borradores y programadas a los visitantes. El filtro se repite
 // aquí porque la administradora sí puede leerlas y en la web tiene que ver lo mismo que todos.
@@ -81,6 +89,12 @@ export async function cargarPaulabra(slug?: string): Promise<Paulabra | null> {
     .limit(1);
   if (error) throw error;
   return ((data ?? [])[0] as Paulabra | undefined) ?? null;
+}
+
+/** El juego de la entrada, solo si está completo. */
+export function juegoDe(entrada: Pick<Paulabra, 'juego'>): JuegoPaulabra | null {
+  const j = entrada.juego;
+  return j?.correcta && j.falsas?.length === 2 && j.falsas.every(Boolean) ? j : null;
 }
 
 const quitarTildes = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
