@@ -534,7 +534,6 @@ export default {
     datosGuardadosCorrectamente: 'Data saved successfully',
     errorGuardandoDatos: 'Error saving data',
     confirmarCancelarReserva: 'Are you sure you want to cancel the booking for',
-    seProcesaraReembolso: 'A refund will be processed.',
     cuentaPersonal: 'Personal Account',
     desdeAquiPuedesGestionar: 'From here you can manage your bookings and personal information.',
     confirmaEliminarCuenta:
@@ -712,6 +711,7 @@ export default {
   },
 
   registroCuenta: {
+    leerPolitica: 'Read the policy',
     aceptar: 'I accept the privacy policy',
     yatienescuenta: 'Do you already have an account? Log in here',
   },
@@ -1280,6 +1280,7 @@ export default {
     texto:
       'We use our own cookies to make the site work and, if you accept them, Google analytics cookies to see which pages are visited.',
     politica: 'Cookie policy',
+    cambiar: 'Change my cookie choice',
     aceptar: 'Accept',
     rechazar: 'Reject',
   },

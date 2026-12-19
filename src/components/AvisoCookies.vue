@@ -24,9 +24,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
+  borrarCookiesAnalisis,
+  EVENTO_REVISAR_COOKIES,
   guardarConsentimiento,
   leerConsentimiento,
   type EstadoConsentimiento,
@@ -39,11 +41,24 @@ const visible = ref(false);
 
 onMounted(() => {
   visible.value = leerConsentimiento() === null;
+  window.addEventListener(EVENTO_REVISAR_COOKIES, mostrar);
 });
+onBeforeUnmount(() => window.removeEventListener(EVENTO_REVISAR_COOKIES, mostrar));
+
+function mostrar() {
+  visible.value = true;
+}
 
 const decidir = (estado: EstadoConsentimiento) => {
+  const antes = leerConsentimiento();
   guardarConsentimiento(estado);
   visible.value = false;
+  // Retira el permiso que había dado: se borran las cookies y se recarga para que
+  // Google Analytics, ya cargado, deje de medir
+  if (antes === 'aceptadas' && estado === 'rechazadas') {
+    borrarCookiesAnalisis();
+    window.location.reload();
+  }
 };
 </script>
 

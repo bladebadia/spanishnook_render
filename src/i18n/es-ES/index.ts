@@ -540,7 +540,6 @@ export default {
     datosGuardadosCorrectamente: 'Datos guardados correctamente',
     errorGuardandoDatos: 'Error al guardar los datos',
     confirmarCancelarReserva: '¿Estás seguro de que quieres cancelar la reserva del',
-    seProcesaraReembolso: 'Se procesará un reembolso.',
     noHayReservasParaCancelar: 'No hay reservas que puedas cancelar en este momento.',
     gestionaTusReservas:
       'Desde aquí puedes gestionar tus reservas de clases individuales y grupales, así como actualizar tu información personal.',
@@ -714,6 +713,7 @@ export default {
   },
   registroCuenta: {
     aceptar: 'Acepto la política de privacidad',
+    leerPolitica: 'Leer la política',
     yatienescuenta: '¿Ya tienes cuenta? Entra aquí',
   },
 
@@ -1286,6 +1286,7 @@ export default {
     texto:
       'Usamos cookies propias para que la web funcione y, si las aceptas, cookies de análisis de Google para saber qué páginas se visitan.',
     politica: 'Política de cookies',
+    cambiar: 'Cambiar mi elección de cookies',
     aceptar: 'Aceptar',
     rechazar: 'Rechazar',
   },

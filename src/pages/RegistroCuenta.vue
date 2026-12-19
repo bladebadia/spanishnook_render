@@ -91,6 +91,9 @@
               dense
               class="q-mt-sm"
             />
+            <a href="/Privacidad" target="_blank" rel="noopener" class="text-primary q-ml-sm">{{
+              t('registroCuenta.leerPolitica')
+            }}</a>
 
             <div class="row justify-end q-mt-xl">
               <q-btn

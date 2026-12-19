@@ -92,7 +92,7 @@ const legal: TextosLegales = {
     metaTitulo: 'Privacy Policy | SpanishNook',
     metaDescripcion:
       'SpanishNook privacy policy: how we process your personal data, which providers we use and your rights.',
-    actualizado: 'Last updated: 10 November 2026',
+    actualizado: 'Last updated: 19 December 2026',
     secciones: [
       {
         titulo: 'I. Privacy and data protection policy',
@@ -132,35 +132,52 @@ const legal: TextosLegales = {
         titulo: 'Categories of personal data',
         subtitulo: true,
         parrafos: [
-          'The data processed are identification data, contact data and, where applicable, the data needed to manage payments and give access to the services offered. No special categories of personal data within the meaning of article 9 of the GDPR are processed.',
+          'We only process the data you give us or that are generated when you use the service:',
+        ],
+        lista: [
+          'Account: first name, surname, email and, if you provide it, phone number.',
+          'Student profile: native language, level, previous experience, how you use Spanish and interests.',
+          'Classes and purchases: bookings, courses, credits, materials and payments (without full card details).',
+          'Messages you send through the contact form and the email you use to join a waiting list.',
+          'Reviews: if you send one and we publish it, your name, country, rating and comment are shown.',
+        ],
+        despues: [
+          'We do not ask for special categories of data (article 9 of the GDPR), such as health data.',
         ],
       },
       {
         titulo: 'Legal basis for processing',
         subtitulo: true,
-        parrafos: [
-          "The legal basis for processing personal data is the User's consent, the performance of a contract or pre-contractual measures, and compliance with applicable legal obligations. SpanishNook will ask for the User's express consent whenever it is required, especially for sending commercial or informational communications.",
-          'The User may withdraw consent at any time, as easily as it was given, without affecting the lawfulness of processing carried out before the withdrawal. When processing is necessary to perform a contract or provide the services offered, withdrawing consent will not affect the continuity of the contracted service. Forms indicate which fields are mandatory because they are essential to manage the request or provide the service.',
+        lista: [
+          'Performance of the contract: managing your account, classes, courses and purchases, and the emails about them.',
+          'Consent: answering your messages, letting you know if you are on a waiting list, publishing your review and using analytics cookies. You can withdraw it at any time without affecting what has already been done.',
+          'Legal obligation: keeping invoices and tax data.',
+          'Legitimate interest: protecting the website from abuse, for example by limiting repeated form submissions.',
         ],
       },
       {
         titulo: 'Purposes of processing',
         subtitulo: true,
         lista: [
-          'Creating and managing user accounts.',
-          'Giving access to live classes and courses.',
-          'Managing payments through secure external platforms (Stripe).',
-          'Administrative and support communication.',
+          'Creating and managing your account.',
+          'Giving you access to classes, courses and materials.',
+          'Managing payments through Stripe.',
+          'Sending you emails about your bookings and purchases, and answering your questions.',
+          'Finding out which pages are visited, with Google Analytics and only if you accept it.',
         ],
         despues: [
-          "Data may also be used for personalisation, operational and statistical purposes and for SpanishNook's own business activities, including storage and marketing studies to adapt the content offered to the User and to improve the quality, operation and navigation of the website.",
+          'We do not send advertising, we do not sell your data and we do not make automated decisions about you.',
         ],
       },
       {
         titulo: 'Retention periods',
         subtitulo: true,
-        parrafos: [
-          'Personal data are kept only for the minimum time needed for the purposes of processing or until the User asks for them to be deleted. Users can delete their account at any time from their personal area; this deletes their data, except what must be kept by law (for example, invoicing data).',
+        lista: [
+          'Account, profile and bookings: for as long as you have an account. You can delete it at any time from your personal area and those data are erased.',
+          'Invoices and payments: for as long as the law requires, also in Stripe.',
+          'Contact messages: until your query is resolved or you ask us to delete them.',
+          'Waiting list: until we tell you the course is open or you ask to be removed.',
+          'Protection from abuse: an encrypted fingerprint of the IP address, deleted after a few days. We do not store the IP address itself.',
         ],
       },
       {
@@ -171,7 +188,7 @@ const legal: TextosLegales = {
         ],
         lista: [
           'Supabase: hosting of user accounts and the database (servers in the European Union, Paris).',
-          'Vercel: hosting of the website.',
+          'Render: hosting of the website.',
           'Stripe: payment processing. SpanishNook never has access to full card details.',
           'Google: sign-in with a Google account; Google Calendar and Google Meet for classes (your email may appear in the class invitation); Google Analytics, only if you accept analytics cookies.',
           'Resend: sending emails (booking confirmations, notices and account messages).',
@@ -213,8 +230,7 @@ const legal: TextosLegales = {
       {
         titulo: 'II. Acceptance and changes to the privacy policy',
         parrafos: [
-          'The Controller reserves the right to modify this Privacy Policy at its own discretion or because of changes in legislation, case law or the doctrine of the Spanish Data Protection Agency. Changes or updates will not be notified explicitly to the User.',
-          'Users are advised to check this page regularly to stay informed of the latest changes. This Privacy Policy has been adapted to the GDPR and to Spanish Organic Law 3/2018 of 5 December.',
+          'If we change this policy, we will publish the new version here with its date. If the change requires your consent, we will ask for it first.',
         ],
       },
     ],
@@ -235,17 +251,22 @@ const legal: TextosLegales = {
       },
       {
         titulo: 'Types of cookies used',
-        parrafos: ['This website uses the following types of cookies:'],
+        parrafos: [
+          'We use these cookies and data stored in your browser:',
+        ],
         lista: [
-          'Technical or necessary cookies: they allow browsing the website and using its options and services, such as keeping your session open or remembering your class basket. They are necessary for the website to work and do not require the User’s consent.',
-          'Preference cookies: they remember general settings such as the language you have chosen.',
-          'Analytics cookies (Google Analytics): they measure activity on the website so it can be improved. They are only installed if the User accepts them in the cookie notice.',
+          '**Necessary (our own).** They keep you signed in, remember your class basket and store your choice in the cookie notice. They do not require consent.',
+          '**Language (our own, sn_idioma).** Remembers the language you have chosen. It lasts one year.',
+          '**Analytics (Google Analytics: _ga and _ga_…).** They measure which pages are visited. They last up to two years and are only installed if you accept them.',
+        ],
+        despues: [
+          'Payments are made on the Stripe page, which uses its own cookies to process them and prevent fraud.',
         ],
       },
       {
         titulo: 'Consent to the use of cookies',
         parrafos: [
-          'Cookies that can identify a person are considered personal data. Non-necessary cookies require the User’s prior consent, which is requested through a notice when accessing the website. The User can accept or reject them at any time.',
+          'The first time you visit, we ask whether you accept analytics cookies. If you reject them or do not answer, they are not installed and the website works just the same. You can change your mind at any time with the button at the end of this page.',
         ],
       },
       {
@@ -262,170 +283,175 @@ const legal: TextosLegales = {
     titulo: 'Terms and Conditions',
     metaTitulo: 'Terms and Conditions | SpanishNook',
     metaDescripcion:
-      'Terms and conditions for the online Spanish classes and courses of SpanishNook.',
-    actualizado: 'Last updated: 2 January 2026',
+      'Terms for SpanishNook classes, packs, courses and materials: payments, cancellations, refunds and right of withdrawal.',
+    actualizado: 'Last updated: 19 December 2026',
     secciones: [
       {
-        titulo: 'General information',
-        parrafos: [
-          'This document sets out the terms and conditions for contracting the services offered through www.spanishnook.com (the "Website"), owned by SpanishNook. The owner’s identification and contact details are available in the Legal Notice. Accessing, browsing and contracting services through the Website makes you a User (the "User") and implies full acceptance of these Terms and Conditions.',
-          'These Terms may be modified. The User is responsible for checking them each time they access, browse or use the Website, as the terms in force at the time of purchasing products or services will apply. For any question about these Terms and Conditions, the User can contact the owner.',
-        ],
-      },
-      {
-        titulo: 'Purpose',
-        parrafos: [
-          'These terms govern the contracting of online educational services offered by SpanishNook, including among others:',
-        ],
+        titulo: 'Summary',
+        parrafos: ['The key points in a few lines. The details are in the sections below.'],
         lista: [
-          'Private or one-to-one online classes.',
-          'Conversation classes.',
-          'Online courses or training programmes.',
+          '**One-to-one class:** if you cancel 24 hours or more in advance, you get a credit back for another class. With less than 24 hours, the class is lost.',
+          '**Course with a monthly subscription:** you can cancel whenever you like. You are not charged for the next month and you keep access until the end of the month you have paid for.',
+          '**Fixed-date course:** a single payment for the whole course. If the course does not go ahead, we refund everything.',
+          '**First 14 days after buying:** you can withdraw without giving a reason and get your money back for whatever has not been given yet.',
         ],
       },
       {
-        titulo: 'User requirements',
+        titulo: 'Who we are and what these terms cover',
         parrafos: [
-          'The User declares to be over 18 years old and to have sufficient legal capacity to contract the services offered, and is responsible for making good use of the Website.',
-          'The User undertakes to provide truthful, up-to-date and complete information during the purchase process.',
+          'These terms apply to the purchase of classes, packs, courses and materials on www.spanishnook.com. The owner of the website is Paula Fortes Esparza (SpanishNook). Her full details are in the Legal Notice.',
+          'Each purchase is subject to the terms published at the time you make it. If we change them later, the change does not affect what you have already bought.',
         ],
       },
       {
-        titulo: 'Purchase process',
+        titulo: 'Who can buy',
         parrafos: [
-          'Services are contracted through the Website by selecting the service and completing the payment. Once the payment is completed, the User will receive a confirmation by email.',
-          'In some cases, access to the service or the scheduling of classes may be confirmed manually after the payment has been verified. Contracting implies express acceptance of these Terms and Conditions.',
+          'To buy you must be over 18, have an account on the website and give true, up-to-date information.',
         ],
       },
       {
-        titulo: 'Prices and payment',
+        titulo: 'Prices, payment and confirmation',
         parrafos: [
-          'All prices on the Website are in euros (€) and include applicable taxes. Payment is made mainly through the secure Stripe payment gateway. SpanishNook does not store bank or credit card details.',
-          'Exceptionally, and by prior agreement, payments may be accepted through other methods such as bank transfer, Bizum or Revolut. In those cases the same purchase, cancellation and refund terms apply.',
+          'Prices are in euros and include applicable taxes. You always see the total price before paying.',
+          'You pay by card through Stripe. SpanishNook does not see or store your full card details. Exceptionally, and if agreed beforehand, you can pay by bank transfer, Bizum or Revolut under these same terms.',
+          'Once the payment is confirmed, your purchase appears in your personal area. Classes, packs and courses are also confirmed by email.',
+          'If someone takes the same time slot or the last place just before you finish paying, we refund the amount for whatever could not be booked.',
         ],
       },
       {
-        titulo: 'Types of services and specific conditions',
+        titulo: 'What we offer',
       },
       {
-        titulo: 'Subscription services',
-        subtitulo: true,
-        parrafos: ['Some SpanishNook services are offered as a recurring subscription.'],
-        lista: [
-          'The subscription is charged on a recurring basis according to the selected period.',
-          'The User can cancel the subscription at any time to stop its automatic renewal.',
-          'Cancelling does not entitle the User to a refund of amounts for a period that has already started.',
-          'If the User does not attend a class or service within an active subscription, no refund or credit will be given for that unused class or service.',
-          'Access to the service remains active until the end of the contracted period.',
-        ],
-      },
-      {
-        titulo: 'Private or one-to-one classes',
+        titulo: 'One-to-one classes and credit packs',
         subtitulo: true,
         parrafos: [
-          'Private classes are personalised services booked for a specific User on a specific date and time.',
-          'Because they are personalised, specific cancellation and withdrawal conditions apply, as detailed below.',
+          'These are live online classes, just for you, on the date and at the time you choose. You can pay for them one by one or buy a pack of 5 or 10 credits.',
+        ],
+        lista: [
+          'One credit equals one class of the type you bought: general or conversation.',
+          'Credits do not expire and are personal: they cannot be passed on to another person or account.',
         ],
       },
       {
-        titulo: 'Right of withdrawal',
+        titulo: 'Group courses with a monthly subscription',
+        subtitulo: true,
+        lista: [
+          'They are charged automatically every month until you cancel.',
+          'They have a fixed timetable. If you cannot attend a class, that class is not made up or refunded.',
+          'You cancel yourself, from your personal area, with no minimum commitment.',
+        ],
+      },
+      {
+        titulo: 'Fixed-date group courses',
+        subtitulo: true,
         parrafos: [
-          'In accordance with consumer legislation, the User has 14 calendar days from contracting the service to exercise the right of withdrawal, **only when the service has not started and is not linked to a specific date, time or period**. The right of withdrawal **does not apply in the following cases:**',
+          'They have a start date, an end date and a timetable, all shown on the course page.',
         ],
         lista: [
-          'Private classes or personalised services with a confirmed date and time.',
-          'Services that have started with the User’s express consent.',
-          'Subscription services once the contracted period has started.',
+          'You pay once, for the whole course. There are no further charges.',
+          'Your place is personal. If you cannot attend a session, that session is not made up or refunded.',
+          'If the course page states a minimum number of students and it is not reached, we let you know and refund everything you have paid.',
+        ],
+      },
+      {
+        titulo: 'Downloadable materials',
+        subtitulo: true,
+        parrafos: [
+          'These are PDF files for your personal use. Once the payment is confirmed, you download them from the website with your account.',
+        ],
+      },
+      {
+        titulo: 'Cancellations and changes',
+      },
+      {
+        titulo: 'If you cancel a one-to-one class',
+        subtitulo: true,
+        lista: [
+          '**24 hours or more in advance** (Madrid time): cancel it from your personal area and you get a credit back, even if you paid by card. To change the date, cancel and book another time with that credit.',
+          '**Less than 24 hours in advance, or if you do not attend:** the class counts as given and is not made up. If there was a serious reason, such as a medical emergency, write to us and we will look at it.',
+        ],
+      },
+      {
+        titulo: 'If you cancel a subscription',
+        subtitulo: true,
+        parrafos: [
+          'Cancelling stops the next charge. You keep access until the end of the month you have already paid for, and that month is not refunded unless you are within the 14-day withdrawal period.',
+        ],
+      },
+      {
+        titulo: 'If you leave a fixed-date course',
+        subtitulo: true,
+        parrafos: [
+          'The right of withdrawal applies for 14 days after the purchase. After that, leaving the course does not entitle you to a refund. If there was a serious reason, write to us and we will look at it.',
+        ],
+      },
+      {
+        titulo: 'If we cancel',
+        subtitulo: true,
+        lista: [
+          '**A one-to-one class:** you choose between getting the credit back or a refund for that class.',
+          '**A course session:** we give it on another day. If that is not possible, we refund the part that corresponds to that session.',
+          '**A subscription course:** you are not charged again and we refund the unused part of the month.',
+          '**A fixed-date course:** we refund everything if it has not started or, if it has, the part for the sessions not given.',
+        ],
+      },
+      {
+        titulo: 'Right of withdrawal (14 days)',
+        parrafos: [
+          'If you buy as a consumer, you have **14 calendar days from the purchase** to withdraw, without giving a reason and without penalty. This is a legal right (articles 102 to 108 of the Spanish Consumer Protection Act) and does not depend on the 24-hour rule.',
+          'If you ask for the service to start within those 14 days and then withdraw, you only pay for the part already given. In practice:',
+        ],
+        lista: [
+          '**One-to-one class:** we refund it if the class has not been given yet.',
+          '**Credit pack:** we refund the pack, less the proportional part for classes already given. Any remaining credits are removed.',
+          '**Subscription:** the 14 days run from the day you subscribe. We refund the first month, less the proportional part for classes already given.',
+          '**Fixed-date course:** we refund the course, less the proportional part for sessions already given. If it has not started, we refund everything.',
+          '**Downloadable material:** we refund it if you have not downloaded it.',
         ],
         despues: [
-          'For private classes or personalised services, the User acknowledges and accepts that, **by confirming the booking of a date and time**, the service is considered to have started for legal purposes, so **the right of withdrawal does not apply**.',
+          'The right is lost once the service has been fully given, or once the download of a material starts, provided you expressly agreed to start before the 14 days were up, knowing that you would lose it.',
         ],
       },
       {
-        titulo: 'Cancellations, refunds and credit system',
-      },
-      {
-        titulo: 'Subscriptions',
-        subtitulo: true,
-        lista: [
-          'No refunds are given for subscription periods that have already started.',
-          'The User can cancel the automatic renewal of the subscription at any time.',
-          'The cancellation takes effect at the end of the current period.',
-        ],
-      },
-      {
-        titulo: 'Private or one-to-one classes',
+        titulo: 'How to withdraw',
         subtitulo: true,
         parrafos: [
-          'Private classes are personalised services booked for a specific User, so the following cancellation conditions apply:',
-        ],
-        lista: [
-          'If the User cancels the class at least 24 hours in advance, they can receive an equivalent credit to use for future classes or services, or change the date.',
-          'Cancellations made less than 24 hours in advance, and not attending the class, will count as a class given, with no right to credit or compensation (except for justified reasons).',
+          'Write to info@spanishnook.com before the period ends. Just tell us that you want to withdraw and from which purchase. If you like, you can use this form:',
+          '“To Paula Fortes Esparza (SpanishNook), info@spanishnook.com: I hereby give notice that I withdraw from my purchase of [service or material], made on [date]. Name: [your name]. Account email: [your email]. Date: [today’s date].”',
+          'We will confirm by email that we have received it.',
         ],
       },
       {
-        titulo: 'Credits and exceptions',
+        titulo: 'How and when we refund you',
         parrafos: [
-          'As a general rule, **no automatic monetary refunds are made** once the service has started. In certain justified cases (force majeure, serious technical problems or other duly proven circumstances), SpanishNook may:',
-        ],
-        lista: [
-          'Grant a credit for the corresponding amount, to be used for other services.',
-          'Make a full or partial refund, processed manually.',
-        ],
-        despues: [
-          'These exceptions will be assessed individually and must be requested in writing.',
+          'Refunds are made to the same card or method you paid with, at no cost to you, no later than 14 days after you tell us you are withdrawing. Your bank may take a few more days to show it.',
+          'When we refund you, what you bought is removed: the credits, your place on the course or access to the material.',
         ],
       },
       {
-        titulo: 'How to make a request',
+        titulo: 'If something goes wrong',
         parrafos: [
-          'Requests for cancellation, changes, credit or refunds must be sent by email and include at least:',
+          'For any question, request or complaint, write to info@spanishnook.com with your name, your account email and the purchase you are referring to.',
+          'If a service or material does not match what you bought, you are entitled to have it put right or, if that is not possible, to a price reduction or refund, as established by law.',
         ],
-        lista: [
-          'Full name',
-          'Email address used for the purchase',
-          'Service purchased',
-          'Date of the affected class(es) or period(s)',
-          'Reason for the request',
-        ],
-        despues: ['SpanishNook may ask for additional documentation in justified cases.'],
       },
       {
         titulo: 'Liability',
         parrafos: [
-          'SpanishNook does not guarantee specific learning results, as these depend on the User’s effort, dedication and personal circumstances. Nor will it be responsible for:',
-        ],
-        lista: [
-          'Third-party technical failures (external platforms, internet connection, third-party software).',
-          'Incidents caused by force majeure.',
-          'Misuse of the content by the User.',
+          'Your progress also depends on the time you put in, so we cannot guarantee a specific result.',
+          'You need an internet connection and a device with a camera and microphone. We are not responsible for problems with your connection or equipment. If the problem is ours or comes from the class platform and the class cannot be given, “If we cancel” applies.',
         ],
       },
       {
         titulo: 'Intellectual property',
         parrafos: [
-          'All materials provided by SpanishNook are for the User’s personal and educational use. Reproducing, distributing or exploiting them without express permission is prohibited.',
+          'SpanishNook materials are for your personal use. They cannot be copied for other people, published or sold without written permission.',
         ],
       },
       {
-        titulo: 'Changes to these terms',
+        titulo: 'Applicable law',
         parrafos: [
-          'SpanishNook reserves the right to modify these Terms and Conditions at any time. Changes take effect from the date they are published on the Website.',
-        ],
-      },
-      {
-        titulo: 'Applicable law and jurisdiction',
-        parrafos: [
-          'These terms are governed by Spanish law.',
-          'In the event of a dispute, the parties submit to the Spanish courts, without prejudice to the rights of the User as a consumer.',
-        ],
-      },
-      {
-        titulo: 'Acceptance of the terms and conditions',
-        parrafos: [
-          'Contracting any of the services offered on the Website implies having read, understood and expressly accepted these Terms and Conditions. The User is advised to keep a copy of this document.',
-          'The User declares that they have read and understood these terms before completing the purchase.',
+          'These terms are governed by Spanish law. If you are a consumer, you keep the rights given to you by the law of the country where you live and you can bring a claim before the courts of your home.',
         ],
       },
     ],
