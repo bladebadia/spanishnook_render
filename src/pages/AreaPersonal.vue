@@ -1596,6 +1596,7 @@ onMounted(() => {
         : '';
   if (q.session_id && typeof window !== 'undefined') {
     localStorage.removeItem('carritoReservas');
+    sessionStorage.removeItem('sn_reservadas_con_credito');
     window.dispatchEvent(new Event('storage'));
   }
   if (mensaje) {

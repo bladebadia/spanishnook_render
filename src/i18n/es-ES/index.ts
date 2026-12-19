@@ -868,6 +868,8 @@ export default {
     total: 'Total',
     alguienSeHaAdelantado: '¡Vaya! Alguien se ha adelantado en una clase.',
     errorProcesando: 'Error al procesar la reserva',
+    yaReservadas:
+      'Tu clase con créditos ya está reservada. Falta confirmar lo que queda en el carrito. | Tus {n} clases con créditos ya están reservadas. Falta confirmar lo que queda en el carrito.',
     errorStripe: 'Error al conectar con Stripe',
     sinUrlStripe: 'No se ha recibido la URL de pago de Stripe',
   },

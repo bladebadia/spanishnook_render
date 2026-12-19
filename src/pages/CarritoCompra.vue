@@ -19,6 +19,11 @@
       </div>
 
       <div v-else class="ca-rejilla">
+        <q-banner v-if="yaReservadas > 0" class="sn-nota ca-aviso" rounded role="status">
+          <template #avatar><q-icon name="check_circle" color="positive" /></template>
+          {{ t('carrito.yaReservadas', yaReservadas) }}
+        </q-banner>
+
         <!-- Clases del carrito -->
         <ul class="ca-lista">
           <li
@@ -57,6 +62,7 @@
                 color="negative"
                 icon="delete"
                 :aria-label="t('ReservasPagina.quitar')"
+                :disable="confirmando"
                 @click="quitarDelCarrito(index)"
               />
             </div>
@@ -77,7 +83,7 @@
                 :label="t('carrito.utilizarCreditos')"
                 color="positive"
                 class="ca-check"
-                :disable="saldoNormal === 0 && saldoConversacion === 0"
+                :disable="confirmando || (saldoNormal === 0 && saldoConversacion === 0)"
                 @update:model-value="recalcularAplicacionCreditos"
               />
             </div>
@@ -183,6 +189,12 @@ const carrito = ref<ReservaCarrito[]>([]);
 const confirmando = ref(false);
 const reservasConflictivas = ref<ReservaCarrito[]>([]);
 
+// Clases que ya se han reservado con créditos mientras queda algo en el carrito (pago con
+// tarjeta sin terminar o una clase que ha fallado). Se guarda en la pestaña porque al
+// cancelar en Stripe se vuelve a cargar esta página. AreaPersonal la borra si se paga.
+const CLAVE_YA_RESERVADAS = 'sn_reservadas_con_credito';
+const yaReservadas = ref(0);
+
 // Saldos
 const saldoNormal = ref(0);
 const saldoConversacion = ref(0);
@@ -193,6 +205,8 @@ const usuarioLogueado = computed(() => !!user.value?.id);
 // --- CARGA INICIAL ---
 onMounted(async () => {
   cargarCarrito();
+  yaReservadas.value = Number(sessionStorage.getItem(CLAVE_YA_RESERVADAS)) || 0;
+  sessionStorage.removeItem(CLAVE_YA_RESERVADAS);
   if (user.value?.id) {
     cargandoSaldo.value = true;
     try {
@@ -265,150 +279,142 @@ const totalPagarDinero = computed(() => {
 const totalGastarCreditos = computed(() => carrito.value.filter((c) => c.usarCredito).length);
 
 // --- PAGO Y CONFIRMACIÓN ---
+const mismaClase = (a: ReservaCarrito, b: ReservaCarrito) =>
+  a.fecha === b.fecha && a.hora === b.hora;
+
 const confirmarReservasHibridas = async () => {
-  // 1. Verificaciones iniciales
-  if (!usuarioLogueado.value || reservasConflictivas.value.length > 0) return;
-
-  // 2. RE-VERIFICACIÓN DE SEGURIDAD
-  await verificarDisponibilidad();
-  if (reservasConflictivas.value.length > 0) {
-    $q.notify({ type: 'warning', message: t('carrito.alguienSeHaAdelantado') });
-    confirmando.value = false;
-    return;
-  }
-
+  if (confirmando.value || !usuarioLogueado.value || reservasConflictivas.value.length > 0) return;
   confirmando.value = true;
 
+  const reservadas: ReservaCarrito[] = [];
+  const idsParaEmail: string[] = [];
+  let urlPago: string | null = null;
+  let fallo: unknown = null;
+
   try {
+    await verificarDisponibilidad();
+    if (reservasConflictivas.value.length > 0) {
+      $q.notify({ type: 'warning', message: t('carrito.alguienSeHaAdelantado') });
+      return;
+    }
+
     const itemsConCredito = carrito.value.filter((i) => i.usarCredito);
     const itemsConTarjeta = carrito.value.filter((i) => !i.usarCredito);
 
-    // IDs de las reservas creadas: el correo se construye en el servidor con datos de la BD
-    const idsParaEmail: string[] = [];
-    const reservasParaEmail: { fecha: string; hora: string; tipo: string; meet_link?: string }[] =
-      [];
+    try {
+      // 1. Preparar el pago antes de gastar créditos: si Stripe falla, no se ha reservado nada
+      if (itemsConTarjeta.length > 0) urlPago = await crearPago(itemsConTarjeta);
 
-    // A. PAGAR CON CRÉDITOS
-    if (itemsConCredito.length > 0) {
+      // 2. Reservar con créditos. Cada clase reservada sale del carrito guardado en el
+      //    momento, para que no reaparezca como "hora ocupada" si lo siguiente falla
       for (const item of itemsConCredito) {
-        // A.1. Crear reserva en BBDD (RPC)
-        const { data, error } = await supabase.rpc('reservar_con_credito', {
-          p_user_id: user.value!.id,
-          p_tipo_clase: item.tipo,
-          p_fecha: item.fecha,
-          p_hora: item.hora,
-          p_precio: item.tipo === 'normal' ? 32 : 27,
-          p_meet_link: null,
-        });
-
-        if (error || !data.success) {
-          throw new Error(data?.message || error?.message || t('errorDesconocido'));
-        }
-
-        // A.2. Generar Link de Google Meet
-        const nuevaReservaId = data.reserva_id;
-        let linkGenerado = null;
-
-        if (nuevaReservaId) {
-          try {
-            // 1. Invocamos la función para que genere el link y lo guarde en DB
-            await supabase.functions.invoke('crear-meet', {
-              body: { reservaId: nuevaReservaId },
-            });
-
-            // 2. RECUPERACIÓN SEGURA: Leemos la reserva de la BBDD para obtener el link real
-            // Esto asegura que tenemos el link aunque la función 'crear-meet' no lo devuelva en el body
-            const { data: reservaActualizada } = await supabase
-              .from('reservas')
-              .select('meet_link')
-              .eq('id', nuevaReservaId)
-              .single();
-
-            if (reservaActualizada && reservaActualizada.meet_link) {
-              linkGenerado = reservaActualizada.meet_link;
-            }
-          } catch (e) {
-            console.error('Error generando meet:', e);
-            // No bloqueamos el flujo, pero el link irá vacío
-          }
-        }
-
-        // A.3. Añadir a la lista de emails con el link recuperado
-        if (nuevaReservaId) idsParaEmail.push(String(nuevaReservaId));
-        reservasParaEmail.push({
-          fecha: item.fecha,
-          hora: item.hora,
-          tipo: item.tipo === 'normal' ? 'individual' : 'conversacion',
-          meet_link: linkGenerado || undefined,
-        });
-
-        // A.3.1. Track clase reservada en Google Analytics
-        claseReservada(
-          item.tipo === 'normal' ? 'individual' : 'grupal',
-          item.fecha,
-          item.hora
-        );
+        const id = await reservarConCredito(item);
+        reservadas.push(item);
+        if (id) idsParaEmail.push(id);
+        guardarCarrito(sinReservadas(reservadas));
       }
-
-      // A.4. Enviar Email Resumen
-      if (reservasParaEmail.length > 0) {
-        try {
-          console.log('📨 Enviando resumen con links:', reservasParaEmail);
-          await supabase.functions.invoke('send-booking-email', {
-            body: {
-              reservaIds: idsParaEmail,
-              idioma: locale.value.startsWith('en') ? 'en' : 'es',
-              zonaHoraria: zonaUsuario(),
-            },
-          });
-          console.log('✅ Email enviado.');
-        } catch (e) {
-          console.error('Error no bloqueante enviando email:', e);
-        }
-      }
+    } catch (e) {
+      fallo = e;
     }
 
-    // B. PAGAR CON TARJETA O FINALIZAR
-    if (itemsConTarjeta.length > 0) {
-      await irAStripe(itemsConTarjeta);
-    } else {
+    // 3. Correo de lo que sí se ha reservado, aunque otra clase haya fallado
+    if (idsParaEmail.length > 0) await enviarResumen(idsParaEmail);
+
+    // 4. En el carrito queda solo lo pendiente
+    const pendientes = sinReservadas(reservadas);
+    if (pendientes.length === 0) {
+      guardarCarrito(pendientes);
       $q.notify({ type: 'positive', message: t('carrito.confirmadas') });
-      carrito.value = [];
-      guardarCarrito();
-
-      // Navegación suave
       await router.push('/AreaPersonal');
+      return;
     }
-  } catch (err: unknown) {
-    console.error('Error pago:', err);
-    const mensaje = err instanceof Error ? err.message : t('carrito.errorProcesando');
-    $q.notify({ type: 'negative', message: mensaje });
+    if (reservadas.length > 0) {
+      carrito.value = pendientes;
+      yaReservadas.value = reservadas.length;
+      recalcularAplicacionCreditos();
+    }
+
+    if (fallo) {
+      console.error('Error pago:', fallo);
+      const mensaje = fallo instanceof Error ? fallo.message : t('carrito.errorProcesando');
+      $q.notify({ type: 'negative', message: mensaje });
+      await verificarDisponibilidad();
+      return;
+    }
+
+    // 5. Pagar el resto
+    if (urlPago) {
+      if (reservadas.length > 0) {
+        sessionStorage.setItem(CLAVE_YA_RESERVADAS, String(reservadas.length));
+      }
+      compraIniciada(totalPagarDinero.value);
+      window.location.href = urlPago;
+    }
   } finally {
     confirmando.value = false;
   }
 };
 
-const irAStripe = async (items: ReservaCarrito[]) => {
-  // Track inicio de compra
-  const totalCompra = items.reduce((sum, item) => sum + (item.tipo === 'normal' ? 32 : 27), 0);
-  compraIniciada(totalCompra);
+const sinReservadas = (reservadas: ReservaCarrito[]) =>
+  carrito.value.filter((c) => !reservadas.some((r) => mismaClase(r, c)));
 
+/** Reserva una clase con un crédito y crea su Meet. Devuelve el id de la reserva. */
+const reservarConCredito = async (item: ReservaCarrito): Promise<string | null> => {
+  const { data, error } = await supabase.rpc('reservar_con_credito', {
+    p_user_id: user.value!.id,
+    p_tipo_clase: item.tipo,
+    p_fecha: item.fecha,
+    p_hora: item.hora,
+    p_precio: item.tipo === 'normal' ? 32 : 27,
+    p_meet_link: null,
+  });
+  if (error || !data?.success) {
+    throw new Error(data?.message || error?.message || t('errorDesconocido'));
+  }
+
+  if (item.tipo === 'normal') saldoNormal.value--;
+  else saldoConversacion.value--;
+  claseReservada(item.tipo === 'normal' ? 'individual' : 'grupal', item.fecha, item.hora);
+
+  if (!data.reserva_id) return null;
+  try {
+    // La función guarda el enlace en la reserva; el correo lo lee de ahí
+    await supabase.functions.invoke('crear-meet', { body: { reservaId: data.reserva_id } });
+  } catch (e) {
+    console.error('Error generando meet:', e);
+  }
+  return String(data.reserva_id);
+};
+
+/** Correo con las clases reservadas: el servidor lo construye con los datos de la BD. */
+const enviarResumen = async (reservaIds: string[]) => {
+  try {
+    await supabase.functions.invoke('send-booking-email', {
+      body: {
+        reservaIds,
+        idioma: locale.value.startsWith('en') ? 'en' : 'es',
+        zonaHoraria: zonaUsuario(),
+      },
+    });
+  } catch (e) {
+    console.error('Error no bloqueante enviando email:', e);
+  }
+};
+
+/** Crea el pago en Stripe y devuelve su dirección. No reserva nada todavía. */
+const crearPago = async (items: ReservaCarrito[]): Promise<string> => {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const token = session?.access_token;
-
-  const reservasMetadata = items.map((r) => ({
-    fecha: r.fecha,
-    hora: r.hora,
-    tipo: r.tipo,
-  }));
 
   const res = await fetch('https://zleqsdfpjepdangitcxv.supabase.co/functions/v1/stripe-webhook', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session?.access_token}`,
+    },
     body: JSON.stringify({
-      reservas: reservasMetadata,
+      reservas: items.map(({ fecha, hora, tipo }) => ({ fecha, hora, tipo })),
       idioma: locale.value.startsWith('en') ? 'en' : 'es',
       zonaHoraria: zonaUsuario(),
     }),
@@ -421,16 +427,14 @@ const irAStripe = async (items: ReservaCarrito[]) => {
     };
     // 409: alguna hora ya no se puede reservar (ocupada, curso o menos de 24 h)
     if (res.status === 409 && errorData.franjasNoValidas) {
-      await verificarDisponibilidad();
       throw new Error(t('carrito.alguienSeHaAdelantado'));
     }
     throw new Error(errorData.error || t('carrito.errorStripe'));
   }
 
-  const responseData = await res.json();
-  if (!responseData.url) throw new Error(t('carrito.sinUrlStripe'));
-
-  window.location.href = responseData.url;
+  const { url } = (await res.json()) as { url?: string };
+  if (!url) throw new Error(t('carrito.sinUrlStripe'));
+  return url;
 };
 
 // --- UTILIDADES ---
@@ -445,8 +449,8 @@ const cargarCarrito = () => {
   }
 };
 
-const guardarCarrito = () => {
-  localStorage.setItem('carritoReservas', JSON.stringify(carrito.value));
+const guardarCarrito = (clases: ReservaCarrito[] = carrito.value) => {
+  localStorage.setItem('carritoReservas', JSON.stringify(clases));
 };
 
 const quitarDelCarrito = (index: number) => {
@@ -525,6 +529,9 @@ const esReservaConflictiva = (reserva: ReservaCarrito) => {
   grid-template-columns: 1fr;
   gap: 24px;
   align-items: start;
+}
+.ca-aviso {
+  grid-column: 1 / -1;
 }
 @media (min-width: 900px) {
   .ca-rejilla {

@@ -865,6 +865,8 @@ export default {
     total: 'Total',
     alguienSeHaAdelantado: 'Oops! Someone has just booked one of your classes.',
     errorProcesando: 'Error processing the booking',
+    yaReservadas:
+      'Your class paid with credits is booked. You still need to confirm what is left in the cart. | Your {n} classes paid with credits are booked. You still need to confirm what is left in the cart.',
     errorStripe: 'Error connecting to Stripe',
     sinUrlStripe: 'No Stripe payment URL was received',
   },
