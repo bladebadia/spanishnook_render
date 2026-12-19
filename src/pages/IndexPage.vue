@@ -367,6 +367,7 @@
               v-model="nuevaOpinion.name"
               :label="t('indexNombre')"
               outlined
+              lazy-rules
               :rules="[(val: string) => !!val || t('indexCampoRequerido')]"
             />
 
@@ -374,6 +375,7 @@
               v-model="nuevaOpinion.country"
               :label="t('indexPais')"
               outlined
+              lazy-rules
               :rules="[(val: string) => !!val || t('indexCampoRequerido')]"
             />
 
@@ -385,6 +387,7 @@
               rows="5"
               counter
               maxlength="500"
+              lazy-rules
               :rules="[
                 (val: string) => !!val || t('indexCampoRequerido'),
                 (val: string) => val.length >= 20 || t('indexComentarioMinimo'),

@@ -21,6 +21,7 @@
                 v-model="form.nombre"
                 outlined
                 :label="t('personal.nombre') + ' *'"
+                lazy-rules
                 :rules="[(v) => !!v || t('registro.requerido')]"
               />
             </div>
@@ -36,6 +37,7 @@
             input-debounce="0"
             new-value-mode="add-unique"
             :label="t('registro.lenguaMaterna') + ' *'"
+            lazy-rules
             :rules="[(v) => !!v || t('registro.requerido')]"
           />
 

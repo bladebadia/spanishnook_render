@@ -31,6 +31,7 @@
               outlined
               dense
               class="q-mb-md"
+              lazy-rules
               :rules="[
                 (val) => !!val || t('registro.requerido'),
                 (val) => /.+@.+\..+/.test(val) || t('registro.Email'),
@@ -46,6 +47,7 @@
               outlined
               dense
               :hint="t('flecos.requisitosPassword')"
+              lazy-rules
               :rules="[
                 (val) => (val && val.length >= 8) || t('registro.errorMinCaracteres'),
                 (val) => /\d/.test(val) || t('registro.errorAlMenosUnNumero'),
@@ -67,6 +69,7 @@
               :type="mostrarConfirmPass ? 'text' : 'password'"
               outlined
               dense
+              lazy-rules
               :rules="[
                 (val) => !!val || t('registro.requerido'),
                 (val) => val === form.password || t('registro.contraseñas'),
@@ -126,6 +129,7 @@
                   :label="t('personal.nombre') + ' *'"
                   outlined
                   dense
+                  lazy-rules
                   :rules="[(val) => !!val || t('registro.requerido')]"
                 >
                   <template v-slot:prepend><q-icon name="badge" color="primary" /></template>
@@ -148,6 +152,7 @@
               input-debounce="0"
               new-value-mode="add-unique"
               class="q-mt-md"
+              lazy-rules
               :rules="[(val) => !!val || t('registro.requerido')]"
             >
               <template v-slot:prepend><q-icon name="language" color="primary" /></template>

@@ -65,6 +65,7 @@
             v-model="formData.nombre"
             outlined
             :label="t('Contacto.nombre')"
+            lazy-rules
             :rules="[(val) => !!val || t('Contacto.errorNombre')]"
           />
           <q-input
@@ -72,6 +73,7 @@
             outlined
             type="email"
             :label="t('Contacto.correoElectronico')"
+            lazy-rules
             :rules="[
               (val) => !!val || t('Contacto.errorCorreoElectronico'),
               (val) => /.+@.+\..+/.test(val) || t('Contacto.errorCorreoElectronicoInvalido'),
@@ -95,6 +97,7 @@
             autogrow
             input-style="min-height: 120px"
             :label="t('Contacto.mensaje')"
+            lazy-rules
             :rules="[(val) => !!val || t('Contacto.errorMensaje')]"
           />
 
