@@ -414,13 +414,21 @@ const router = useRouter();
 const { procesando, handleSubscribe } = useSuscripciones();
 const { locale, t } = useI18n();
 
+// Cada curso es una página distinta: la dirección canónica lleva el suyo
+const urlCurso = computed(() => {
+  const { id, programa: p } = route.query;
+  const clave = p ? `programa=${Number(p)}` : `id=${Number(id)}`;
+  return `https://www.spanishnook.com/ReservasCursos?${clave}`;
+});
+
 useMeta(() => ({
+  link: { canonical: { rel: 'canonical', href: urlCurso.value } },
   title: 'Cursos Grupales de Español | SpanishNook',
   meta: {
     description: {
       name: 'description',
       content:
-        'Reserva cursos grupales de español online en grupos reducidos de máximo 6 personas. Aprende con profesores nativos en SpanishNook.',
+        'Reserva cursos grupales de español online en grupos reducidos de máximo 6 personas. Aprende con profesora nativa en SpanishNook.',
     },
     keywords: {
       name: 'keywords',
@@ -434,15 +442,15 @@ useMeta(() => ({
     ogDescription: {
       property: 'og:description',
       content:
-        'Cursos grupales de español online en grupos reducidos de máximo 6 personas con profesores nativos.',
+        'Cursos grupales de español online en grupos reducidos de máximo 6 personas con profesora nativa.',
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',
-      content: 'https://www.spanishnook.com/ReservasCursos',
+      content: urlCurso.value,
     },
     robots: {
       name: 'robots',

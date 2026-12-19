@@ -329,7 +329,7 @@ export default {
     testDeNivel: 'Level Test',
     nuestrasClasesIndividuales: 'Our Private Classes',
     aprendeEspanolATuRitmo:
-      'Learn Spanish at your own pace with personalized classes tailored to your specific needs. Our native teachers create a unique curriculum for you, focusing on your goals and schedule availability.',
+      'Learn Spanish at your own pace with personalized classes tailored to your specific needs. Paula, your native teacher, creates a unique curriculum for you, focusing on your goals and schedule availability.',
     tituloClasesA1: 'A1 Level Classes',
     pruebaTuClaseGratis: 'Try your free class!',
     masInformacion: 'More information',

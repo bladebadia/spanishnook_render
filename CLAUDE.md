@@ -29,6 +29,7 @@ Web de clases de español online de Paula (hermana de Miguel). Producción: http
 - **Zonas horarias**: en BD, `fecha` 'YYYY-MM-DD' + `hora` 'HH:mm' son hora de pared de **Europe/Madrid**.
   Conversión solo con Intl: `src/utils/zonaHoraria.ts` (web) y `supabase/functions/_shared/fechas.ts` (servidor).
   Al alumno se le muestra su hora local y la de Madrid.
+- Solo da clase Paula: en los textos, «profesora nativa», en singular.
 - Clases individuales: 32 € general, 27 € conversación. Precio fijado en el servidor. Cancelación hasta 24 h antes (hora de Madrid) con devolución de crédito.
 - Packs (allowlist en servidor): general-5 148 €, general-10 272 €, conversación-5 125 €, conversación-10 230 €.
 - Cursos: `tipo_curso` 'suscripcion' (mensual, 65/75 €) o 'cerrado' (fechas fijas, pago único con `precio_total_centimos`, tabla `inscripciones_curso`).
@@ -78,4 +79,5 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - La franja de la Paulabra de la semana, la página de cada entrada y el cuadro de inicio llevan fondo de rayas con una tarjeta encima (`.sn-rayas` en `app.scss`) y la cabecera, el gatito (`paulabras-gatito.webp`). La intro y el índice, sin rayas.
    - Fonética y audio de la palabra, los dos opcionales (`PronunciacionPaulabra.vue`, junto al título y a la vista antes del quiz). Migración `20261219140000_paulabras_pronunciacion.sql` (columnas `fonetica` y `pronunciacion`) aplicada el 19-dic.
    - Al compartir se ve la primera imagen de la entrada o, si no tiene, el gatito (`public/img/web/paulabras-compartir.jpg`).
+   - `/sitemap.xml` lo sirve `src-ssr/sitemap.ts`: `public/sitemap.xml` más las Paulabras publicadas (una hora en memoria).
    - Comentarios de los alumnos: segunda fase, sin empezar.

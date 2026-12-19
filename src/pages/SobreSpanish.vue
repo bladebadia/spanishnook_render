@@ -124,7 +124,7 @@ useMeta(() => ({
     keywords: {
       name: 'keywords',
       content:
-        'sobre SpanishNook, quién hay detrás, historia SpanishNook, filosofía, valores, español online, profesor nativo',
+        'sobre SpanishNook, quién hay detrás, historia SpanishNook, filosofía, valores, español online, profesora nativa',
     },
     ogTitle: { property: 'og:title', content: 'Sobre SpanishNook | Conoce quién hay detrás' },
     ogDescription: {
@@ -134,7 +134,7 @@ useMeta(() => ({
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: { property: 'og:url', content: 'https://www.spanishnook.com/SobreSpanish' },
     robots: { name: 'robots', content: 'index,follow' },

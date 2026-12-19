@@ -44,12 +44,12 @@ export default {
   indexAmbienteRelajado: 'Entorno de aprendizaje relajado y cercano.',
   indexDiferentesCaminos: 'Diferentes caminos, un mismo objetivo: hablar español',
   indexAprendeEnDirecto:
-    'Aprende en directo, solo con tu profesor o con compañeros al otro lado de la pantalla.',
+    'Aprende en directo, solo con tu profesora o con compañeros al otro lado de la pantalla.',
   indexClasesPrivadas: 'Clases individuales',
   indexClasesConversacion: 'Clases de Conversación en grupo',
   indexClasesGrupales: 'Clases Grupales',
   indexAvanzaEnTu:
-    'Avanza en tu español con un profesor dedicado solo a ti. Tú decides el ritmo, los temas y tus metas.                                        ',
+    'Avanza en tu español con una profesora dedicada solo a ti. Tú decides el ritmo, los temas y tus metas.                                        ',
   indexQuieroMiClase: 'Quiero mi clase 1:1',
   indexAprendeEspañol:
     'Aprende español paso a paso junto a compañeros de tu mismo nivel. Grupos reducidos y dinámicos para avanzar en compañía.',
@@ -356,7 +356,7 @@ export default {
     clasesIndividualesPersonalizadas: 'Clases individuales personalizadas',
     nuestrasClasesIndividuales: 'Nuestras clases individuales',
     aprendeEspanolATuRitmo:
-      'Aprende español a tu ritmo con clases personalizadas adaptadas a tus necesidades específicas. Nuestros profesores nativos crean un plan de estudios único para ti, enfocándose en tus objetivos y disponibilidad de horario.',
+      'Aprende español a tu ritmo con clases personalizadas adaptadas a tus necesidades específicas. Paula, tu profesora nativa, crea un plan de estudios único para ti y se centra en tus objetivos y disponibilidad de horario.',
     botonIrAlCarrito: 'Ir al carrito',
     pruebaTuClaseGratis: '¡Prueba tu clase gratis!',
     masInformacion: 'Más información',

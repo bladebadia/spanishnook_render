@@ -23,6 +23,7 @@ import {
   defineSsrServeStaticContent,
   defineSsrRenderPreloadTag
 } from '#q-app/wrappers';
+import { sitemapConPaulabras } from './sitemap';
 
 declare module '#q-app' {
   interface SsrDriver {
@@ -40,7 +41,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  *
  * Can be async: defineSsrCreate(async ({ ... }) => { ... })
  */
-export const create = defineSsrCreate((/* { ... } */) => {
+export const create = defineSsrCreate(({ resolve }) => {
   const app = express();
 
   // attackers can use this header to detect apps running Express
@@ -87,6 +88,22 @@ export const create = defineSsrCreate((/* { ... } */) => {
     if (!destino || destino === req.path) return next();
     const i = req.originalUrl.indexOf('?');
     res.redirect(301, destino + (i >= 0 ? req.originalUrl.slice(i) : ''));
+  });
+
+  // /ReservasCursos sin curso elegido no enseña nada: a la lista de cursos
+  app.get('/ReservasCursos', (req, res, next) => {
+    if (req.query.id || req.query.programa) return next();
+    res.redirect(301, '/Clases#grupos');
+  });
+
+  // Antes que los estáticos: public/sitemap.xml más las Paulabras publicadas
+  app.get('/sitemap.xml', (_req, res, next) => {
+    sitemapConPaulabras(resolve.public('sitemap.xml'))
+      .then((xml) => {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.type('application/xml').send(xml);
+      })
+      .catch(next);
   });
 
   // ✅ SERVIR ARCHIVOS ESTÁTICOS - CRUCIAL PARA PRODUCCIÓN
@@ -197,7 +214,9 @@ export const renderPreloadTag = defineSsrRenderPreloadTag((file/* , { ssrContext
   }
 
   if (woffRE.test(file) === true) {
-    return `<link rel="preload" href="${file}" as="font" type="font/woff" crossorigin>`;
+    // Sin precarga: el único .woff que llega aquí es la copia antigua de la fuente de
+    // iconos, que ya se precarga en woff2 (161 KB de más en cada primera visita)
+    return '';
   }
 
   if (woff2RE.test(file) === true) {

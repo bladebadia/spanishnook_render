@@ -132,6 +132,10 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/ReservasCursos',
     component: () => import('pages/ReservasCursos.vue'),
+    // Sin curso elegido no hay nada que enseñar: a la lista de cursos
+    // (en la primera carga lo hace el servidor, src-ssr/server.ts)
+    beforeEnter: (to) =>
+      to.query.id || to.query.programa ? true : { path: '/Clases', hash: '#grupos' },
     meta: { layout: 'empty' },
   },
   {

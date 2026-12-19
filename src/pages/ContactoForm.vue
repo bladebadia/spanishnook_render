@@ -79,7 +79,12 @@
               (val) => /.+@.+\..+/.test(val) || t('Contacto.errorCorreoElectronicoInvalido'),
             ]"
           />
-          <q-input v-model="formData.asunto" outlined :label="t('ContactoPagina.asuntoOpcional')" />
+          <q-input
+            v-model="formData.asunto"
+            outlined
+            bottom-slots
+            :label="t('ContactoPagina.asuntoOpcional')"
+          />
           <!-- Campo trampa para bots: invisible y fuera del tabulador -->
           <input
             v-model="trampa"
@@ -189,7 +194,7 @@ useMeta(() => ({
     keywords: {
       name: 'keywords',
       content:
-        'contacto, clases de español, consultas, dudas, SpanishNook, profesores nativos, español online',
+        'contacto, clases de español, consultas, dudas, SpanishNook, profesora nativa, español online',
     },
     ogTitle: { property: 'og:title', content: 'Contacto | SpanishNook' },
     ogDescription: {
@@ -199,7 +204,7 @@ useMeta(() => ({
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: { property: 'og:url', content: 'https://www.spanishnook.com/Contacto' },
     robots: { name: 'robots', content: 'index,follow' },

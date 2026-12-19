@@ -208,7 +208,7 @@ useMeta(() => ({
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',

@@ -15,8 +15,8 @@ import EmptyLayout from 'layouts/EmptyLayout.vue';
 const SITIO = 'https://www.spanishnook.com';
 const TITULO = 'SpanishNook | Clases de español online';
 const DESCRIPCION =
-  'Clases de español online con profesores nativos. Reserva clases particulares y grupales, aprende desde cualquier lugar con SpanishNook.';
-const IMAGEN = `${SITIO}/img/Logo_rectangular_320.png`;
+  'Clases de español online con profesora nativa. Reserva clases particulares y grupales, aprende desde cualquier lugar con SpanishNook.';
+const IMAGEN = `${SITIO}/img/web/compartir.jpg`;
 
 const route = useRoute();
 const { locale } = useI18n();

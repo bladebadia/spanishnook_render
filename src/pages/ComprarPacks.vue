@@ -45,7 +45,7 @@
                 <span class="cp-ahorro">{{ textoAhorro(pack) }}</span>
 
                 <div
-                  class="text-grey-5 text-strike q-mt-md"
+                  class="text-grey-8 text-strike q-mt-md"
                   style="font-size: 1.2rem"
                 >
                   {{ pack.precioOriginal }}€
@@ -93,7 +93,7 @@
                 <span class="cp-ahorro">{{ textoAhorro(pack) }}</span>
 
                 <div
-                  class="text-grey-5 text-strike q-mt-md"
+                  class="text-grey-8 text-strike q-mt-md"
                   style="font-size: 1.2rem"
                 >
                   {{ pack.precioOriginal }}€
@@ -168,7 +168,7 @@ useMeta(() => ({
     description: {
       name: 'description',
       content:
-        'Compra packs de clases de español online con créditos. Ahorra en clases particulares y de conversación con profesores nativos en SpanishNook.',
+        'Compra packs de clases de español online con créditos. Ahorra en clases particulares y de conversación con profesora nativa en SpanishNook.',
     },
     keywords: {
       name: 'keywords',
@@ -186,7 +186,7 @@ useMeta(() => ({
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',

@@ -267,6 +267,14 @@ a {
   border-radius: var(--sn-r-campo);
 }
 
+// En pantallas táctiles, texto de 16 px: con menos, el iPhone amplía la página al tocar el campo
+@media (pointer: coarse), (max-width: 599px) {
+  .q-field__native,
+  .q-field__input {
+    font-size: 16px;
+  }
+}
+
 // Barra superior: enlaces en una sola línea
 .q-bar .q-btn {
   white-space: nowrap;

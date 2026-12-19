@@ -319,12 +319,12 @@ useMeta(() => ({
     description: {
       name: 'description',
       content:
-        'Clases particulares y grupales de español online. Reserva tu clase, aprende con profesores nativos y grupos reducidos en SpanishNook.',
+        'Clases particulares y grupales de español online. Reserva tu clase, aprende con profesora nativa y grupos reducidos en SpanishNook.',
     },
     keywords: {
       name: 'keywords',
       content:
-        'clases particulares español online, clases grupales español, clases conversación, profesor nativo español, grupos reducidos, clases 1 a 1, SpanishNook',
+        'clases particulares español online, clases grupales español, clases conversación, profesora nativa español, grupos reducidos, clases 1 a 1, SpanishNook',
     },
     ogTitle: {
       property: 'og:title',
@@ -333,11 +333,11 @@ useMeta(() => ({
     ogDescription: {
       property: 'og:description',
       content:
-        'Reserva clases particulares y grupales de español online. Aprende con profesores nativos y grupos reducidos.',
+        'Reserva clases particulares y grupales de español online. Aprende con profesora nativa y grupos reducidos.',
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',

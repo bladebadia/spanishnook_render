@@ -214,12 +214,12 @@ useMeta(() => ({
     description: {
       name: 'description',
       content:
-        'Reserva clases individuales de español online con profesores nativos. Clases particulares y de conversación con horarios flexibles en SpanishNook.',
+        'Reserva clases individuales de español online con profesora nativa. Clases particulares y de conversación con horarios flexibles en SpanishNook.',
     },
     keywords: {
       name: 'keywords',
       content:
-        'reservar clase español, clases particulares español online, clases conversación español, horarios clases español, profesor nativo español, SpanishNook',
+        'reservar clase español, clases particulares español online, clases conversación español, horarios clases español, profesora nativa español, SpanishNook',
     },
     ogTitle: {
       property: 'og:title',
@@ -228,11 +228,11 @@ useMeta(() => ({
     ogDescription: {
       property: 'og:description',
       content:
-        'Reserva clases individuales y de conversación de español online con profesores nativos y horarios flexibles.',
+        'Reserva clases individuales y de conversación de español online con profesora nativa y horarios flexibles.',
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',

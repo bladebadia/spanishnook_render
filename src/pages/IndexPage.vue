@@ -480,7 +480,7 @@ useMeta(() => ({
     keywords: {
       name: 'keywords',
       content:
-        'español online, clases de español, profesores nativos, clases grupales, clases individuales, aprender español, SpanishNook',
+        'español online, clases de español, profesora nativa, clases grupales, clases individuales, aprender español, SpanishNook',
     },
     ogTitle: {
       property: 'og:title',
@@ -488,11 +488,11 @@ useMeta(() => ({
     },
     ogDescription: {
       property: 'og:description',
-      content: 'Clases de español online con profesores nativos.',
+      content: 'Clases de español online con profesora nativa.',
     },
     ogImage: {
       property: 'og:image',
-      content: 'https://www.spanishnook.com/img/Logo_rectangular_320.png',
+      content: 'https://www.spanishnook.com/img/web/compartir.jpg',
     },
     ogUrl: {
       property: 'og:url',
