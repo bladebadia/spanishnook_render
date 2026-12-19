@@ -34,6 +34,10 @@
               </span>
             </button>
           </div>
+          <p class="rs-packs">
+            {{ t('ReservasPagina.packsIndirecta') }}
+            <router-link to="/ComprarPacks">{{ t('PaginaClases.verPacks') }}</router-link>
+          </p>
         </section>
 
         <!-- 2. Día -->
@@ -430,6 +434,13 @@ watch(
   background: var(--sn-burdeos);
   color: #fff;
   font-size: 0.95rem;
+}
+.rs-packs {
+  margin: 16px 0 0;
+}
+.rs-packs a {
+  color: var(--sn-burdeos);
+  font-weight: 700;
 }
 .rs-cancelacion {
   margin: 16px 0 0;

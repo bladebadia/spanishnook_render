@@ -93,7 +93,7 @@ export default {
   indexPreguntasFrecuentes: 'Frequently asked questions',
   indexQuePasaSiNoPuedoAsistir: 'What happens if I cannot attend a class?',
   indexDependeraDeLaModalidad:
-    'It will depend on the modality of the class you select. Check the different class options and their conditions.',
+    'For private classes, you can cancel up to 24 hours before (Madrid time) and get a credit for another class. With less than 24 hours, the class counts as taken. Group classes have a fixed schedule.',
   indexSuscripción: 'Can I cancel my monthly subscription?',
   indexSuscripciónRespuesta:
     'Sure! Cancel at any time and your subscription will be cancelled for the next month.',
@@ -214,6 +214,7 @@ export default {
     paso3: 'Book the day and time, and in the cart tick "Use available credits".',
   },
   ReservasPagina: {
+    packsIndirecta: 'Taking several classes? Save up to 15% with a pack.',
     cancelacion:
       'You can cancel up to 24 hours before the class (Madrid time) and get a credit for another one.',
     entrada: 'Choose the type of lesson, the day and the time. Then confirm and pay in the cart.',
@@ -226,6 +227,7 @@ export default {
     quitar: 'Remove from cart',
   },
   Menu: {
+    reservar: 'Book',
     lema: 'The nook where Spanish is learned unhurried, but well.',
     navegacion: 'Main menu',
     escribenos: 'Message us on WhatsApp',
@@ -1003,6 +1005,8 @@ export default {
     estructura: 'Structure',
     ejemplos: 'Examples',
     escuchar: 'Audio',
+    escucharla: 'Listen',
+    escucharTitulo: 'Listen to how {titulo} is said',
     documento: 'Document',
     verVideo: 'Watch the video (YouTube)',
     sinResultados: 'No entries match your search.',
@@ -1044,6 +1048,13 @@ export default {
     traduccionAyuda: 'Shown in grey below the title.',
     fecha: 'Publication date',
     fechaAyuda: 'If the date is in the future, the entry is scheduled and goes live that day.',
+    pronunciacion: 'Pronunciation (optional)',
+    pronunciacionAyuda:
+      'Shown next to the title. The “Listen” button only appears if you upload an audio file, and the phonetics only if you write them. You can add both, one or neither.',
+    fonetica: 'Phonetics',
+    foneticaAyuda: 'For example: [so.βɾeˈme.sa] or so-bre-ME-sa',
+    subirAudio: 'Upload audio of the word',
+    quitarAudio: 'Remove audio',
     explicacion: 'Explanation',
     explicacionAyuda:
       'Explain it as you would in class: what it means, when it is used and something curious about it',
@@ -1066,7 +1077,7 @@ export default {
     quitarEjemplo: 'Remove example',
     archivos: 'Images, audio, video and documents (optional)',
     archivosAyuda:
-      'Images, MP3, M4A, WAV, OGG, MP4, WebM, PDF, Word (.docx) and PowerPoint (.pptx). Up to 50 MB each. For long videos, a YouTube link works better.',
+      'Images, MP3, M4A, WAV, OGG, MP4, WebM, PDF, Word (.docx) and PowerPoint (.pptx). Up to 50 MB each. For long videos, a YouTube link works better. The first image is also the one people see when the entry is shared on WhatsApp or social media. If you do not upload any, they see the kitten.',
     nombres: {
       imagen: 'Caption',
       audio: 'Audio title',

@@ -55,7 +55,7 @@ import { useI18n } from 'vue-i18n';
 import { copyToClipboard, useQuasar } from 'quasar';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
-import { cargarPaulabra, type Paulabra } from 'src/utils/paulabras';
+import { cargarPaulabra, IMAGEN_COMPARTIR, type Paulabra } from 'src/utils/paulabras';
 
 const { t } = useI18n();
 const $q = useQuasar();
@@ -89,7 +89,7 @@ const { datos, error, recargar } = useDatosSsr<{
       .join('. ')
       .replace(/\s+/g, ' ');
     const descripcion = texto.length > 155 ? `${texto.slice(0, 154).trimEnd()}…` : texto;
-    const imagen = e.adjuntos.find((a) => a.tipo === 'imagen')?.url;
+    const imagen = e.adjuntos.find((a) => a.tipo === 'imagen')?.url ?? IMAGEN_COMPARTIR;
     return {
       title: titulo,
       meta: {
@@ -99,12 +99,8 @@ const { datos, error, recargar } = useDatosSsr<{
         ogDescription: { property: 'og:description', content: descripcion },
         twitterTitle: { name: 'twitter:title', content: titulo },
         twitterDescription: { name: 'twitter:description', content: descripcion },
-        ...(imagen
-          ? {
-              ogImage: { property: 'og:image', content: imagen },
-              twitterImage: { name: 'twitter:image', content: imagen },
-            }
-          : {}),
+        ogImage: { property: 'og:image', content: imagen },
+        twitterImage: { name: 'twitter:image', content: imagen },
       },
     };
   },

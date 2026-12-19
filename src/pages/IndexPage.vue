@@ -17,16 +17,26 @@
       <p class="ini-entrada ini-entrada--larga" data-anim-hero>
         {{ t('indexAprenderEspañolPuede') }}
       </p>
-      <q-btn
-        color="primary"
-        unelevated
-        no-caps
-        size="lg"
-        class="ini-boton q-mt-lg"
-        data-anim-hero
-        :label="t('indexCreaTuEspacio')"
-        @click="handleCreaTuEspacio"
-      />
+      <div class="ini-acciones" data-anim-hero>
+        <q-btn
+          color="primary"
+          unelevated
+          no-caps
+          size="lg"
+          class="ini-boton"
+          to="/Reservas"
+          :label="t('PaginaClases.reservarClase')"
+        />
+        <q-btn
+          color="primary"
+          outline
+          no-caps
+          size="lg"
+          class="ini-boton"
+          :label="t('indexCreaTuEspacio')"
+          @click="handleCreaTuEspacio"
+        />
+      </div>
     </section>
 
     <!-- 2. Descubre nuestras clases (ilustración de la sillita) y qué encontrarás -->
@@ -877,6 +887,13 @@ onMounted(async () => {
 }
 
 /* 1. Cabecera */
+.ini-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
 .ini-cabecera {
   padding-block: clamp(32px, 6vw, 64px);
   text-align: center;

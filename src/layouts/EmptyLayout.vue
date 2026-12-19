@@ -159,6 +159,8 @@
             {{ t('contacto') }}
           </q-btn>
         </div>
+
+        <BotonReservar />
       </q-toolbar>
     </q-header>
 
@@ -211,6 +213,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
+import BotonReservar from 'src/components/BotonReservar.vue';
 import MenuLateral from '../components/MenuLateral.vue';
 import AvisoCookies from '../components/AvisoCookies.vue';
 import { mdiWhatsapp } from '@quasar/extras/mdi-v6';

@@ -76,4 +76,6 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) aplicada el 19-dic.
    - Quiz con opciones en inglés opcionales (`juego.en`, sale en la web en inglés) y nivel A1-C2. Migración `20261219130000_paulabras_nivel.sql` (columna `nivel`) aplicada el 19-dic.
    - La franja de la Paulabra de la semana lleva fondo de rayas (`paulabras-rayas.svg`) y la cabecera, el gatito (`paulabras-gatito.webp`). La intro y el índice, sin rayas.
+   - Fonética y audio de la palabra, los dos opcionales (`PronunciacionPaulabra.vue`, junto al título y a la vista antes del quiz). Migración `20261219140000_paulabras_pronunciacion.sql` (columnas `fonetica` y `pronunciacion`) SIN aplicar: hasta entonces, guardar una entrada con fonética o audio falla; sin ellos, todo funciona.
+   - Al compartir se ve la primera imagen de la entrada o, si no tiene, el gatito (`public/img/web/paulabras-compartir.jpg`).
    - Comentarios de los alumnos: segunda fase, sin empezar.

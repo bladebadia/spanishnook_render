@@ -32,6 +32,27 @@
           </span>
         </a>
       </div>
+
+      <div class="cl-acciones cl-acciones--arriba">
+        <q-btn
+          color="primary"
+          unelevated
+          no-caps
+          size="lg"
+          class="cl-boton"
+          to="/Reservas"
+          :label="t('PaginaClases.reservarClase')"
+        />
+        <q-btn
+          color="primary"
+          outline
+          no-caps
+          size="lg"
+          class="cl-boton"
+          to="/ComprarPacks"
+          :label="t('PaginaClases.verPacks')"
+        />
+      </div>
     </section>
 
     <!-- 2. Clases individuales -->
@@ -874,8 +895,13 @@ watch(
 /* Botones y acciones */
 .cl-acciones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px;
   margin: 40px 0 32px;
+}
+.cl-acciones--arriba {
+  margin: 28px 0 0;
 }
 .cl-boton {
   border-radius: var(--sn-r-boton);

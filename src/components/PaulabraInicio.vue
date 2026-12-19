@@ -5,6 +5,7 @@
       <div class="pi-panel">
         <p class="pi-rotulo">{{ t('paulabras.ultima') }}</p>
         <h2 class="pi-titulo" lang="es">{{ entrada.titulo }}</h2>
+        <PronunciacionPaulabra :entrada="entrada" />
         <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" class="pi-quiz" />
         <p v-else class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
         <q-btn
@@ -25,6 +26,7 @@
 /** La Paulabra de la semana en inicio: la palabra y su quiz, sin la explicación. */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PronunciacionPaulabra from 'src/components/PronunciacionPaulabra.vue';
 import JuegoPaulabra from 'src/components/JuegoPaulabra.vue';
 import { partidas } from 'src/composables/useJuegoPaulabra';
 import { cargarPaulabra, juegoDe, type Paulabra } from 'src/utils/paulabras';

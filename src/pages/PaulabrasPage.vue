@@ -98,6 +98,7 @@ import { useDatosSsr } from 'src/composables/useDatosSsr';
 import {
   cargarIndice,
   cargarPaulabra,
+  IMAGEN_COMPARTIR,
   letraInicial,
   paraBuscar,
   type Paulabra,
@@ -127,6 +128,8 @@ const { datos, error, recargar } = useDatosSsr<{
         ogDescription: { property: 'og:description', content: descripcion },
         twitterTitle: { name: 'twitter:title', content: titulo },
         twitterDescription: { name: 'twitter:description', content: descripcion },
+        ogImage: { property: 'og:image', content: IMAGEN_COMPARTIR },
+        twitterImage: { name: 'twitter:image', content: IMAGEN_COMPARTIR },
         // Sin entradas no hay nada que enseñar en los buscadores
         ...(d && !d.ultima ? { robots: { name: 'robots', content: 'noindex,follow' } } : {}),
       },

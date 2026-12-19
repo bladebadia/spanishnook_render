@@ -87,7 +87,7 @@ export default {
     'Entendemos que la vida puede ser impredecible. Pero dependerá de la modalidad de estudio: con las clases privadas, tú decides (siempre que exista un preaviso). Las clases grupales sin embargo, tienen un horario fijo.',
   indexQuePasaSiNoPuedoAsistir: '¿Qué pasa si no puedo asistir a una clase?',
   indexDependeraDeLaModalidad:
-    'Dependerá de la modalidad de la clase que selecciones. Consulta las diferentes opciones de clases y sus condiciones.',
+    'En las clases individuales puedes cancelar hasta 24 h antes (hora de Madrid) y recuperas un crédito para otra clase. Con menos de 24 h, la clase se da por impartida. Las clases en grupo tienen un horario fijo.',
   indexSuscripción: '¿Puedo cancelar mi suscripción mensual?',
   indexSuscripciónRespuesta:
     '¡Claro! Cancela en cualquier momento y tu suscripción quedará anulada para el siguiente mes.',
@@ -226,6 +226,7 @@ export default {
     paso3: 'Reservas el día y la hora, y en el carrito marcas "Utilizar créditos disponibles".',
   },
   ReservasPagina: {
+    packsIndirecta: '¿Vas a dar varias clases? Con un pack ahorras hasta un 15 %.',
     cancelacion:
       'Puedes cancelar la clase hasta 24 h antes (hora de Madrid) y recuperas un crédito para otra.',
     entrada: 'Elige el tipo de clase, el día y la hora. Después confirmas y pagas en el carrito.',
@@ -238,6 +239,7 @@ export default {
     quitar: 'Quitar del carrito',
   },
   Menu: {
+    reservar: 'Reservar',
     lema: 'El rincón donde el español se aprende sin prisa, pero bien.',
     navegacion: 'Menú principal',
     escribenos: 'Escríbenos por WhatsApp',
@@ -1008,6 +1010,8 @@ export default {
     estructura: 'Estructura',
     ejemplos: 'Ejemplos',
     escuchar: 'Audio',
+    escucharla: 'Escuchar',
+    escucharTitulo: 'Escuchar cómo se dice {titulo}',
     documento: 'Documento',
     verVideo: 'Ver el vídeo (YouTube)',
     sinResultados: 'No hay entradas que coincidan con la búsqueda.',
@@ -1049,6 +1053,13 @@ export default {
     traduccionAyuda: 'Sale en gris debajo del título.',
     fecha: 'Fecha de publicación',
     fechaAyuda: 'Si la fecha es futura, la entrada queda programada y sale ese día.',
+    pronunciacion: 'Cómo se pronuncia (opcional)',
+    pronunciacionAyuda:
+      'Sale junto al título. El botón «Escuchar» solo aparece si subes un audio, y la fonética, solo si la escribes. Puedes poner las dos cosas, una o ninguna.',
+    fonetica: 'Fonética',
+    foneticaAyuda: 'Por ejemplo: [so.βɾeˈme.sa] o so-bre-ME-sa',
+    subirAudio: 'Subir audio de la palabra',
+    quitarAudio: 'Quitar audio',
     explicacion: 'Explicación',
     explicacionAyuda: 'Cuéntalo como en clase: qué significa, cuándo se usa y alguna curiosidad',
     estructura: 'Estructura (opcional)',
@@ -1070,7 +1081,7 @@ export default {
     quitarEjemplo: 'Quitar ejemplo',
     archivos: 'Imágenes, audio, vídeo y documentos (opcional)',
     archivosAyuda:
-      'Imágenes, MP3, M4A, WAV, OGG, MP4, WebM, PDF, Word (.docx) y PowerPoint (.pptx). Hasta 50 MB cada uno. Para vídeos largos, mejor un enlace de YouTube.',
+      'Imágenes, MP3, M4A, WAV, OGG, MP4, WebM, PDF, Word (.docx) y PowerPoint (.pptx). Hasta 50 MB cada uno. Para vídeos largos, mejor un enlace de YouTube. La primera imagen es también la que se ve al compartir la entrada por WhatsApp o redes. Si no subes ninguna, se ve el gatito.',
     nombres: {
       imagen: 'Pie de foto',
       audio: 'Título del audio',

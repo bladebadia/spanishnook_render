@@ -6,6 +6,8 @@ import { supabase } from 'src/supabaseClient';
 import { hoyMadridISO } from 'src/utils/zonaHoraria';
 
 export const BUCKET_PAULABRAS = 'paulabras';
+/** Lo que enseñan WhatsApp y las redes si la entrada no tiene imagen: el gatito. */
+export const IMAGEN_COMPARTIR = 'https://www.spanishnook.com/img/web/paulabras-compartir.jpg';
 
 export type TipoPaulabra = 'palabra' | 'expresion';
 export const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
@@ -24,6 +26,13 @@ export interface AdjuntoPaulabra {
   ruta: string;
   /** Pie de foto, título del audio o nombre del documento. */
   nombre: string;
+}
+
+/** Audio de Paula diciendo la palabra. */
+export interface Pronunciacion {
+  url: string;
+  /** Fichero dentro del bucket. */
+  ruta: string;
 }
 
 export interface OpcionesQuiz {
@@ -54,6 +63,10 @@ export interface Paulabra extends ResumenPaulabra {
   estructura: string;
   ejemplos: EjemploPaulabra[];
   adjuntos: AdjuntoPaulabra[];
+  /** Transcripción que se lee junto al título. Vacía = no sale. */
+  fonetica?: string;
+  /** null = sin botón de escuchar. */
+  pronunciacion?: Pronunciacion | null;
   /** null = sin juego. No llega si falta la migración 20261219120000. */
   juego?: JuegoPaulabra | null;
   publicada: boolean;

@@ -153,6 +153,47 @@
               </section>
 
               <section class="ap-bloque">
+                <h3 class="ap-h3">{{ t('adminPaulabras.pronunciacion') }}</h3>
+                <p class="ap-ayuda">{{ t('adminPaulabras.pronunciacionAyuda') }}</p>
+                <q-input
+                  v-model="form.fonetica"
+                  outlined
+                  maxlength="160"
+                  :label="t('adminPaulabras.fonetica')"
+                  :hint="t('adminPaulabras.foneticaAyuda')"
+                />
+                <div v-if="form.pronunciacion" class="ap-fila">
+                  <audio controls preload="metadata" :src="form.pronunciacion.url" class="ap-audio" />
+                  <q-btn
+                    flat
+                    no-caps
+                    icon="delete"
+                    color="negative"
+                    :label="t('adminPaulabras.quitarAudio')"
+                    @click="form.pronunciacion = null"
+                  />
+                </div>
+                <div v-else class="ap-fila">
+                  <q-btn
+                    outline
+                    no-caps
+                    color="primary"
+                    icon="upload"
+                    :label="t('adminPaulabras.subirAudio')"
+                    :loading="subiendo"
+                    @click="campoAudio?.click()"
+                  />
+                  <input
+                    ref="campoAudio"
+                    type="file"
+                    class="hidden"
+                    :accept="EXTENSIONES_AUDIO"
+                    @change="alElegirAudio"
+                  />
+                </div>
+              </section>
+
+              <section class="ap-bloque">
                 <h3 class="ap-h3">{{ t('adminPaulabras.explicacion') }}</h3>
                 <EditorTexto
                   v-model="form.explicacion_html"
@@ -375,19 +416,23 @@ import {
   idYoutube,
   NIVELES,
   paraBuscar,
+  type AdjuntoPaulabra,
   type JuegoPaulabra,
   type Nivel,
   type OpcionesQuiz,
   type Paulabra,
+  type Pronunciacion,
   type TipoAdjunto,
 } from 'src/utils/paulabras';
 
 type Filtro = 'publicadas' | 'programadas' | 'borradores';
 /** Significado correcto y los dos falsos. */
 type Trio = [string, string, string];
-type Formulario = Omit<Paulabra, 'id' | 'juego' | 'nivel'> & {
+type Formulario = Omit<Paulabra, 'id' | 'juego' | 'nivel' | 'fonetica' | 'pronunciacion'> & {
   id: number | null;
   nivel: Nivel | null;
+  fonetica: string;
+  pronunciacion: Pronunciacion | null;
   juego: { es: Trio; en: Trio };
 };
 const OPCIONES_QUIZ = ['juegoCorrecta', 'juegoFalsa1', 'juegoFalsa2'] as const;
@@ -435,6 +480,10 @@ const FORMATOS: Record<string, { mime: string; tipo: TipoAdjunto }> = {
 const EXTENSIONES = Object.keys(FORMATOS)
   .map((x) => `.${x}`)
   .join(',');
+const EXTENSIONES_AUDIO = Object.entries(FORMATOS)
+  .filter(([, f]) => f.tipo === 'audio')
+  .map(([x]) => `.${x}`)
+  .join(',');
 const MAX_MB = 50;
 
 const entradas = ref<Paulabra[]>([]);
@@ -445,6 +494,7 @@ const dialogo = ref(false);
 const guardando = ref(false);
 const subiendo = ref(false);
 const campoArchivo = ref<HTMLInputElement | null>(null);
+const campoAudio = ref<HTMLInputElement | null>(null);
 const enlaceVideo = ref('');
 const form = ref<Formulario>(vacio());
 let inicial = '';
@@ -453,6 +503,8 @@ let rutasAntes: string[] = [];
 let rutasSubidas: string[] = [];
 let teniaJuego = false;
 let teniaNivel = false;
+let teniaFonetica = false;
+let teniaPronunciacion = false;
 
 function vacio(): Formulario {
   return {
@@ -468,6 +520,8 @@ function vacio(): Formulario {
     ejemplos: [{ es: '', en: '' }],
     adjuntos: [],
     nivel: null,
+    fonetica: '',
+    pronunciacion: null,
     juego: { es: ['', '', ''], en: ['', '', ''] },
     publicada: false,
   };
@@ -549,17 +603,25 @@ function abrir(e?: Paulabra) {
     ? {
         ...(JSON.parse(JSON.stringify(e)) as Paulabra),
         nivel: e.nivel ?? null,
+        fonetica: e.fonetica ?? '',
+        pronunciacion: e.pronunciacion ?? null,
         juego: { es: aTrio(e.juego), en: aTrio(e.juego?.en) },
       }
     : { ...vacio(), fecha_publicacion: fechaSugerida() };
   inicial = JSON.stringify(form.value);
-  rutasAntes = form.value.adjuntos.map((a) => a.ruta).filter(Boolean);
+  rutasAntes = rutasDe(form.value);
   rutasSubidas = [];
   teniaJuego = !!e?.juego;
   teniaNivel = !!e?.nivel;
+  teniaFonetica = !!e?.fonetica;
+  teniaPronunciacion = !!e?.pronunciacion;
   enlaceVideo.value = '';
   dialogo.value = true;
 }
+
+/** Ficheros del bucket que usa una entrada. */
+const rutasDe = (e: Pick<Paulabra, 'adjuntos' | 'pronunciacion'>): string[] =>
+  [...e.adjuntos.map((a) => a.ruta), e.pronunciacion?.ruta ?? ''].filter(Boolean);
 
 async function borrarFicheros(rutas: string[]) {
   if (!rutas.length) return;
@@ -608,26 +670,41 @@ async function alElegir(evento: Event) {
   const archivos = Array.from(campo.files ?? []);
   campo.value = ''; // permite volver a elegir el mismo archivo
   subiendo.value = true;
-  for (const archivo of archivos) await subir(archivo);
+  for (const archivo of archivos) {
+    const a = await subir(archivo);
+    if (a) form.value.adjuntos.push(a);
+  }
   subiendo.value = false;
 }
 
-async function subir(archivo: File) {
+async function alElegirAudio(evento: Event) {
+  const campo = evento.target as HTMLInputElement;
+  const archivo = campo.files?.[0];
+  campo.value = '';
+  if (!archivo) return;
+  subiendo.value = true;
+  const a = await subir(archivo, true);
+  if (a) form.value.pronunciacion = { url: a.url, ruta: a.ruta };
+  subiendo.value = false;
+}
+
+/** Sube el archivo al bucket; null si no vale o falla (ya se ha avisado). */
+async function subir(archivo: File, soloAudio = false): Promise<AdjuntoPaulabra | null> {
   const extension = archivo.name.split('.').pop()?.toLowerCase() ?? '';
   const formato = FORMATOS[extension];
-  if (!formato) {
+  if (!formato || (soloAudio && formato.tipo !== 'audio')) {
     $q.notify({
       type: 'warning',
       message: t('adminPaulabras.formatoNoValido', { nombre: archivo.name }),
     });
-    return;
+    return null;
   }
   if (archivo.size > MAX_MB * 1024 * 1024) {
     $q.notify({
       type: 'warning',
       message: t('adminPaulabras.demasiadoGrande', { nombre: archivo.name, mb: MAX_MB }),
     });
-    return;
+    return null;
   }
   try {
     const nombre = archivo.name.replace(/\.[^.]+$/, '');
@@ -644,19 +721,20 @@ async function subir(archivo: File) {
     });
     if (error) throw error;
     rutasSubidas.push(data.path);
-    form.value.adjuntos.push({
+    return {
       tipo: formato.tipo,
       url: bucket.getPublicUrl(data.path).data.publicUrl,
       ruta: data.path,
       // El nombre solo sirve tal cual en los documentos; en el resto lo escribe Paula
       nombre: formato.tipo === 'documento' ? nombre : '',
-    });
+    };
   } catch (e) {
     console.error('Error subiendo archivo:', e);
     $q.notify({
       type: 'negative',
       message: t('adminPaulabras.errorSubir', { nombre: archivo.name }),
     });
+    return null;
   }
 }
 
@@ -709,6 +787,8 @@ async function guardar(publicar: boolean) {
     // Solo si hay algo que guardar: sin eso se puede escribir aunque falte la columna
     ...(juego || teniaJuego ? { juego } : {}),
     ...(f.nivel || teniaNivel ? { nivel: f.nivel } : {}),
+    ...(f.fonetica.trim() || teniaFonetica ? { fonetica: f.fonetica.trim() } : {}),
+    ...(f.pronunciacion || teniaPronunciacion ? { pronunciacion: f.pronunciacion } : {}),
     fecha_publicacion: f.fecha_publicacion,
     publicada: publicar,
     updated_at: new Date().toISOString(),
@@ -729,7 +809,7 @@ async function guardar(publicar: boolean) {
     return;
   }
 
-  const enUso = new Set(fila.adjuntos.map((a) => a.ruta));
+  const enUso = new Set(rutasDe(f));
   void borrarFicheros([...rutasAntes, ...rutasSubidas].filter((r) => !enUso.has(r)));
   dialogo.value = false;
   filtro.value = estadoDe(fila);
@@ -751,7 +831,7 @@ function borrar(e: Paulabra) {
         $q.notify({ type: 'negative', message: t('adminPaulabras.errorBorrar') });
         return;
       }
-      void borrarFicheros(e.adjuntos.map((a) => a.ruta).filter(Boolean));
+      void borrarFicheros(rutasDe(e));
       entradas.value = entradas.value.filter((x) => x.id !== e.id);
     })();
   });
@@ -827,6 +907,10 @@ onMounted(cargar);
 }
 .ap-nivel {
   width: 130px;
+}
+.ap-audio {
+  flex: 0 1 320px;
+  min-width: 0;
 }
 .ap-enlace {
   flex: 1 1 220px;

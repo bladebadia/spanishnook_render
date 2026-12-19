@@ -14,6 +14,7 @@
         }}</router-link>
         <template v-else>{{ entrada.titulo }}</template>
       </component>
+      <PronunciacionPaulabra :entrada="entrada" />
       <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" />
 
       <!-- Tapado hasta que se juega, pero siempre en el HTML: es lo que leen los buscadores -->
@@ -102,6 +103,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import NivelPaulabra from 'src/components/NivelPaulabra.vue';
+import PronunciacionPaulabra from 'src/components/PronunciacionPaulabra.vue';
 import JuegoPaulabra from 'src/components/JuegoPaulabra.vue';
 import { partidas } from 'src/composables/useJuegoPaulabra';
 import { htmlConTexto, htmlSeguro } from 'src/utils/htmlSeguro';
