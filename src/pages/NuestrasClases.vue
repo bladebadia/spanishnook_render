@@ -39,7 +39,7 @@
       <div class="sn-contenedor">
         <div class="cl-intro">
           <q-img
-            src="/img/web/clases-spanish-individuales.webp"
+            src="/img/web/clases-individuales.webp"
             class="cl-intro__img"
             :ratio="1"
             fit="cover"
@@ -140,7 +140,7 @@
       <div class="sn-contenedor">
         <div class="cl-intro cl-intro--invertida">
           <q-img
-            src="/img/web/clases-spanish-conversacion-intro.webp"
+            src="/img/web/clases-grupales.webp"
             class="cl-intro__img"
             :ratio="1"
             fit="cover"
