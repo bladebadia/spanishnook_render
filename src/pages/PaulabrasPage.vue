@@ -167,14 +167,14 @@ const grupos = computed(() => {
   margin-inline: auto;
   padding: 56px var(--sn-margen) var(--sn-seccion);
 }
-/* El gatito, en la esquina y apoyado en la franja de rayas. Es solo trazo, sin fondo */
+/* El gatito, en la esquina y separado de las rayas. Es solo trazo, sin fondo */
 .pa-intro {
   position: relative;
   padding: 20px var(--sn-margen) 28px;
 }
 .pa-gatito {
   display: block;
-  width: 132px;
+  width: clamp(88px, 27vw, 120px);
   height: auto;
   margin: 0 0 4px auto;
 }
@@ -185,8 +185,8 @@ const grupos = computed(() => {
   .pa-gatito {
     position: absolute;
     right: clamp(16px, 3vw, 64px);
-    bottom: 0;
-    width: clamp(190px, 17vw, 250px);
+    bottom: clamp(20px, 2vw, 40px);
+    width: clamp(110px, 8.5vw, 200px);
     margin: 0;
   }
 }
@@ -196,6 +196,7 @@ const grupos = computed(() => {
   text-align: center;
 }
 .pa-semana {
+  border-block: 2px solid var(--sn-tinta);
   padding: clamp(32px, 6vw, 72px) var(--sn-margen);
   background: #f3e9e6 url('/img/web/paulabras-rayas.svg') center top / 428px 788px;
 }
