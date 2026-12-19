@@ -60,7 +60,7 @@
       <!-- Formulario -->
       <div class="co-formulario">
         <h2 class="co-h2">{{ t('Contacto.formulario') }}</h2>
-        <q-form class="co-campos" @submit="onSubmit">
+        <q-form ref="formulario" class="co-campos" @submit="onSubmit">
           <q-input
             v-model="formData.nombre"
             outlined
@@ -126,9 +126,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMeta } from 'quasar';
+import { useMeta, type QForm } from 'quasar';
 import { mdiInstagram, mdiMusicNote, mdiWhatsapp, mdiYoutube } from '@quasar/extras/mdi-v6';
 import { supabase } from 'src/supabaseClient';
 
@@ -142,6 +142,7 @@ const redes = [
   { nombre: 'YouTube', url: 'https://www.youtube.com/@SpanishNook', icono: mdiYoutube },
 ];
 
+const formulario = ref<QForm | null>(null);
 const formData = ref({ nombre: '', email: '', asunto: '', mensaje: '' });
 const trampa = ref('');
 const isSubmitting = ref(false);
@@ -163,6 +164,9 @@ const onSubmit = async () => {
 
     enviadoConExito.value = true;
     formData.value = { nombre: '', email: '', asunto: '', mensaje: '' };
+    // Al vaciarlos, los campos se validan solos y salían en rojo con el mensaje ya enviado
+    await nextTick();
+    formulario.value?.resetValidation();
   } catch (err) {
     console.error('Error al enviar el mensaje:', err);
     errorEnvio.value = true;
