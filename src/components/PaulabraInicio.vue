@@ -5,14 +5,16 @@
       <div class="pi-panel">
         <p class="pi-rotulo">{{ t('paulabras.ultima') }}</p>
         <h2 class="pi-titulo" lang="es">{{ entrada.titulo }}</h2>
-        <p class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
+        <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" class="pi-quiz" />
+        <p v-else class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
         <q-btn
+          v-if="!juego || partidas.has(entrada.id)"
           unelevated
           no-caps
           color="primary"
           class="pi-boton"
           :to="`/Paulabras/${entrada.slug}`"
-          :label="t('paulabras.descubrir')"
+          :label="juego ? t('paulabras.verExplicacion') : t('paulabras.descubrir')"
         />
       </div>
     </div>
@@ -20,13 +22,16 @@
 </template>
 
 <script setup lang="ts">
-/** La última Paulabra en la página de inicio: solo la palabra, sin desvelar qué significa. */
-import { onMounted, ref } from 'vue';
+/** La Paulabra de la semana en inicio: la palabra y su quiz, sin la explicación. */
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { cargarPaulabra, type Paulabra } from 'src/utils/paulabras';
+import JuegoPaulabra from 'src/components/JuegoPaulabra.vue';
+import { partidas } from 'src/composables/useJuegoPaulabra';
+import { cargarPaulabra, juegoDe, type Paulabra } from 'src/utils/paulabras';
 
 const { t } = useI18n();
 const entrada = ref<Paulabra | null>(null);
+const juego = computed(() => (entrada.value ? juegoDe(entrada.value) : null));
 
 onMounted(async () => {
   try {
@@ -65,6 +70,10 @@ onMounted(async () => {
 }
 .pi .pi-pregunta {
   font-size: var(--sn-t-entrada);
+}
+.pi-quiz {
+  max-width: 560px;
+  margin-inline: auto;
 }
 .pi-boton {
   min-height: 44px;

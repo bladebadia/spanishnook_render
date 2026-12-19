@@ -23,7 +23,7 @@
       <template v-else>
         <section class="pa-ultima" :aria-label="t('paulabras.ultima')">
           <p class="pa-ultima__rotulo">{{ t('paulabras.ultima') }}</p>
-          <EntradaPaulabra :entrada="datos.ultima" enlace />
+          <EntradaPaulabra :entrada="datos.ultima" con-quiz enlace />
         </section>
 
         <section class="pa-indice">
@@ -63,9 +63,7 @@
               <li v-for="e in g.entradas" :key="e.id">
                 <router-link :to="`/Paulabras/${e.slug}`" class="pa-fila">
                   <span class="pa-fila__titulo" lang="es">{{ e.titulo }}</span>
-                  <span v-if="e.traduccion && e.id !== tapada" class="pa-fila__en" lang="en">{{
-                    e.traduccion
-                  }}</span>
+                  <NivelPaulabra v-if="e.nivel" :nivel="e.nivel" />
                 </router-link>
               </li>
             </ul>
@@ -80,12 +78,11 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
-import { partidas } from 'src/composables/useJuegoPaulabra';
+import NivelPaulabra from 'src/components/NivelPaulabra.vue';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
 import {
   cargarIndice,
   cargarPaulabra,
-  juegoDe,
   letraInicial,
   paraBuscar,
   type Paulabra,
@@ -120,12 +117,6 @@ const { datos, error, recargar } = useDatosSsr<{
       },
     };
   },
-});
-
-/** Entrada con el juego sin resolver: en el índice sale sin traducción para no dar la respuesta. */
-const tapada = computed(() => {
-  const u = datos.value?.ultima;
-  return u && juegoDe(u) && !partidas.has(u.id) ? u.id : null;
 });
 
 const busqueda = ref<string | null>('');
@@ -261,9 +252,5 @@ const grupos = computed(() => {
   color: var(--sn-burdeos);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.pa-fila__en {
-  font-size: var(--sn-t-peq);
-  color: var(--sn-tinta-suave);
 }
 </style>

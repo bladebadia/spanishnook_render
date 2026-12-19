@@ -20,7 +20,12 @@
       <p v-else-if="!datos.entrada" class="pu-aviso">{{ t('paulabras.noExiste') }}</p>
 
       <template v-else>
-        <EntradaPaulabra :key="datos.entrada.id" :entrada="datos.entrada" principal />
+        <EntradaPaulabra
+          :key="datos.entrada.id"
+          :entrada="datos.entrada"
+          :con-quiz="datos.esLaUltima"
+          principal
+        />
         <div class="pu-pie">
           <q-btn
             outline
@@ -60,9 +65,15 @@ const slug = computed(() => {
   return (Array.isArray(s) ? s[0] : s) ?? '';
 });
 
-const { datos, error, recargar } = useDatosSsr<{ entrada: Paulabra | null }>({
+const { datos, error, recargar } = useDatosSsr<{
+  entrada: Paulabra | null;
+  esLaUltima: boolean;
+}>({
   clave: () => `paulabra:${slug.value}`,
-  cargar: async () => ({ entrada: await cargarPaulabra(slug.value) }),
+  cargar: async () => {
+    const [entrada, ultima] = await Promise.all([cargarPaulabra(slug.value), cargarPaulabra()]);
+    return { entrada, esLaUltima: !!entrada && entrada.id === ultima?.id };
+  },
   estado: (d) => (d.entrada ? 200 : 404),
   meta: (d) => {
     const e = d?.entrada;

@@ -1,8 +1,11 @@
 <template>
   <article class="pe">
-    <time class="pe-fecha" :datetime="entrada.fecha_publicacion">
-      {{ fechaCorta(entrada.fecha_publicacion, locale) }}
-    </time>
+    <div class="pe-fecha">
+      <time :datetime="entrada.fecha_publicacion">
+        {{ fechaCorta(entrada.fecha_publicacion, locale) }}
+      </time>
+      <NivelPaulabra v-if="entrada.nivel" :nivel="entrada.nivel" />
+    </div>
 
     <div class="pe-cuerpo">
       <component :is="principal ? 'h1' : 'h2'" class="pe-titulo" lang="es">
@@ -98,6 +101,7 @@
 /** Una entrada completa: la usan la página, la última entrada y la vista previa del panel. */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import NivelPaulabra from 'src/components/NivelPaulabra.vue';
 import JuegoPaulabra from 'src/components/JuegoPaulabra.vue';
 import { partidas } from 'src/composables/useJuegoPaulabra';
 import { htmlConTexto, htmlSeguro } from 'src/utils/htmlSeguro';
@@ -109,12 +113,14 @@ const props = defineProps<{
   principal?: boolean;
   /** El título enlaza a la página de la entrada. */
   enlace?: boolean;
+  /** Con el quiz delante: solo en la Paulabra de la semana. */
+  conQuiz?: boolean;
   /** Vista previa del panel: la explicación se ve aunque no se haya jugado. */
   previa?: boolean;
 }>();
 const { t, locale } = useI18n();
 
-const juego = computed(() => juegoDe(props.entrada));
+const juego = computed(() => (props.conQuiz ? juegoDe(props.entrada) : null));
 const tapada = computed(() => !!juego.value && !props.previa && !partidas.has(props.entrada.id));
 
 const vistos = reactive(new Set<string>());
@@ -137,6 +143,11 @@ const html = computed(() =>
   text-align: left;
 }
 .pe-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 8px;
   font-size: var(--sn-t-peq);
   line-height: 1.5;
   color: var(--sn-tinta-suave);

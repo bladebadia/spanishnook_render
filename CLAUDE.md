@@ -72,6 +72,7 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
 12. **Paulabras** (palabras y expresiones; rama `seguridad-politicas`, 19-dic, SIN subir): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).
    - Migración `20261219110000_paulabras.sql` (tabla y bucket `paulabras`) aplicada el 19-dic. Es independiente del orden del punto 11.
    - Publicada con fecha futura = programada: la RLS la enseña ese día (hora de Madrid), sin cron.
-   - El enlace del menú está apagado: `PAULABRAS_EN_MENU` en `src/utils/paulabras.ts`. Encenderlo cuando haya 4 o 5 entradas y añadir `/Paulabras` al sitemap.
+   - En el menú, el pie y el sitemap. El quiz sale solo en la Paulabra de la semana (la más reciente): en inicio, en `/Paulabras` y en su página. El índice no enseña traducciones.
    - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) aplicada el 19-dic.
+   - Quiz con opciones en inglés opcionales (`juego.en`, sale en la web en inglés) y nivel A1-C2. Migración `20261219130000_paulabras_nivel.sql` (columna `nivel`) SIN aplicar: todo funciona, pero guardar una entrada con nivel da error. Al aplicarla, quitar el reintento de `cargarIndice`.
    - Comentarios de los alumnos: segunda fase, sin empezar.

@@ -4,29 +4,29 @@
 
     <div v-if="!partida" role="group" :aria-labelledby="`jp-${entrada.id}`" class="jp-opciones">
       <button
-        v-for="o in opciones"
-        :key="o"
+        v-for="(o, i) in opciones"
+        :key="i"
         type="button"
         class="jp-opcion"
-        lang="es"
-        @click="resolver(entrada.id, o)"
+        :lang="idioma.lang"
+        @click="resolver(entrada.id, i)"
       >
-        {{ o }}
+        {{ o.texto }}
       </button>
     </div>
     <ul v-else class="jp-opciones">
       <li
-        v-for="o in opciones"
-        :key="o"
+        v-for="(o, i) in opciones"
+        :key="i"
         class="jp-opcion jp-opcion--fija"
         :class="{
-          'jp-opcion--bien': o === juego.correcta,
-          'jp-opcion--mal': o === partida.elegida && o !== juego.correcta,
+          'jp-opcion--bien': o.buena,
+          'jp-opcion--mal': i === partida.elegida && !o.buena,
         }"
       >
-        <span lang="es">{{ o }}</span>
-        <q-icon v-if="o === juego.correcta" name="check_circle" size="22px" />
-        <q-icon v-else-if="o === partida.elegida" name="cancel" size="22px" />
+        <span :lang="idioma.lang">{{ o.texto }}</span>
+        <q-icon v-if="o.buena" name="check_circle" size="22px" />
+        <q-icon v-else-if="i === partida.elegida" name="cancel" size="22px" />
       </li>
     </ul>
 
@@ -48,20 +48,21 @@
 /** Adivinar el significado entre tres. Al responder, EntradaPaulabra destapa la explicación. */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { opcionesJuego, partidas, resolver } from 'src/composables/useJuegoPaulabra';
+import { opcionesJuego, partidas, quizEnIdioma, resolver } from 'src/composables/useJuegoPaulabra';
 import type { JuegoPaulabra, Paulabra } from 'src/utils/paulabras';
 
 const props = defineProps<{ entrada: Paulabra; juego: JuegoPaulabra }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
-const opciones = computed(() => opcionesJuego(props.entrada.id, props.juego));
+const idioma = computed(() => quizEnIdioma(props.juego, locale.value));
+const opciones = computed(() => opcionesJuego(props.entrada.id, idioma.value.quiz));
 const partida = computed(() => partidas.get(props.entrada.id));
 const resultado = computed(() => {
   const p = partida.value;
   if (!p || p.elegida === null) return '';
-  return p.elegida === props.juego.correcta
+  return opciones.value[p.elegida]?.buena
     ? t('paulabras.juegoAcierto')
-    : t('paulabras.juegoFallo', { correcta: props.juego.correcta });
+    : t('paulabras.juegoFallo', { correcta: idioma.value.quiz.correcta });
 });
 </script>
 

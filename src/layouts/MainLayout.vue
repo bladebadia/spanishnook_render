@@ -131,7 +131,6 @@
           </q-btn>
 
           <q-btn
-            v-if="PAULABRAS_EN_MENU"
             flat
             :to="'/Paulabras'"
             class="nave-btn"
@@ -250,7 +249,7 @@
             <div class="text-center">
               <router-link to="/TestNivel" class="foot-link">{{ t('testNivel') }}</router-link>
             </div>
-            <div v-if="PAULABRAS_EN_MENU" class="text-center">
+            <div class="text-center">
               <router-link to="/Paulabras" class="foot-link">{{ t('paulabras.menu') }}</router-link>
             </div>
             <div class="text-center">
@@ -297,7 +296,9 @@
       </div>
 
       <div class="footer-legal-bar">
-        <div class="footer-legal-text">{{ t('footerDerechosReservados', { anio: new Date().getFullYear() }) }}</div>
+        <div class="footer-legal-text">
+          {{ t('footerDerechosReservados', { anio: new Date().getFullYear() }) }}
+        </div>
         <div class="footer-legal-links">
           <router-link to="/Aviso" class="foot-link">{{ t('footerAvisoLegal') }}</router-link>
           <router-link to="/Privacidad" class="foot-link">{{ t('footerPrivacidad') }}</router-link>
@@ -317,7 +318,6 @@ import MenuLateral from 'components/MenuLateral.vue';
 import AvisoCookies from 'components/AvisoCookies.vue';
 import { mdiInstagram, mdiMusicNote, mdiWhatsapp, mdiYoutube } from '@quasar/extras/mdi-v6';
 import { useI18n } from 'vue-i18n';
-import { PAULABRAS_EN_MENU } from 'src/utils/paulabras';
 import { useIdioma } from 'src/utils/idioma';
 import { useAuth } from 'src/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
@@ -341,7 +341,6 @@ const showMenuButton = ref(false);
 const showDesktopNav = ref(false);
 const showFooterDesktop = ref(false);
 const headerHeight = ref(50); // Altura por defecto para servidor
-
 
 // Contador del carrito
 const carritoCount = ref(0);
@@ -406,10 +405,9 @@ watch(
   { immediate: true },
 );
 
-// Ancho mínimo para la barra completa: con menos, las 6 opciones se partían en
+// Ancho mínimo para la barra completa: con menos, las 7 opciones se partían en
 // varias líneas ("Test de nivel", "Sobre SpanishNook") y se usa el menú lateral
-// (con Paulabras son 7)
-const ANCHO_BARRA_COMPLETA = PAULABRAS_EN_MENU ? 1280 : 1150;
+const ANCHO_BARRA_COMPLETA = 1280;
 const hayBarraCompleta = () =>
   typeof window !== 'undefined' && window.innerWidth >= ANCHO_BARRA_COMPLETA;
 
@@ -424,7 +422,6 @@ onMounted(() => {
     if (headerRef.value) {
       headerHeight.value = headerRef.value.offsetHeight;
     }
-
 
     // NO eliminar el carrito al montar (comentado)
     // localStorage.removeItem('carritoReservas');
@@ -467,7 +464,6 @@ onUnmounted(() => {
 function changeLang(val: string) {
   cambiarIdioma(val);
 }
-
 
 const leftDrawerOpen = ref(false);
 

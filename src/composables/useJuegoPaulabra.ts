@@ -5,18 +5,28 @@
  * Solo se escribe al pulsar, nunca en el servidor (allí se compartiría entre visitantes).
  */
 import { reactive } from 'vue';
-import type { JuegoPaulabra } from 'src/utils/paulabras';
+import type { JuegoPaulabra, OpcionesQuiz } from 'src/utils/paulabras';
 
-/** elegida = null: ha pedido ver la respuesta sin jugar. */
-export const partidas = reactive(new Map<number, { elegida: string | null }>());
+/** elegida: posición de la opción. null: ha pedido ver la respuesta sin jugar. */
+export const partidas = reactive(new Map<number, { elegida: number | null }>());
 
-export function resolver(id: number, elegida: string | null): void {
+export function resolver(id: number, elegida: number | null): void {
   partidas.set(id, { elegida });
 }
 
-/** Coloca la correcta según el id: cambia de una entrada a otra y sale igual en servidor y web. */
-export function opcionesJuego(id: number, juego: JuegoPaulabra): string[] {
-  const lista = [...juego.falsas];
-  lista.splice((Math.imul(id, 2654435761) >>> 16) % 3, 0, juego.correcta);
+/**
+ * Coloca la correcta según el id: cambia de una entrada a otra, pero es la misma posición
+ * en el servidor, en la web y en los dos idiomas.
+ */
+export function opcionesJuego(id: number, quiz: OpcionesQuiz) {
+  const lista = quiz.falsas.map((texto) => ({ texto, buena: false }));
+  lista.splice((Math.imul(id, 2654435761) >>> 16) % 3, 0, { texto: quiz.correcta, buena: true });
   return lista;
+}
+
+/** En la web en inglés, las opciones en inglés si están escritas. */
+export function quizEnIdioma(juego: JuegoPaulabra, locale: string) {
+  return locale.startsWith('en') && juego.en
+    ? { lang: 'en', quiz: juego.en }
+    : { lang: 'es', quiz: juego as OpcionesQuiz };
 }

@@ -36,6 +36,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.spanishnook.com/Paulabras</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.spanishnook.com/SobreSpanish</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -1,19 +1,15 @@
 /**
- * Paulabras: enciclopedia de palabras y expresiones (tabla public.paulabras).
+ * Paulabras: palabras y expresiones del español (tabla public.paulabras).
  * Tipos, consultas públicas y utilidades compartidas por la web y el panel.
  */
 import { supabase } from 'src/supabaseClient';
 import { hoyMadridISO } from 'src/utils/zonaHoraria';
 
-/**
- * Enlace en el menú y en el pie. Está apagado hasta que haya entradas escritas: el panel
- * y la página /Paulabras funcionan igual. El bloque de inicio sale solo con la primera entrada.
- */
-export const PAULABRAS_EN_MENU: boolean = false;
-
 export const BUCKET_PAULABRAS = 'paulabras';
 
 export type TipoPaulabra = 'palabra' | 'expresion';
+export const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+export type Nivel = (typeof NIVELES)[number];
 export type TipoAdjunto = 'imagen' | 'audio' | 'video' | 'documento' | 'youtube';
 
 export interface EjemploPaulabra {
@@ -30,10 +26,14 @@ export interface AdjuntoPaulabra {
   nombre: string;
 }
 
-/** Adivinar el significado entre tres antes de ver la explicación. */
-export interface JuegoPaulabra {
+export interface OpcionesQuiz {
   correcta: string;
   falsas: string[];
+}
+
+/** Quiz: adivinar el significado entre tres. En inglés es opcional y sale en la web en inglés. */
+export interface JuegoPaulabra extends OpcionesQuiz {
+  en?: OpcionesQuiz;
 }
 
 export interface ResumenPaulabra {
@@ -43,6 +43,8 @@ export interface ResumenPaulabra {
   tipo: TipoPaulabra;
   traduccion: string;
   fecha_publicacion: string;
+  /** null = sin nivel. No llega si falta la migración 20261219130000. */
+  nivel?: Nivel | null;
 }
 
 export interface Paulabra extends ResumenPaulabra {
@@ -58,21 +60,26 @@ export interface Paulabra extends ResumenPaulabra {
 }
 
 const COLUMNAS_RESUMEN = 'id,slug,titulo,tipo,traduccion,fecha_publicacion';
-// Todas: así la web y el panel funcionan también mientras falte la columna del juego
+// Todas: así la web y el panel funcionan también mientras falte alguna columna nueva
 export const COLUMNAS_PAULABRA = '*';
+/** Error de Postgres: la columna pedida no existe. */
+const FALTA_COLUMNA = '42703';
 
 // La base de datos ya oculta borradores y programadas a los visitantes. El filtro se repite
 // aquí porque la administradora sí puede leerlas y en la web tiene que ver lo mismo que todos.
 export async function cargarIndice(): Promise<ResumenPaulabra[]> {
-  const { data, error } = await supabase
-    .from('paulabras')
-    .select(COLUMNAS_RESUMEN)
-    .eq('publicada', true)
-    .lte('fecha_publicacion', hoyMadridISO())
-    .order('fecha_publicacion', { ascending: false })
-    .order('id', { ascending: false });
+  const pedir = (columnas: string) =>
+    supabase
+      .from('paulabras')
+      .select(columnas)
+      .eq('publicada', true)
+      .lte('fecha_publicacion', hoyMadridISO())
+      .order('fecha_publicacion', { ascending: false })
+      .order('id', { ascending: false });
+  let { data, error } = await pedir(`${COLUMNAS_RESUMEN},nivel`);
+  if (error?.code === FALTA_COLUMNA) ({ data, error } = await pedir(COLUMNAS_RESUMEN));
   if (error) throw error;
-  return (data ?? []) as ResumenPaulabra[];
+  return (data ?? []) as unknown as ResumenPaulabra[];
 }
 
 /** Una entrada publicada por su dirección; sin dirección, la más reciente. */
@@ -91,10 +98,13 @@ export async function cargarPaulabra(slug?: string): Promise<Paulabra | null> {
   return ((data ?? [])[0] as Paulabra | undefined) ?? null;
 }
 
-/** El juego de la entrada, solo si está completo. */
+const quizCompleto = (j?: OpcionesQuiz | null): boolean =>
+  !!j?.correcta && j.falsas?.length === 2 && j.falsas.every(Boolean);
+
+/** El quiz de la entrada, solo si está completo. */
 export function juegoDe(entrada: Pick<Paulabra, 'juego'>): JuegoPaulabra | null {
   const j = entrada.juego;
-  return j?.correcta && j.falsas?.length === 2 && j.falsas.every(Boolean) ? j : null;
+  return j && quizCompleto(j) ? j : null;
 }
 
 const quitarTildes = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');

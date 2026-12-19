@@ -46,6 +46,7 @@
           <strong class="adm-item__nombre">{{ e.titulo }}</strong>
           <q-badge :color="COLOR_ESTADO[estadoDe(e)]" :label="etiquetaEstado(e)" />
           <span class="adm-item__dato">{{ t(`paulabras.${e.tipo}`) }}</span>
+          <span v-if="e.nivel" class="adm-item__dato">{{ e.nivel }}</span>
           <span v-if="e.traduccion" class="adm-item__dato">{{ e.traduccion }}</span>
         </div>
         <div class="adm-item__acciones">
@@ -138,6 +139,15 @@
                     class="ap-fecha"
                     :label="t('adminPaulabras.fecha')"
                   />
+                  <q-select
+                    v-model="form.nivel"
+                    outlined
+                    dense
+                    clearable
+                    class="ap-nivel"
+                    :options="[...NIVELES]"
+                    :label="t('paulabras.nivel')"
+                  />
                 </div>
                 <p class="ap-ayuda">{{ t('adminPaulabras.fechaAyuda') }}</p>
               </section>
@@ -160,27 +170,22 @@
               <section class="ap-bloque">
                 <h3 class="ap-h3">{{ t('adminPaulabras.juego') }}</h3>
                 <p class="ap-ayuda">{{ t('adminPaulabras.juegoAyuda') }}</p>
-                <q-input
-                  v-model="form.juego.correcta"
-                  outlined
-                  dense
-                  maxlength="160"
-                  :label="t('adminPaulabras.juegoCorrecta')"
-                />
-                <q-input
-                  v-model="form.juego.falsas[0]"
-                  outlined
-                  dense
-                  maxlength="160"
-                  :label="t('adminPaulabras.juegoFalsa1')"
-                />
-                <q-input
-                  v-model="form.juego.falsas[1]"
-                  outlined
-                  dense
-                  maxlength="160"
-                  :label="t('adminPaulabras.juegoFalsa2')"
-                />
+                <div v-for="(rotulo, i) in OPCIONES_QUIZ" :key="rotulo" class="ap-ejemplo__campos">
+                  <q-input
+                    v-model="form.juego.es[i]"
+                    outlined
+                    dense
+                    maxlength="160"
+                    :label="t(`adminPaulabras.${rotulo}`)"
+                  />
+                  <q-input
+                    v-model="form.juego.en[i]"
+                    outlined
+                    dense
+                    maxlength="160"
+                    :label="t('adminPaulabras.juegoEnIngles')"
+                  />
+                </div>
               </section>
 
               <section class="ap-bloque">
@@ -311,7 +316,9 @@
             <!-- Vista previa: el mismo componente que la web -->
             <aside class="ap-previa">
               <p class="ap-previa__rotulo">{{ t('adminPaulabras.vistaPrevia') }}</p>
-              <div class="ap-previa__hoja"><EntradaPaulabra :entrada="previa" previa /></div>
+              <div class="ap-previa__hoja">
+                <EntradaPaulabra :entrada="previa" con-quiz previa />
+              </div>
             </aside>
           </div>
         </q-card-section>
@@ -366,16 +373,24 @@ import {
   COLUMNAS_PAULABRA,
   fechaCorta,
   idYoutube,
+  NIVELES,
   paraBuscar,
+  type JuegoPaulabra,
+  type Nivel,
+  type OpcionesQuiz,
   type Paulabra,
   type TipoAdjunto,
 } from 'src/utils/paulabras';
 
 type Filtro = 'publicadas' | 'programadas' | 'borradores';
-type Formulario = Omit<Paulabra, 'id' | 'juego'> & {
+/** Significado correcto y los dos falsos. */
+type Trio = [string, string, string];
+type Formulario = Omit<Paulabra, 'id' | 'juego' | 'nivel'> & {
   id: number | null;
-  juego: { correcta: string; falsas: [string, string] };
+  nivel: Nivel | null;
+  juego: { es: Trio; en: Trio };
 };
+const OPCIONES_QUIZ = ['juegoCorrecta', 'juegoFalsa1', 'juegoFalsa2'] as const;
 
 const $q = useQuasar();
 const { t, locale } = useI18n();
@@ -437,6 +452,7 @@ let inicial = '';
 let rutasAntes: string[] = [];
 let rutasSubidas: string[] = [];
 let teniaJuego = false;
+let teniaNivel = false;
 
 function vacio(): Formulario {
   return {
@@ -451,7 +467,8 @@ function vacio(): Formulario {
     estructura: '',
     ejemplos: [{ es: '', en: '' }],
     adjuntos: [],
-    juego: { correcta: '', falsas: ['', ''] },
+    nivel: null,
+    juego: { es: ['', '', ''], en: ['', '', ''] },
     publicada: false,
   };
 }
@@ -468,8 +485,26 @@ function etiquetaEstado(e: Paulabra): string {
   return estado === 'programadas' ? t('adminPaulabras.sale', { fecha }) : fecha;
 }
 
+const aTrio = (q?: OpcionesQuiz | null): Trio => [
+  q?.correcta ?? '',
+  q?.falsas[0] ?? '',
+  q?.falsas[1] ?? '',
+];
+
+/** Lo que se guarda: null si faltan opciones en español; el inglés, solo si está completo. */
+function aJuego({ es, en }: Formulario['juego']): JuegoPaulabra | null {
+  const opciones = (trio: Trio): OpcionesQuiz | null => {
+    const [correcta, ...falsas] = trio.map((x) => x.trim());
+    return correcta && falsas.every(Boolean) ? { correcta, falsas } : null;
+  };
+  const quiz = opciones(es);
+  const ingles = opciones(en);
+  return quiz && { ...quiz, ...(ingles ? { en: ingles } : {}) };
+}
+
 const previa = computed<Paulabra>(() => ({
   ...form.value,
+  juego: aJuego(form.value.juego),
   id: form.value.id ?? 0,
   titulo: form.value.titulo || t('adminPaulabras.titulo'),
   ejemplos: form.value.ejemplos.filter((x) => x.es.trim()),
@@ -513,16 +548,15 @@ function abrir(e?: Paulabra) {
   form.value = e
     ? {
         ...(JSON.parse(JSON.stringify(e)) as Paulabra),
-        juego: {
-          correcta: e.juego?.correcta ?? '',
-          falsas: [e.juego?.falsas[0] ?? '', e.juego?.falsas[1] ?? ''],
-        },
+        nivel: e.nivel ?? null,
+        juego: { es: aTrio(e.juego), en: aTrio(e.juego?.en) },
       }
     : { ...vacio(), fecha_publicacion: fechaSugerida() };
   inicial = JSON.stringify(form.value);
   rutasAntes = form.value.adjuntos.map((a) => a.ruta).filter(Boolean);
   rutasSubidas = [];
   teniaJuego = !!e?.juego;
+  teniaNivel = !!e?.nivel;
   enlaceVideo.value = '';
   dialogo.value = true;
 }
@@ -640,10 +674,15 @@ function loQueFalta(publicar: boolean): string | null {
   if (!f.titulo.trim()) return t('adminPaulabras.faltaTitulo');
   if (!f.fecha_publicacion) return t('adminPaulabras.faltaFecha');
   if (publicar && !htmlConTexto(f.explicacion_html)) return t('adminPaulabras.faltaExplicacion');
-  const juego = [f.juego.correcta, ...f.juego.falsas].map((x) => x.trim());
-  if (juego.some(Boolean)) {
-    if (!juego.every(Boolean)) return t('adminPaulabras.faltaJuego');
-    if (new Set(juego.map(paraBuscar)).size < 3) return t('adminPaulabras.juegoRepetido');
+  const es = f.juego.es.map(paraBuscar);
+  const en = f.juego.en.map(paraBuscar);
+  const hayIngles = en.some(Boolean);
+  if ((hayIngles || es.some(Boolean)) && !es.every(Boolean)) return t('adminPaulabras.faltaJuego');
+  if (hayIngles && !en.every(Boolean)) return t('adminPaulabras.faltaJuegoEn');
+  for (const opciones of [es, en]) {
+    if (opciones.every(Boolean) && new Set(opciones).size < 3) {
+      return t('adminPaulabras.juegoRepetido');
+    }
   }
   if (f.ejemplos.some((x) => !x.es.trim() && x.en.trim())) return t('adminPaulabras.faltaEjemplo');
   return null;
@@ -656,9 +695,7 @@ async function guardar(publicar: boolean) {
     return;
   }
   const f = form.value;
-  const juego = f.juego.correcta.trim()
-    ? { correcta: f.juego.correcta.trim(), falsas: f.juego.falsas.map((x) => x.trim()) }
-    : null;
+  const juego = aJuego(f.juego);
   const html = htmlConTexto(f.explicacion_html) ? htmlSeguro(f.explicacion_html) : '';
   const fila = {
     titulo: f.titulo.trim(),
@@ -669,8 +706,9 @@ async function guardar(publicar: boolean) {
     estructura: f.estructura.trim(),
     ejemplos: f.ejemplos.map((x) => ({ es: x.es.trim(), en: x.en.trim() })).filter((x) => x.es),
     adjuntos: f.adjuntos.map((a) => ({ ...a, nombre: a.nombre.trim() })),
-    // Solo si hay algo que guardar: sin juego se puede escribir aunque falte la columna
+    // Solo si hay algo que guardar: sin eso se puede escribir aunque falte la columna
     ...(juego || teniaJuego ? { juego } : {}),
+    ...(f.nivel || teniaNivel ? { nivel: f.nivel } : {}),
     fecha_publicacion: f.fecha_publicacion,
     publicada: publicar,
     updated_at: new Date().toISOString(),
@@ -786,6 +824,9 @@ onMounted(cargar);
 }
 .ap-fecha {
   width: 190px;
+}
+.ap-nivel {
+  width: 130px;
 }
 .ap-enlace {
   flex: 1 1 220px;
