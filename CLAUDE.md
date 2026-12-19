@@ -61,17 +61,14 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - Migración `20261217090000_guardar_curso.sql` (funciones `guardar_curso` y `borrar_curso`) aplicada el 19-dic.
    - Falta probar con el curso de prueba oculto «PRUEBA: Conversación B1 en otoño» (programa 1, grupos 57 y 58, creado el 19-dic por SQL; `/ReservasCursos?programa=1`; no pagar, Stripe es live): en la web sale el desplegable «Elige tu horario» con la hora local del alumno y la de Madrid. Probar también el aviso de clases que chocan y `cancel-reserva` (motivo 'curso'). Borrar las pruebas al terminar (preguntar antes).
 10. **Calendario de disponibilidad de Paula** (en `master` desde el 19-dic): `src/components/admin/AdminCalendario.vue` + reglas en `src/utils/semanaTipo.ts`. Semana tipo aplicada hasta una fecha, cierre de vacaciones y edición de un día. Sin migración: la semana se deduce de la tabla `Calendario`. Al rellenar, `laborable` se actualiza, `especial` (cambiado a mano) y `festivo` (cerrado) se respetan. Falta que lo pruebe Paula con su sesión.
-11. **Seguridad y políticas** (rama `seguridad-politicas`, 19-dic, SIN subir ni desplegar). Orden obligatorio:
-   1. Migración `20261219090000_limites_y_reembolsos.sql` (solo añade).
-   2. Desplegar `lista-espera` (nueva), `contacto`, `send-booking-email`, `cancel-reserva`, `delete-account`, `cerrar-curso`, `stripe-webhook`, `subscription-webhook`.
-   3. Publicar la web.
-   4. Migración `20261219100000_cierre_permisos_anonimos.sql` (antes de publicar la web rompería la lista de espera de los visitantes). Desde entonces, cada migración tiene que dar sus permisos con `grant`.
-   5. Migración `20261219150000_reserva_tipo_obligatorio.sql` (independiente, se puede aplicar ya): reservar con crédito con el tipo vacío cambiaba créditos de conversación por generales.
-   6. En Stripe, añadir `charge.dispute.created` al webhook de `stripe-webhook` y confirmar que tiene `charge.refunded`.
+11. **Seguridad y políticas** (desplegado el 19-dic: funciones, web y migraciones `20261219090000`, `20261219100000` y `20261219150000`).
+   - Desde `20261219100000` nada nace abierto: cada migración tiene que dar sus permisos con `grant`.
+   - `20261219150000`: `reservar_con_credito` aceptaba el tipo vacío y cambiaba créditos de conversación por generales.
+   - Stripe: el webhook de `stripe-webhook` necesita los eventos `charge.refunded` y `charge.dispute.created`.
    - Reembolso total en Stripe = la web retira créditos, material, clases o plaza y avisa a Paula. Parcial o de suscripción: solo avisa. Pagos anteriores al despliegue no están en `entregas_pago`: créditos y materiales se retiran a mano.
    - Condiciones reescritas: desistimiento de 14 días también en clases y cursos. Falta la casilla de consentimiento antes de pagar y el botón de desistimiento (obligatorio desde el 25-ene-2027, art. 106 bis TRLGDCU).
-12. **Paulabras** (palabras y expresiones; rama `seguridad-politicas`, 19-dic, SIN subir): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).
-   - Migración `20261219110000_paulabras.sql` (tabla y bucket `paulabras`) aplicada el 19-dic. Es independiente del orden del punto 11.
+12. **Paulabras** (palabras y expresiones; en `master` desde el 19-dic): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).
+   - Migración `20261219110000_paulabras.sql` (tabla y bucket `paulabras`) aplicada el 19-dic.
    - Publicada con fecha futura = programada: la RLS la enseña ese día (hora de Madrid), sin cron.
    - En el menú, el pie y el sitemap. El quiz sale solo en la Paulabra de la semana (la más reciente): en inicio, en `/Paulabras` y en su página. El índice no enseña traducciones.
    - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) aplicada el 19-dic.
