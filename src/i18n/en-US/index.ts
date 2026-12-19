@@ -992,7 +992,7 @@ export default {
       'In this nook we will learn new words and expressions, some for everyday use and others more unusual. We will see what they mean, how they are used and what other meanings they hide.',
     metaDescripcion:
       'Spanish words and expressions: what they mean, how they are used, examples and English translations.',
-    ultima: 'Latest entry',
+    ultima: 'Paulabra of the week',
     todas: 'All entries',
     buscar: 'Search for a word or expression',
     todo: 'All',
@@ -1016,8 +1016,8 @@ export default {
     enlaceCopiado: 'Link copied',
     errorCopiar: 'The link could not be copied.',
     verClases: 'See the classes',
-    verEntrada: 'See the entry',
-    verTodas: 'All entries',
+    sabes: 'Do you know what it means?',
+    descubrir: 'Find out',
   },
   adminPaulabras: {
     explica:

@@ -996,7 +996,7 @@ export default {
       'En este rincón aprenderemos palabras y expresiones nuevas, algunas de uso diario y otras más curiosas. Veremos qué significan, cómo se usan y qué otros sentidos esconden.',
     metaDescripcion:
       'Palabras y expresiones del español: qué significan, cómo se usan, ejemplos y traducción al inglés.',
-    ultima: 'Última entrada',
+    ultima: 'Paulabra de la semana',
     todas: 'Todas las entradas',
     buscar: 'Buscar una palabra o expresión',
     todo: 'Todo',
@@ -1020,8 +1020,8 @@ export default {
     enlaceCopiado: 'Enlace copiado',
     errorCopiar: 'No se ha podido copiar el enlace.',
     verClases: 'Ver las clases',
-    verEntrada: 'Ver la entrada',
-    verTodas: 'Todas las entradas',
+    sabes: '¿Sabes qué significa?',
+    descubrir: 'Descubrirla',
   },
   adminPaulabras: {
     explica:

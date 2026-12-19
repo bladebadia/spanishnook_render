@@ -2,28 +2,25 @@
   <!-- Solo aparece cuando hay alguna entrada publicada -->
   <section v-if="entrada" class="pi">
     <div class="sn-contenedor">
-      <div class="pi-tarjeta">
-        <p class="pi-rotulo">{{ t('paulabras.titulo') }}</p>
+      <div class="pi-panel">
+        <p class="pi-rotulo">{{ t('paulabras.ultima') }}</p>
         <h2 class="pi-titulo" lang="es">{{ entrada.titulo }}</h2>
-        <p v-if="entrada.traduccion" class="pi-en" lang="en">{{ entrada.traduccion }}</p>
-        <p class="pi-texto" lang="es">{{ entrada.explicacion_texto }}</p>
-        <div class="pi-botones">
-          <q-btn
-            unelevated
-            no-caps
-            color="primary"
-            :to="`/Paulabras/${entrada.slug}`"
-            :label="t('paulabras.verEntrada')"
-          />
-          <q-btn flat no-caps color="primary" to="/Paulabras" :label="t('paulabras.verTodas')" />
-        </div>
+        <p class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
+        <q-btn
+          unelevated
+          no-caps
+          color="primary"
+          class="pi-boton"
+          :to="`/Paulabras/${entrada.slug}`"
+          :label="t('paulabras.descubrir')"
+        />
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-/** Última entrada de Paulabras en la página de inicio. */
+/** La última Paulabra en la página de inicio: solo la palabra, sin desvelar qué significa. */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { cargarPaulabra, type Paulabra } from 'src/utils/paulabras';
@@ -44,47 +41,33 @@ onMounted(async () => {
 .pi {
   padding-top: var(--sn-seccion);
 }
-.pi-tarjeta {
-  max-width: 760px;
-  margin-inline: auto;
-  background: var(--sn-hoja);
-  border: 1px solid var(--sn-borde);
+.pi-panel {
+  padding: clamp(32px, 6vw, 64px) clamp(16px, 4vw, 40px);
   border-radius: var(--sn-r-tarjeta);
-  box-shadow: var(--sn-sombra);
-  padding: clamp(20px, 4vw, 36px);
+  background: var(--sn-burdeos-tenue);
+  color: var(--sn-tinta);
+  text-align: center;
 }
 .pi p {
   margin: 0;
 }
-.pi-rotulo {
+.pi .pi-rotulo {
   font-weight: 600;
-  color: var(--sn-tinta-suave);
 }
 .pi-titulo {
   font-family: var(--sn-fuente-titulos);
-  font-size: var(--sn-t-h2);
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: clamp(2.25rem, 1.2rem + 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
   color: var(--sn-burdeos);
-  margin: 8px 0 4px;
+  margin: 12px 0 16px;
+  overflow-wrap: anywhere;
 }
-.pi-en {
-  font-size: 0.9375rem;
-  color: var(--sn-tinta-suave);
+.pi .pi-pregunta {
+  font-size: var(--sn-t-entrada);
 }
-.pi .pi-texto {
-  margin-top: 14px;
-  line-height: 1.6;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-.pi-botones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.pi-boton {
+  min-height: 44px;
   margin-top: 20px;
 }
 </style>

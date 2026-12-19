@@ -2,7 +2,6 @@
   <q-page class="pa">
     <div class="pa-contenedor">
       <header class="pa-cabecera">
-        <DibujoPaulabras class="pa-dibujo" />
         <h1 class="pa-h1">{{ t('paulabras.titulo') }}</h1>
         <p class="pa-subtitulo">{{ t('paulabras.subtitulo') }}</p>
         <p class="pa-explica">{{ t('paulabras.explica') }}</p>
@@ -78,7 +77,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import DibujoPaulabras from 'src/components/DibujoPaulabras.vue';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
 import {
@@ -156,9 +154,6 @@ const grupos = computed(() => {
 .pa-cabecera {
   margin-bottom: 44px;
   text-align: center;
-}
-.pa-dibujo {
-  margin: 0 auto 20px;
 }
 .pa p {
   margin: 0;
