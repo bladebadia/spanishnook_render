@@ -11,6 +11,7 @@
 
     <section
       v-if="!error && datos?.ultima"
+      id="semana"
       class="pa-semana sn-rayas"
       :aria-label="t('paulabras.ultima')"
     >
@@ -84,11 +85,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import EntradaPaulabra from 'src/components/EntradaPaulabra.vue';
 import NivelPaulabra from 'src/components/NivelPaulabra.vue';
 import { useDatosSsr } from 'src/composables/useDatosSsr';
+import { elementoDeAncla } from 'src/utils/ancla';
 import {
   cargarIndice,
   cargarPaulabra,
@@ -101,6 +104,7 @@ import {
 } from 'src/utils/paulabras';
 
 const { t } = useI18n();
+const route = useRoute();
 
 const { datos, error, recargar } = useDatosSsr<{
   indice: ResumenPaulabra[];
@@ -129,6 +133,14 @@ const { datos, error, recargar } = useDatosSsr<{
       },
     };
   },
+});
+
+// Desde inicio se llega a #semana antes de que carguen los datos: se baja cuando la sección existe
+onMounted(() => {
+  if (!route.hash || datos.value) return;
+  watch(datos, () => void nextTick(() => elementoDeAncla(route.hash)?.scrollIntoView()), {
+    once: true,
+  });
 });
 
 const busqueda = ref<string | null>('');
@@ -180,6 +192,7 @@ const grupos = computed(() => {
   text-align: center;
 }
 .pa-semana {
+  scroll-margin-top: 80px;
   border-block: 2px solid var(--sn-tinta);
   padding: clamp(32px, 6vw, 72px) var(--sn-margen);
 }

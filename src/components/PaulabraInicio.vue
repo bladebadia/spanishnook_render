@@ -15,7 +15,7 @@
             no-caps
             color="primary"
             class="pi-boton"
-            :to="`/Paulabras/${entrada.slug}`"
+            to="/Paulabras#semana"
             :label="juego ? t('paulabras.verExplicacion') : t('paulabras.descubrir')"
           />
         </div>
