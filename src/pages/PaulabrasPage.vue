@@ -167,34 +167,19 @@ const grupos = computed(() => {
   margin-inline: auto;
   padding: 56px var(--sn-margen) var(--sn-seccion);
 }
-/* El gatito, en la esquina y separado de las rayas. Es solo trazo, sin fondo */
+/* El gatito, encima del título y pegado a su derecha. Es solo trazo, sin fondo */
 .pa-intro {
-  position: relative;
-  padding: 20px var(--sn-margen) 28px;
+  max-width: calc(740px + 2 * var(--sn-margen));
+  margin-inline: auto;
+  padding: 20px var(--sn-margen) clamp(28px, 4vw, 48px);
 }
 .pa-gatito {
   display: block;
-  width: clamp(88px, 27vw, 120px);
+  width: clamp(88px, 72px + 4.5vw, 150px);
   height: auto;
   margin: 0 0 4px auto;
 }
-@media (min-width: 1100px) {
-  .pa-intro {
-    padding-block: 56px;
-  }
-  .pa-gatito {
-    position: absolute;
-    right: clamp(16px, 3vw, 64px);
-    /* Centrado en altura con el texto */
-    top: 50%;
-    transform: translateY(-50%);
-    width: clamp(110px, 8.5vw, 200px);
-    margin: 0;
-  }
-}
 .pa-cabecera {
-  max-width: 660px;
-  margin-inline: auto;
   text-align: center;
 }
 .pa-semana {
