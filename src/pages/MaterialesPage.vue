@@ -58,7 +58,7 @@
       </div>
     </section>
 
-    <!-- Qué hay en cada cuaderno -->
+    <!-- Qué puede haber en un cuaderno -->
     <section class="ma-seccion">
       <div class="sn-contenedor ma-contenido">
         <div>
@@ -239,7 +239,7 @@ interface Material {
 
 const materiales = ref<Material[]>([]);
 
-// Iconos de la lista "¿Qué hay en cada cuaderno?" (contenido1 a contenido5)
+// Iconos de la lista "¿Qué puedes encontrar en un cuaderno?" (contenido1 a contenido5)
 const ICONOS_CONTENIDO = ['translate', 'headphones', 'edit_note', 'spellcheck', 'fact_check'];
 
 const esGratis = (mat: Material) => !mat.precio || Number(mat.precio) === 0;
@@ -525,7 +525,7 @@ onMounted(() => {
   color: var(--sn-tinta-suave);
 }
 
-/* Qué hay en cada cuaderno */
+/* Qué puede haber en un cuaderno */
 .ma-seccion {
   padding-block: var(--sn-seccion);
   background: var(--sn-burdeos-tenue);

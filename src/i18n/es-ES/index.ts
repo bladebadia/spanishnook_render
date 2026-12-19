@@ -616,10 +616,10 @@ export default {
     descripcion:
       'Aprende español real a tu ritmo con materiales prácticos creados para desarrollar las destrezas del español de forma autónoma y complementaria a tu aprendizaje de forma efectiva.',
     descripcion2:
-      'Aquí encontrarás cuadernos de actividades en formato PDF diseñados para transformar el contenido audiovisual en una experiencia de aprendizaje interactiva, profunda y estructurada. Cada cuaderno ha sido elaborado para trabajar de forma equilibrada las distintas destrezas del español: desde la comprensión auditiva y el léxico coloquial hasta la expresión escrita y la gramática en contexto.',
+      'Aquí encontrarás cuadernos de actividades en formato PDF diseñados para transformar el contenido audiovisual en una experiencia de aprendizaje interactiva, profunda y estructurada. Cada uno es distinto: algunos son más cortos, otros más completos, y cada cual se centra en unas destrezas. En la ficha de cada cuaderno verás qué incluye.',
     claim: 'Descarga tus cuadernos de actividades y continúa aprendiendo.',
     carga: 'Cargando materiales...',
-    quehay: '¿Qué encontrarás en cada cuaderno?',
+    quehay: '¿Qué puedes encontrar en un cuaderno?',
     contenido1bold: 'Léxico y expresiones reales:',
     contenido1:
       'Glosarios con contextualización de modismos, vocabulario coloquial y ejemplos de uso diario.',
@@ -632,9 +632,9 @@ export default {
     contenido4bold: 'Gramática en contexto:',
     contenido4:
       'Explicaciones sencillas aplicadas al uso real de la lengua, sin memorización aburrida.',
-    contenido5bold: 'Solucionario completo:',
+    contenido5bold: 'Solucionario:',
     contenido5:
-      'Clave de respuestas al final del documento para que puedas comprobar tu progreso y estudiar de forma 100 % autónoma.',
+      'Clave de respuestas para que puedas comprobar tu progreso y estudiar de forma autónoma.',
     proximamente: 'Próximamente nuevos materiales...',
     gratis: 'Gratis',
     verDetalles: 'Ver detalles',

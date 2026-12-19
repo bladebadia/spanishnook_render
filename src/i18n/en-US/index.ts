@@ -612,10 +612,10 @@ export default {
     descripcion:
       'Learn real Spanish at your own pace with practical materials designed to develop Spanish skills autonomously and complementarily to your learning in an effective way.',
     descripcion2:
-      'Here you will find activity notebooks in PDF format designed to transform audiovisual content into an interactive, deep, and structured learning experience. Each notebook has been created to work on the different Spanish skills in a balanced way: from listening comprehension and colloquial vocabulary to writing and grammar in context.',
+      'Here you will find activity workbooks in PDF format designed to transform audiovisual content into an interactive, deep, and structured learning experience. Each one is different: some are shorter, others more complete, and each focuses on certain skills. You can see what each workbook includes on its page.',
     claim: 'Download your activity notebooks and continue learning.',
     carga: 'Loading materials...',
-    quehay: 'What is inside each workbook?',
+    quehay: 'What can you find in a workbook?',
     contenido1bold: 'Real vocabulary and expressions:',
     contenido1:
       'Glossaries with contextualization of idioms, colloquial vocabulary, and daily usage examples.',
@@ -627,9 +627,9 @@ export default {
       'Activities that promote the understanding and writing of short texts in different contexts.',
     contenido4bold: 'Grammar in context:',
     contenido4: 'Simple explanations applied to real language use, without boring memorization.',
-    contenido5bold: 'Complete answer key:',
+    contenido5bold: 'Answer key:',
     contenido5:
-      'Answers at the end of the file so you can check your progress and study independently.',
+      'Answers so you can check your progress and study independently.',
     proximamente: 'New materials coming soon...',
     gratis: 'Free',
     verDetalles: 'View details',
