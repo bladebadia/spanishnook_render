@@ -2,21 +2,23 @@
   <!-- Solo aparece cuando hay alguna entrada publicada -->
   <section v-if="entrada" class="pi">
     <div class="sn-contenedor">
-      <div class="pi-panel">
-        <p class="pi-rotulo">{{ t('paulabras.ultima') }}</p>
-        <h2 class="pi-titulo" lang="es">{{ entrada.titulo }}</h2>
-        <PronunciacionPaulabra :entrada="entrada" />
-        <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" class="pi-quiz" />
-        <p v-else class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
-        <q-btn
-          v-if="!juego || partidas.has(entrada.id)"
-          unelevated
-          no-caps
-          color="primary"
-          class="pi-boton"
-          :to="`/Paulabras/${entrada.slug}`"
-          :label="juego ? t('paulabras.verExplicacion') : t('paulabras.descubrir')"
-        />
+      <div class="pi-panel sn-rayas">
+        <div class="pi-tarjeta sn-rayas__tarjeta">
+          <p class="pi-rotulo">{{ t('paulabras.ultima') }}</p>
+          <h2 class="pi-titulo" lang="es">{{ entrada.titulo }}</h2>
+          <PronunciacionPaulabra :entrada="entrada" />
+          <JuegoPaulabra v-if="juego" :entrada="entrada" :juego="juego" class="pi-quiz" />
+          <p v-else class="pi-pregunta">{{ t('paulabras.sabes') }}</p>
+          <q-btn
+            v-if="!juego || partidas.has(entrada.id)"
+            unelevated
+            no-caps
+            color="primary"
+            class="pi-boton"
+            :to="`/Paulabras/${entrada.slug}`"
+            :label="juego ? t('paulabras.verExplicacion') : t('paulabras.descubrir')"
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -49,9 +51,13 @@ onMounted(async () => {
   padding-top: var(--sn-seccion);
 }
 .pi-panel {
-  padding: clamp(32px, 6vw, 64px) clamp(16px, 4vw, 40px);
+  padding: clamp(20px, 5vw, 56px) clamp(16px, 5vw, 56px);
   border-radius: var(--sn-r-tarjeta);
-  background: var(--sn-burdeos-tenue);
+}
+.pi-tarjeta {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 40px);
   color: var(--sn-tinta);
   text-align: center;
 }

@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-/** «Reservar» en la cabecera, a la vista en todas las páginas. */
+/** «Reservar» en la cabecera de ordenador. Con el menú lateral, está dentro de él. */
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -26,8 +26,8 @@ const { t } = useI18n();
 .br:hover {
   background: var(--sn-burdeos-tenue);
 }
-/* En móviles muy estrechos no cabe: está en el menú lateral */
-@media (max-width: 339px) {
+/* El mismo ancho que cambia la barra por el menú lateral (ANCHO_BARRA_COMPLETA) */
+@media (max-width: 1279px) {
   .br {
     display: none;
   }

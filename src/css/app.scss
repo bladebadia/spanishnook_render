@@ -435,3 +435,14 @@ a:focus-visible,
 .sn-anima [data-anim-hero] {
   visibility: hidden;
 }
+
+/* Fondo de rayas de Paulabras. Encima va siempre una tarjeta: el texto no se lee sobre las rayas */
+.sn-rayas {
+  background: #f3e9e6 url('/img/web/paulabras-rayas.svg') center top / 428px 788px;
+}
+.sn-rayas__tarjeta {
+  background: var(--sn-hoja);
+  border: 1px solid var(--sn-borde);
+  border-radius: var(--sn-r-tarjeta);
+  box-shadow: var(--sn-sombra);
+}

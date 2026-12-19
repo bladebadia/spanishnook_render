@@ -1,13 +1,7 @@
 <template>
   <q-page class="pa">
     <div class="pa-intro">
-      <img
-        src="/img/web/paulabras-gatito.webp"
-        alt=""
-        width="480"
-        height="425"
-        class="pa-gatito"
-      />
+      <img src="/img/web/paulabras-gatito.webp" alt="" width="480" height="425" class="pa-gatito" />
       <header class="pa-cabecera">
         <h1 class="pa-h1">{{ t('paulabras.titulo') }}</h1>
         <p class="pa-subtitulo">{{ t('paulabras.subtitulo') }}</p>
@@ -17,10 +11,10 @@
 
     <section
       v-if="!error && datos?.ultima"
-      class="pa-semana"
+      class="pa-semana sn-rayas"
       :aria-label="t('paulabras.ultima')"
     >
-      <div class="pa-ultima">
+      <div class="pa-ultima sn-rayas__tarjeta">
         <p class="pa-ultima__rotulo">{{ t('paulabras.ultima') }}</p>
         <EntradaPaulabra :entrada="datos.ultima" con-quiz enlace />
       </div>
@@ -188,7 +182,6 @@ const grupos = computed(() => {
 .pa-semana {
   border-block: 2px solid var(--sn-tinta);
   padding: clamp(32px, 6vw, 72px) var(--sn-margen);
-  background: #f3e9e6 url('/img/web/paulabras-rayas.svg') center top / 428px 788px;
 }
 .pa p {
   margin: 0;
@@ -220,10 +213,6 @@ const grupos = computed(() => {
 .pa-ultima {
   max-width: 860px;
   margin-inline: auto;
-  background: var(--sn-hoja);
-  border: 1px solid var(--sn-borde);
-  border-radius: var(--sn-r-tarjeta);
-  box-shadow: var(--sn-sombra);
   padding: clamp(20px, 4vw, 36px);
 }
 .pa .pa-ultima__rotulo {

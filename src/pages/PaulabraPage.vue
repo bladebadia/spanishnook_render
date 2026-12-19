@@ -18,8 +18,10 @@
       </div>
       <div v-else-if="!datos" class="pu-aviso"><q-spinner size="32px" color="primary" /></div>
       <p v-else-if="!datos.entrada" class="pu-aviso">{{ t('paulabras.noExiste') }}</p>
+    </div>
 
-      <template v-else>
+    <div v-if="!error && datos?.entrada" class="pu-rayas sn-rayas">
+      <div class="pu-tarjeta sn-rayas__tarjeta">
         <EntradaPaulabra
           :key="datos.entrada.id"
           :entrada="datos.entrada"
@@ -43,7 +45,7 @@
             :label="t('paulabras.verClases')"
           />
         </div>
-      </template>
+      </div>
     </div>
   </q-page>
 </template>
@@ -128,20 +130,33 @@ async function compartir(e: Paulabra) {
 
 <style scoped>
 .pu {
+  display: flex;
+  flex-direction: column;
   background: var(--sn-papel);
   color: var(--sn-tinta);
 }
 .pu-contenedor {
+  width: 100%;
+  max-width: calc(860px + 2 * var(--sn-margen));
+  margin-inline: auto;
+  padding: 12px var(--sn-margen);
+}
+/* Las rayas llegan hasta el pie aunque la entrada sea corta */
+.pu-rayas {
+  flex: 1 0 auto;
+  border-block: 2px solid var(--sn-tinta);
+  padding: clamp(32px, 6vw, 72px) var(--sn-margen);
+}
+.pu-tarjeta {
   max-width: 860px;
   margin-inline: auto;
-  padding: clamp(20px, 4vw, 40px) var(--sn-margen) var(--sn-seccion);
+  padding: clamp(20px, 4vw, 36px);
 }
 .pu-volver {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-bottom: 16px;
   color: var(--sn-burdeos);
   font-weight: 600;
   text-decoration: none;
