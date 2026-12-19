@@ -185,7 +185,9 @@ const grupos = computed(() => {
   .pa-gatito {
     position: absolute;
     right: clamp(16px, 3vw, 64px);
-    bottom: clamp(20px, 2vw, 40px);
+    /* Centrado en altura con el texto */
+    top: 50%;
+    transform: translateY(-50%);
     width: clamp(110px, 8.5vw, 200px);
     margin: 0;
   }
