@@ -73,5 +73,5 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - Migración `20261219110000_paulabras.sql` (tabla y bucket `paulabras`) aplicada el 19-dic. Es independiente del orden del punto 11.
    - Publicada con fecha futura = programada: la RLS la enseña ese día (hora de Madrid), sin cron.
    - El enlace del menú está apagado: `PAULABRAS_EN_MENU` en `src/utils/paulabras.ts`. Encenderlo cuando haya 4 o 5 entradas y añadir `/Paulabras` al sitemap.
-   - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) SIN aplicar: hasta entonces todo funciona, pero guardar una entrada con juego da error.
+   - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) aplicada el 19-dic.
    - Comentarios de los alumnos: segunda fase, sin empezar.
