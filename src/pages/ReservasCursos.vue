@@ -694,7 +694,10 @@ const cargarCurso = async (idNum: number) => {
   }
 };
 
-/** Programa y sus grupos visibles (el primero, el más antiguo: Grupo 1). */
+/**
+ * Programa y sus grupos (el primero, el más antiguo: Grupo 1). Un curso oculto no sale en
+ * /Clases, pero se puede ver con su enlace directo (así lo revisa Paula antes de publicarlo).
+ */
 const cargarPrograma = async (programaId: number) => {
   const [resPrograma, resGrupos] = await Promise.all([
     supabase.from('programas_curso').select(COLUMNAS_PROGRAMA).eq('id', programaId).maybeSingle(),
@@ -702,7 +705,6 @@ const cargarPrograma = async (programaId: number) => {
       .from('cursos_grupales')
       .select(COLUMNAS_CURSO)
       .eq('programa_id', programaId)
-      .eq('visibilidad', true)
       .order('id', { ascending: true }),
   ]);
   if (resPrograma.error) throw resPrograma.error;
