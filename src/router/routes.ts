@@ -139,6 +139,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('pages/MaterialesPage.vue'),
     meta: { layout: 'empty' },
   },
+  {
+    path: '/Paulabras',
+    component: () => import('pages/PaulabrasPage.vue'),
+    meta: { layout: 'empty' },
+  },
+  {
+    path: '/Paulabras/:slug',
+    component: () => import('pages/PaulabraPage.vue'),
+    meta: { layout: 'empty' },
+  },
   // Always leave this as last one,
   // but you can also remove it
   {

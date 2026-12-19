@@ -190,7 +190,7 @@ const legal: TextosLegales = {
           'Supabase: hosting of user accounts and the database (servers in the European Union, Paris).',
           'Render: hosting of the website.',
           'Stripe: payment processing. SpanishNook never has access to full card details.',
-          'Google: sign-in with a Google account; Google Calendar and Google Meet for classes (the User email address may appear in the class invitation); Google Analytics, only if analytics cookies are accepted.',
+          'Google: sign-in with a Google account; Google Calendar and Google Meet for classes (the email address may appear in the class invitation); Google Analytics, only if analytics cookies are accepted.',
           'Resend: sending emails (booking confirmations, notices and account messages).',
         ],
         despues: [

@@ -69,3 +69,8 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    5. En Stripe, añadir `charge.dispute.created` al webhook de `stripe-webhook` y confirmar que tiene `charge.refunded`.
    - Reembolso total en Stripe = la web retira créditos, material, clases o plaza y avisa a Paula. Parcial o de suscripción: solo avisa. Pagos anteriores al despliegue no están en `entregas_pago`: créditos y materiales se retiran a mano.
    - Condiciones reescritas: desistimiento de 14 días también en clases y cursos. Falta la casilla de consentimiento antes de pagar y el botón de desistimiento (obligatorio desde el 25-ene-2027, art. 106 bis TRLGDCU).
+12. **Paulabras** (enciclopedia de palabras y expresiones; rama `seguridad-politicas`, 19-dic, SIN subir): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).
+   - Aplicar la migración `20261219110000_paulabras.sql` (tabla y bucket `paulabras`) antes de publicar la web.
+   - Publicada con fecha futura = programada: la RLS la enseña ese día (hora de Madrid), sin cron.
+   - El enlace del menú está apagado: `PAULABRAS_EN_MENU` en `src/utils/paulabras.ts`. Encenderlo cuando haya 4 o 5 entradas y añadir `/Paulabras` al sitemap.
+   - Comentarios de los alumnos: segunda fase, sin empezar.

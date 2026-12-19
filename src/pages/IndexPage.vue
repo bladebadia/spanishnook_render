@@ -105,6 +105,9 @@
       </div>
     </div>
 
+    <!-- Última entrada de Paulabras (sin entradas no sale nada) -->
+    <PaulabraInicio />
+
     <!-- 4. Opiniones -->
     <section class="ini-seccion">
       <div class="sn-contenedor">
@@ -425,6 +428,7 @@ import { useQuasar } from 'quasar';
 import { useAuth } from '../stores/auth';
 import { supabase } from '../supabaseClient';
 import { useMeta } from 'quasar';
+import PaulabraInicio from 'src/components/PaulabraInicio.vue';
 
 // Importar los estilos CSS
 import '../css/pages/IndexPage.css';

@@ -63,6 +63,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { PAULABRAS_EN_MENU } from 'src/utils/paulabras';
 import { mdiInstagram, mdiMusicNote, mdiWhatsapp, mdiYoutube } from '@quasar/extras/mdi-v6';
 
 const { t } = useI18n();
@@ -73,6 +74,9 @@ const enlaces = computed(() => [
   { to: '/Clases', icono: 'school', texto: t('clases') },
   { to: '/TestNivel', icono: 'quiz', texto: t('testNivel') },
   { to: '/Materiales', icono: 'menu_book', texto: t('cuadernos') },
+  ...(PAULABRAS_EN_MENU
+    ? [{ to: '/Paulabras', icono: 'auto_stories', texto: t('paulabras.menu') }]
+    : []),
   { to: '/SobreSpanish', icono: 'face', texto: t('sobre') },
   { to: '/Contacto', icono: 'mail', texto: t('contacto') },
 ]);

@@ -131,6 +131,16 @@
           </q-btn>
 
           <q-btn
+            v-if="PAULABRAS_EN_MENU"
+            flat
+            :to="'/Paulabras'"
+            class="nave-btn"
+            :class="{ 'nave-btn-active': activeButton === 'paulabras' }"
+          >
+            {{ t('paulabras.menu') }}
+          </q-btn>
+
+          <q-btn
             flat
             :to="'/SobreSpanish'"
             exact
@@ -204,6 +214,7 @@ import MenuLateral from '../components/MenuLateral.vue';
 import AvisoCookies from '../components/AvisoCookies.vue';
 import { mdiWhatsapp } from '@quasar/extras/mdi-v6';
 import { useI18n } from 'vue-i18n';
+import { PAULABRAS_EN_MENU } from 'src/utils/paulabras';
 import { useIdioma } from 'src/utils/idioma';
 import { useAuth } from '../stores/auth';
 import { useRoute, useRouter } from 'vue-router';
@@ -286,6 +297,7 @@ watch(
     else if (newPath === '/Materiales') activeButton.value = 'materiales';
     else if (newPath === '/SobreSpanish') activeButton.value = 'sobre';
     else if (newPath === '/Contacto') activeButton.value = 'contacto';
+    else if (newPath.startsWith('/Paulabras')) activeButton.value = 'paulabras';
     else activeButton.value = '';
   },
   { immediate: true },
@@ -293,7 +305,8 @@ watch(
 
 // Ancho mínimo para la barra completa: con menos, las 6 opciones se partían en
 // varias líneas ("Test de nivel", "Sobre SpanishNook") y se usa el menú lateral
-const ANCHO_BARRA_COMPLETA = 1150;
+// (con Paulabras son 7)
+const ANCHO_BARRA_COMPLETA = PAULABRAS_EN_MENU ? 1280 : 1150;
 const hayBarraCompleta = () =>
   typeof window !== 'undefined' && window.innerWidth >= ANCHO_BARRA_COMPLETA;
 

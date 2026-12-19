@@ -77,7 +77,7 @@ export const create = defineSsrCreate((/* { ... } */) => {
     [
       '/Clases', '/ComprarPacks', '/Reservas', '/ReservasCursos', '/TestNivel',
       '/Materiales', '/SobreSpanish', '/Contacto', '/Aviso', '/Privacidad',
-      '/Cookies', '/Condiciones',
+      '/Cookies', '/Condiciones', '/Paulabras',
     ].map((p) => [p.toLowerCase(), p]),
   );
   app.use((req, res, next) => {

@@ -76,6 +76,20 @@
             <q-item
               clickable
               v-ripple
+              :active="seccionActual === 'paulabras'"
+              @click="cambiarSeccion('paulabras')"
+              class="menu-item"
+            >
+              <q-item-section avatar>
+                <q-icon name="auto_stories" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>{{ t('adminPanel.paulabras') }}</q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item
+              clickable
+              v-ripple
               :active="seccionActual === 'opiniones'"
               @click="cambiarSeccion('opiniones')"
               class="menu-item"
@@ -116,6 +130,11 @@
         <!-- Sección Calendario -->
         <div v-if="seccionActual === 'calendario'">
           <AdminCalendario />
+        </div>
+
+        <!-- Sección Paulabras -->
+        <div v-if="seccionActual === 'paulabras'">
+          <AdminPaulabras />
         </div>
 
         <!-- Sección Cursos -->
@@ -731,6 +750,7 @@ import AdminOpiniones from 'src/components/admin/AdminOpiniones.vue';
 import AdminCalendario from 'src/components/admin/AdminCalendario.vue';
 import AdminCursos from 'src/components/admin/AdminCursos.vue';
 import AdminMensajes from 'src/components/admin/AdminMensajes.vue';
+import AdminPaulabras from 'src/components/admin/AdminPaulabras.vue';
 import { useI18n } from 'vue-i18n';
 
 // Interfaces
