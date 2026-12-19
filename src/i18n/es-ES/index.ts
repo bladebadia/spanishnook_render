@@ -991,11 +991,11 @@ export default {
   paulabras: {
     menu: 'Paulabras',
     titulo: 'Paulabras del español',
-    subtitulo: 'Una enciclopedia para dejarse llevar por el idioma',
+    subtitulo: 'Palabras y expresiones para dejarse llevar por el idioma',
     explica:
-      'En este rincón aprenderemos con regularidad palabras y expresiones nuevas: unas de uso diario y otras más curiosas. Veremos qué significan, cómo se usan y qué otros sentidos esconden.',
+      'En este rincón aprenderemos palabras y expresiones nuevas, algunas de uso diario y otras más curiosas. Veremos qué significan, cómo se usan y qué otros sentidos esconden.',
     metaDescripcion:
-      'Enciclopedia de palabras y expresiones del español: qué significan, cómo se usan, ejemplos y traducción al inglés.',
+      'Palabras y expresiones del español: qué significan, cómo se usan, ejemplos y traducción al inglés.',
     ultima: 'Última entrada',
     todas: 'Todas las entradas',
     buscar: 'Buscar una palabra o expresión',
@@ -1004,6 +1004,7 @@ export default {
     expresiones: 'Expresiones',
     palabra: 'Palabra',
     expresion: 'Expresión',
+    estructura: 'Estructura',
     ejemplos: 'Ejemplos',
     escuchar: 'Audio',
     documento: 'Documento',
@@ -1049,6 +1050,8 @@ export default {
     fechaAyuda: 'Si la fecha es futura, la entrada queda programada y sale ese día.',
     explicacion: 'Explicación',
     explicacionAyuda: 'Cuéntalo como en clase: qué significa, cuándo se usa y alguna curiosidad',
+    estructura: 'Estructura (opcional)',
+    estructuraAyuda: 'Por ejemplo: acabar de + infinitivo. Si la dejas vacía, no sale.',
     ejemploEs: 'Ejemplo en español',
     ejemploEn: 'Traducción',
     otroEjemplo: 'Añadir ejemplo',

@@ -23,6 +23,11 @@
         v-text="entrada.explicacion_texto"
       />
 
+      <p v-if="entrada.estructura" class="pe-estructura">
+        <span>{{ t('paulabras.estructura') }}:</span>
+        <strong lang="es">{{ entrada.estructura }}</strong>
+      </p>
+
       <template v-if="entrada.ejemplos.length">
         <h3 class="pe-h3">{{ t('paulabras.ejemplos') }}</h3>
         <ul class="pe-ejemplos">
@@ -187,6 +192,16 @@ const html = computed(() =>
 }
 .pe-explica :deep(a) {
   color: var(--sn-burdeos);
+}
+.pe .pe-estructura {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin-top: 20px;
+  padding: 10px 14px;
+  border-radius: var(--sn-r-campo);
+  background: var(--sn-burdeos-tenue);
+  overflow-wrap: anywhere;
 }
 .pe-h3 {
   font-family: var(--sn-fuente-titulos);

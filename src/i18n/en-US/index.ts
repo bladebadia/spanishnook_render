@@ -987,11 +987,11 @@ export default {
   paulabras: {
     menu: 'Paulabras',
     titulo: 'Paulabras del español',
-    subtitulo: 'An encyclopedia for wandering through Spanish',
+    subtitulo: 'Words and expressions for wandering through Spanish',
     explica:
-      'In this nook we will regularly learn new words and expressions: some for everyday use and others more unusual. We will see what they mean, how they are used and what other meanings they hide.',
+      'In this nook we will learn new words and expressions, some for everyday use and others more unusual. We will see what they mean, how they are used and what other meanings they hide.',
     metaDescripcion:
-      'An encyclopedia of Spanish words and expressions: what they mean, how they are used, examples and English translations.',
+      'Spanish words and expressions: what they mean, how they are used, examples and English translations.',
     ultima: 'Latest entry',
     todas: 'All entries',
     buscar: 'Search for a word or expression',
@@ -1000,6 +1000,7 @@ export default {
     expresiones: 'Expressions',
     palabra: 'Word',
     expresion: 'Expression',
+    estructura: 'Structure',
     ejemplos: 'Examples',
     escuchar: 'Audio',
     documento: 'Document',
@@ -1045,6 +1046,8 @@ export default {
     fechaAyuda: 'If the date is in the future, the entry is scheduled and goes live that day.',
     explicacion: 'Explanation',
     explicacionAyuda: 'Explain it as you would in class: what it means, when it is used and something curious about it',
+    estructura: 'Structure (optional)',
+    estructuraAyuda: 'For example: acabar de + infinitivo. If you leave it empty, it is not shown.',
     ejemploEs: 'Example in Spanish',
     ejemploEn: 'Translation',
     otroEjemplo: 'Add example',
