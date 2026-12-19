@@ -102,7 +102,8 @@ export default defineConfig((ctx) => {
       server: {
         type: 'http',
       },
-      host: '0.0.0.0',
+      // Solo este ordenador. Para verla desde el móvil en la misma wifi: npm run dev -- -H 0.0.0.0
+      host: 'localhost',
       port: 9000,
       open: true, // Esto abre el navegador automáticamente
     },

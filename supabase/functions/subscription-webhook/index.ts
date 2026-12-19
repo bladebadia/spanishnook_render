@@ -9,7 +9,6 @@
  *
  * B) Sin firma, desde la web (requiere sesión):
  *    { action: 'toggle_cancel', subscriptionId, cancel: boolean }  → solo el dueño (o admin).
- *    { action: 'get_price_details', priceId }                      → importe de un precio.
  *    { course_id | courseId, idioma? }                             → Checkout de suscripción.
  *      El precio sale de cursos_grupales.stripe_price_id (se ignora priceId de la web).
  */
@@ -425,16 +424,6 @@ Deno.serve(async (req) => {
 
     const body = await leerJson(req);
     if (!body) return errores.entrada("JSON no válido.");
-
-    if (body.action === "get_price_details") {
-      if (typeof body.priceId !== "string" || !body.priceId.startsWith("price_")) return errores.entrada("priceId no válido.");
-      try {
-        const price = await clienteStripe().prices.retrieve(body.priceId);
-        return json({ amount: price.unit_amount, currency: price.currency });
-      } catch {
-        return errores.entrada("No encontrado.");
-      }
-    }
 
     const user = await usuarioDesdePeticion(req);
     if (!user) return errores.sinSesion();

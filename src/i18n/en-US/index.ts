@@ -523,6 +523,7 @@ export default {
     codigoIncorrecto: 'The code is not correct.',
     codigoCaducado: 'The code has expired. Ask for a new one.',
     demasiadosIntentos: 'Too many attempts. Ask for a new code.',
+    limiteIntentos: 'Too many attempts. Try again later or write to us.',
     esperaCodigo: 'Wait a minute before asking for another code.',
     errorEnviarCodigo: 'The code could not be sent. Please try again.',
     errorEliminar: 'The account could not be deleted. Please try again or contact us.',

@@ -18,7 +18,7 @@
  *   POST { accion: 'enviarCodigo', idioma? }        → { ok: true }
  *   POST { password? , codigo?, idioma? }           → { message }
  * Errores con { error, motivo }: motivo = 'contrasena_incorrecta' | 'codigo_incorrecto' |
- *   'codigo_caducado' | 'demasiados_intentos' | 'espera' | 'falta_confirmacion'.
+ *   'codigo_caducado' | 'demasiados_intentos' | 'espera' | 'limite' | 'falta_confirmacion'.
  */
 import { sacarDelCurso } from "../_shared/bajas.ts";
 import { cabeUnoMas } from "../_shared/limites.ts";
@@ -34,6 +34,8 @@ const ESTADOS_VIVOS = ["active", "trialing", "past_due", "unpaid", "incomplete"]
 const MINUTOS_CODIGO = 15;
 const MAX_INTENTOS = 5;
 const SEGUNDOS_ENTRE_ENVIOS = 60;
+const MAX_CODIGOS_DIA = 10;
+const MAX_CONTRASENAS_HORA = 10;
 
 function correoDespedida(nombre: string | null, idioma: Idioma) {
   const en = idioma === "en";
@@ -139,6 +141,11 @@ Deno.serve(async (req) => {
         return rechazo("espera", "Espera un minuto antes de pedir otro código.", 429);
       }
 
+      // Cada código admite 5 intentos: con un tope diario no se puede probar a base de pedir códigos
+      if (!(await cabeUnoMas(`borrado:codigos:${user.id}`, MAX_CODIGOS_DIA, 86_400))) {
+        return rechazo("limite", "Has pedido demasiados códigos. Inténtalo mañana o escríbenos.", 429);
+      }
+
       const codigo = codigoAleatorio();
       const { error: errGuardar } = await supabase.from("codigos_borrado_cuenta").upsert({
         user_id: user.id,
@@ -159,6 +166,9 @@ Deno.serve(async (req) => {
     if (tieneContrasena(user)) {
       if (typeof body.password !== "string" || !body.password) {
         return rechazo("falta_confirmacion", "Escribe tu contraseña.", 400);
+      }
+      if (!(await cabeUnoMas(`borrado:contrasena:${user.id}`, MAX_CONTRASENAS_HORA, 3600))) {
+        return rechazo("limite", "Demasiados intentos. Vuelve a probar dentro de una hora.", 429);
       }
       if (!(await contrasenaValida(user.email, body.password))) {
         return rechazo("contrasena_incorrecta", "La contraseña no es correcta.");

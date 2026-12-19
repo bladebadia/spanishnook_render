@@ -529,6 +529,7 @@ export default {
     codigoIncorrecto: 'El código no es correcto.',
     codigoCaducado: 'El código ha caducado. Pide uno nuevo.',
     demasiadosIntentos: 'Demasiados intentos. Pide un código nuevo.',
+    limiteIntentos: 'Demasiados intentos. Vuelve a probar más tarde o escríbenos.',
     esperaCodigo: 'Espera un minuto antes de pedir otro código.',
     errorEnviarCodigo: 'No se pudo enviar el código. Inténtalo de nuevo.',
     errorEliminar: 'No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos.',

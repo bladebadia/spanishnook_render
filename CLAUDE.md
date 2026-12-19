@@ -19,7 +19,7 @@ Web de clases de español online de Paula (hermana de Miguel). Producción: http
 
 ## Comandos
 
-- `npm run dev` (puerto 9000), `npm run lint`, `npx quasar build -m ssr`.
+- `npm run dev` (puerto 9000, solo este ordenador; para abrirla desde el móvil en la misma wifi: `npm run dev -- -H 0.0.0.0`), `npm run lint`, `npx quasar build -m ssr`.
 - Edge Functions: no hay `supabase/config.toml`. Primero `supabase link --project-ref zleqsdfpjepdangitcxv`.
   Desplegar siempre con `supabase functions deploy <nombre> --no-verify-jwt` (cada función se autentica sola en `_shared/auth.ts`).
 - `tsconfig.json` excluye `./supabase`: el código Deno no pasa por vue-tsc.
@@ -56,7 +56,7 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
 5. Inglés: legales traducidos (`src/i18n/*/legal.ts`, módulo aparte de vue-i18n por los @ y llaves; prevalece el español). Cursos: columna `textos_en` (migración 20261111090000, aplicada y subida el 11-nov) que se rellena en el panel.
 6. ~~Postgres y OTP~~ Hecho el 10-nov: Postgres 17.11.0.018 (copia previa en `SpanishNook/backups/2026-11-10-antes-upgrade-postgres`, fuera del repo) y caducidad del OTP corregida. La protección de contraseñas filtradas requiere plan Pro: no se activa.
 7. Panel de administración con el estilo antiguo (funciona; solo es visual; Miguel no quiere cambiarlo). Opiniones y mensajes de contacto ya se gestionan desde el panel.
-8. Despliegue (sirve Render, no Vercel; no se ha mirado cuál de los dos ficheros de bloqueo usa, así que se actualizan ambos): se instala con **pnpm** (`pnpm-lock.yaml` + override de `vue` en `package.json`). Al cambiar dependencias, regenerar con `npx pnpm@9.15.9 install --lockfile-only`; si no, el despliegue falla en silencio y producción se queda en la versión anterior.
+8. Despliegue (sirve Render, no Vercel; no se ha mirado cuál de los dos ficheros de bloqueo usa, así que se actualizan ambos): se instala con **pnpm** (`pnpm-lock.yaml` + override de `vue` en `package.json`). Al cambiar dependencias, regenerar con `npx pnpm@9.15.9 install --lockfile-only`. No usar `npm audit fix`: sube Quasar a una versión que pide Node 22.22 o más; si no, el despliegue falla en silencio y producción se queda en la versión anterior.
 9. **Cursos con varios horarios** (en `master` desde el 19-dic): pestaña Cursos rehecha (`src/components/admin/AdminCursos.vue`). Un curso = ficha en `programas_curso` + un grupo de `cursos_grupales` por horario (plazas, alumnos, lista de espera, Meet y estado propios). Editor con formato limitado a la paleta de la marca (`EditorTexto.vue`, `estiloTexto.ts`, `htmlSeguro.ts`).
    - Migración `20261217090000_guardar_curso.sql` (funciones `guardar_curso` y `borrar_curso`) aplicada el 19-dic.
    - Falta probar con el curso de prueba oculto «PRUEBA: Conversación B1 en otoño» (programa 1, grupos 57 y 58, creado el 19-dic por SQL; `/ReservasCursos?programa=1`; no pagar, Stripe es live): en la web sale el desplegable «Elige tu horario» con la hora local del alumno y la de Madrid. Probar también el aviso de clases que chocan y `cancel-reserva` (motivo 'curso'). Borrar las pruebas al terminar (preguntar antes).
@@ -66,7 +66,8 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    2. Desplegar `lista-espera` (nueva), `contacto`, `send-booking-email`, `cancel-reserva`, `delete-account`, `cerrar-curso`, `stripe-webhook`, `subscription-webhook`.
    3. Publicar la web.
    4. Migración `20261219100000_cierre_permisos_anonimos.sql` (antes de publicar la web rompería la lista de espera de los visitantes). Desde entonces, cada migración tiene que dar sus permisos con `grant`.
-   5. En Stripe, añadir `charge.dispute.created` al webhook de `stripe-webhook` y confirmar que tiene `charge.refunded`.
+   5. Migración `20261219150000_reserva_tipo_obligatorio.sql` (independiente, se puede aplicar ya): reservar con crédito con el tipo vacío cambiaba créditos de conversación por generales.
+   6. En Stripe, añadir `charge.dispute.created` al webhook de `stripe-webhook` y confirmar que tiene `charge.refunded`.
    - Reembolso total en Stripe = la web retira créditos, material, clases o plaza y avisa a Paula. Parcial o de suscripción: solo avisa. Pagos anteriores al despliegue no están en `entregas_pago`: créditos y materiales se retiran a mano.
    - Condiciones reescritas: desistimiento de 14 días también en clases y cursos. Falta la casilla de consentimiento antes de pagar y el botón de desistimiento (obligatorio desde el 25-ene-2027, art. 106 bis TRLGDCU).
 12. **Paulabras** (palabras y expresiones; rama `seguridad-politicas`, 19-dic, SIN subir): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).

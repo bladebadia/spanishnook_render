@@ -1301,6 +1301,7 @@ const MENSAJE_MOTIVO: Record<string, string> = {
   codigo_caducado: 'personal.codigoCaducado',
   demasiados_intentos: 'personal.demasiadosIntentos',
   espera: 'personal.esperaCodigo',
+  limite: 'personal.limiteIntentos',
 };
 
 const enviarCodigoBorrado = async () => {

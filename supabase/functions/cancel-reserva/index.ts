@@ -139,7 +139,7 @@ async function cancelarUna(r: Reserva, tokenG: string | null): Promise<string | 
   if (!borradas || borradas.length === 0) return "Ya estaba cancelada";
 
   // 2. Devolver el crédito; si falla, se restaura la reserva
-  const { error: errRpc } = await supabase.rpc("devolver_credito", { user_uuid: r.user_id, tipo_clase: r.tipo ?? "normal" });
+  const { error: errRpc } = await supabase.rpc("devolver_credito", { user_uuid: r.user_id, tipo_clase: r.tipo ?? "conversacion" });
   if (errRpc) {
     console.error(`[cancel-reserva] devolver_credito falló para ${r.id}: ${errRpc.message}`);
     const { error: errRest } = await supabase.from("reservas").insert({
@@ -157,7 +157,7 @@ async function cancelarUna(r: Reserva, tokenG: string | null): Promise<string | 
       stripe_payment_intent: r.stripe_payment_intent,
       user_id: r.user_id,
       concepto: "clase_cancelada",
-      tipo_credito: (r.tipo ?? "normal") === "normal" ? "normal" : "conversacion",
+      tipo_credito: r.tipo === "normal" ? "normal" : "conversacion",
       cantidad: 1,
       referencia: `reserva:${r.id}`,
     });

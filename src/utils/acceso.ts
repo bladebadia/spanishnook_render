@@ -7,9 +7,12 @@
  */
 export const LOGIN_GOOGLE_ACTIVO = true;
 
-/** Ruta interna segura a la que volver tras entrar (?redirect=/ruta); si no, el área personal. */
+/**
+ * Ruta interna segura a la que volver tras entrar (?redirect=/ruta); si no, el área personal.
+ * Nada de '//otra.com' ni '/\otra.com' (el navegador lo lee igual) ni caracteres de control.
+ */
 export function destinoSeguro(valor: unknown): string {
-  return typeof valor === 'string' && valor.startsWith('/') && !valor.startsWith('//')
+  return typeof valor === 'string' && /^\/(?![/\\])[^\\\p{Cc}]*$/u.test(valor)
     ? valor
     : '/AreaPersonal';
 }
