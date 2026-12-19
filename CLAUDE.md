@@ -74,5 +74,5 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - Publicada con fecha futura = programada: la RLS la enseña ese día (hora de Madrid), sin cron.
    - En el menú, el pie y el sitemap. El quiz sale solo en la Paulabra de la semana (la más reciente): en inicio, en `/Paulabras` y en su página. El índice no enseña traducciones.
    - Juego opcional por entrada (adivinar el significado entre tres; `JuegoPaulabra.vue`). La explicación está siempre en el HTML, tapada hasta que se responde. Migración `20261219120000_paulabras_juego.sql` (columna `juego`) aplicada el 19-dic.
-   - Quiz con opciones en inglés opcionales (`juego.en`, sale en la web en inglés) y nivel A1-C2. Migración `20261219130000_paulabras_nivel.sql` (columna `nivel`) SIN aplicar: todo funciona, pero guardar una entrada con nivel da error. Al aplicarla, quitar el reintento de `cargarIndice`.
+   - Quiz con opciones en inglés opcionales (`juego.en`, sale en la web en inglés) y nivel A1-C2. Migración `20261219130000_paulabras_nivel.sql` (columna `nivel`) aplicada el 19-dic.
    - Comentarios de los alumnos: segunda fase, sin empezar.

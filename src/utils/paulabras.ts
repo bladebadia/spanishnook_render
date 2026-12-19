@@ -43,7 +43,7 @@ export interface ResumenPaulabra {
   tipo: TipoPaulabra;
   traduccion: string;
   fecha_publicacion: string;
-  /** null = sin nivel. No llega si falta la migración 20261219130000. */
+  /** null = sin nivel. */
   nivel?: Nivel | null;
 }
 
@@ -59,27 +59,22 @@ export interface Paulabra extends ResumenPaulabra {
   publicada: boolean;
 }
 
-const COLUMNAS_RESUMEN = 'id,slug,titulo,tipo,traduccion,fecha_publicacion';
+const COLUMNAS_RESUMEN = 'id,slug,titulo,tipo,traduccion,fecha_publicacion,nivel';
 // Todas: así la web y el panel funcionan también mientras falte alguna columna nueva
 export const COLUMNAS_PAULABRA = '*';
-/** Error de Postgres: la columna pedida no existe. */
-const FALTA_COLUMNA = '42703';
 
 // La base de datos ya oculta borradores y programadas a los visitantes. El filtro se repite
 // aquí porque la administradora sí puede leerlas y en la web tiene que ver lo mismo que todos.
 export async function cargarIndice(): Promise<ResumenPaulabra[]> {
-  const pedir = (columnas: string) =>
-    supabase
-      .from('paulabras')
-      .select(columnas)
-      .eq('publicada', true)
-      .lte('fecha_publicacion', hoyMadridISO())
-      .order('fecha_publicacion', { ascending: false })
-      .order('id', { ascending: false });
-  let { data, error } = await pedir(`${COLUMNAS_RESUMEN},nivel`);
-  if (error?.code === FALTA_COLUMNA) ({ data, error } = await pedir(COLUMNAS_RESUMEN));
+  const { data, error } = await supabase
+    .from('paulabras')
+    .select(COLUMNAS_RESUMEN)
+    .eq('publicada', true)
+    .lte('fecha_publicacion', hoyMadridISO())
+    .order('fecha_publicacion', { ascending: false })
+    .order('id', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as unknown as ResumenPaulabra[];
+  return (data ?? []) as ResumenPaulabra[];
 }
 
 /** Una entrada publicada por su dirección; sin dirección, la más reciente. */
