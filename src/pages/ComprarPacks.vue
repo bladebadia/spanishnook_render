@@ -151,7 +151,7 @@ import { useQuasar, useMeta } from 'quasar';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const { user } = useAuth();
 const $q = useQuasar();
@@ -294,6 +294,7 @@ const comprarPack = async (pack: PackCreditos) => {
         },
         body: JSON.stringify({
           priceId: pack.id,
+          idioma: locale.value.startsWith('en') ? 'en' : 'es',
           userId: user.value.id,
           userEmail: user.value.email,
           packCreditos: pack.creditos,

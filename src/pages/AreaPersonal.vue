@@ -876,6 +876,7 @@ import {
   proximaFechaDiaSemana,
   rangoHoraLocal,
   rangoHoraMadrid,
+  zonaUsuario,
 } from 'src/utils/zonaHoraria';
 
 const $q = useQuasar();
@@ -1093,7 +1094,12 @@ const cancelarSeleccionadas = () => {
       cargandoOperacion.value = true;
       try {
         const { data, error } = await supabase.functions.invoke('cancel-reserva', {
-          body: { reservaIds: seleccionadas.value },
+          // Sin idioma ni zona, el correo saldría en el idioma nativo del perfil y solo con hora de Madrid
+          body: {
+            reservaIds: seleccionadas.value,
+            idioma: idiomaCorreos(),
+            zonaHoraria: zonaUsuario(),
+          },
         });
 
         if (error) throw error;

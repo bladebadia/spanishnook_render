@@ -11,6 +11,7 @@ import {
   hoyMadridISO,
   sumarDiasISO,
   sumarMesesISO,
+  zonaUsuario,
 } from 'src/utils/zonaHoraria';
 
 // --- INTERFACES ---
@@ -231,7 +232,11 @@ export function useReservasClases() {
     }).onOk(() => {
       void (async () => {
         const { error } = await supabase.functions.invoke('cancel-reserva', {
-          body: { reservaId: r.id },
+          body: {
+            reservaId: r.id,
+            idioma: locale.value.startsWith('en') ? 'en' : 'es',
+            zonaHoraria: zonaUsuario(),
+          },
         });
         if (error) {
           $q.notify({ type: 'negative', message: t('reservasClases.errorCancelar') });

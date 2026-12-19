@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n';
 export function useSuscripciones() {
   const { user } = useAuth();
   const $q = useQuasar();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const procesando = ref(false);
 
   /**
@@ -28,6 +28,7 @@ export function useSuscripciones() {
           priceId: priceId,
           user_id: user.value.id,
           course_id: courseId,
+          idioma: locale.value.startsWith('en') ? 'en' : 'es',
           customer_email: user.value.email,
           customer_name: user.value.user_metadata?.nombre || user.value.email,
         },

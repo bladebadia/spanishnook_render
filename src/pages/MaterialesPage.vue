@@ -349,6 +349,7 @@ const comprarConStripe = async (mat: Material | null) => {
     const { data, error } = await supabase.functions.invoke('checkout-material', {
       body: {
         materialId: mat.id,
+        idioma: locale.value.startsWith('en') ? 'en' : 'es',
         titulo: mat.titulo,
         precio: mat.precio,
         returnUrl: `${window.location.origin}/Materiales?pago=completado`,
