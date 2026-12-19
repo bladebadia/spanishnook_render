@@ -104,52 +104,52 @@ const legal: TextosLegales = {
         titulo: 'Categorías de datos personales',
         subtitulo: true,
         parrafos: [
-          'Tratamos solo los datos que nos das o que se generan al usar el servicio:',
+          'SpanishNook trata únicamente los datos que el Usuario facilita o que se generan al utilizar el servicio:',
         ],
         lista: [
-          'Cuenta: nombre, apellido, email y, si lo indicas, teléfono.',
+          'Cuenta: nombre, apellido, correo electrónico y, si se indica, teléfono.',
           'Perfil de estudiante: idioma nativo, nivel, experiencia previa, uso del español e intereses.',
           'Clases y compras: reservas, cursos, créditos, materiales y pagos (sin los datos completos de la tarjeta).',
-          'Mensajes que nos envías por el formulario de contacto y email con el que te apuntas a una lista de espera.',
-          'Opiniones: si envías una y la publicamos, se muestran tu nombre, tu país, tu valoración y tu comentario.',
+          'Mensajes enviados mediante el formulario de contacto y correo electrónico facilitado para una lista de espera.',
+          'Opiniones: si se publican, se muestran el nombre, el país, la valoración y el comentario del Usuario.',
         ],
         despues: [
-          'No pedimos datos especialmente protegidos (artículo 9 del RGPD), como los de salud.',
+          'No se solicitan categorías especiales de datos (artículo 9 del RGPD), como los datos de salud.',
         ],
       },
       {
         titulo: 'Base legal para el tratamiento de los datos personales',
         subtitulo: true,
         lista: [
-          'Ejecución del contrato: gestionar tu cuenta, tus clases, tus cursos, tus compras y los correos sobre ellos.',
-          'Consentimiento: responder a tus mensajes, avisarte si estás en una lista de espera, publicar tu opinión y usar las cookies de análisis. Puedes retirarlo cuando quieras, sin que eso afecte a lo ya hecho.',
-          'Obligación legal: conservar las facturas y los datos fiscales.',
-          'Interés legítimo: proteger la web frente a abusos, por ejemplo limitando los envíos repetidos de un formulario.',
+          'Ejecución del contrato: gestión de la cuenta, las clases, los cursos, las compras y las comunicaciones relacionadas.',
+          'Consentimiento: respuesta a los mensajes, avisos de las listas de espera, publicación de opiniones y cookies de análisis. El Usuario puede retirarlo en cualquier momento, sin que ello afecte a los tratamientos anteriores.',
+          'Obligación legal: conservación de las facturas y los datos fiscales.',
+          'Interés legítimo: protección del Sitio Web frente a usos abusivos, por ejemplo mediante la limitación de envíos repetidos de un formulario.',
         ],
       },
       {
         titulo: 'Finalidad del tratamiento de los datos personales',
         subtitulo: true,
         lista: [
-          'Crear y gestionar tu cuenta.',
-          'Darte acceso a las clases, los cursos y los materiales.',
+          'Crear y gestionar la cuenta del Usuario.',
+          'Facilitar el acceso a las clases, los cursos y los materiales.',
           'Gestionar los pagos a través de Stripe.',
-          'Enviarte correos sobre tus reservas y compras, y responder a tus consultas.',
-          'Saber qué páginas se visitan, con Google Analytics y solo si lo aceptas.',
+          'Enviar comunicaciones sobre reservas y compras, y atender consultas.',
+          'Conocer las páginas visitadas mediante Google Analytics, solo con el consentimiento del Usuario.',
         ],
         despues: [
-          'No enviamos publicidad, no vendemos tus datos y no tomamos decisiones automatizadas sobre ti.',
+          'SpanishNook no envía publicidad, no vende los datos personales y no toma decisiones automatizadas sobre el Usuario.',
         ],
       },
       {
         titulo: 'Períodos de retención de los datos personales',
         subtitulo: true,
         lista: [
-          'Cuenta, perfil y reservas: mientras tengas la cuenta. Puedes eliminarla cuando quieras desde tu área personal y se borran esos datos.',
-          'Facturas y pagos: el tiempo que exige la ley, también en Stripe.',
-          'Mensajes de contacto: hasta que se resuelva tu consulta o pidas que los borremos.',
-          'Lista de espera: hasta que te avisamos de que el curso está abierto o nos pides salir.',
-          'Protección frente a abusos: una huella cifrada de la dirección IP, que se borra a los pocos días. No guardamos la IP en claro.',
+          'Cuenta, perfil y reservas: mientras el Usuario mantenga su cuenta. Puede eliminarla en cualquier momento desde su área personal, lo que conlleva la supresión de estos datos.',
+          'Facturas y pagos: durante el plazo que exige la ley, también en Stripe.',
+          'Mensajes de contacto: hasta que se resuelva la consulta o el Usuario solicite su supresión.',
+          'Lista de espera: hasta que se comunique la apertura del curso o el Usuario solicite la baja.',
+          'Protección frente a usos abusivos: se conserva durante unos días una huella cifrada de la dirección IP. La dirección IP no se almacena en claro.',
         ],
       },
       {
@@ -162,7 +162,7 @@ const legal: TextosLegales = {
           'Supabase: alojamiento de las cuentas de usuario y de la base de datos (servidores en la Unión Europea, París).',
           'Render: alojamiento de la web.',
           'Stripe: gestión de los pagos. SpanishNook no tiene acceso a los datos completos de las tarjetas.',
-          'Google: inicio de sesión con cuenta de Google; Google Calendar y Google Meet para las clases (tu email puede aparecer en la invitación de la clase); Google Analytics, solo si aceptas las cookies de análisis.',
+          'Google: inicio de sesión con cuenta de Google; Google Calendar y Google Meet para las clases (el correo electrónico del Usuario puede aparecer en la invitación de la clase); Google Analytics, solo si se aceptan las cookies de análisis.',
           'Resend: envío de correos electrónicos (confirmaciones de reserva, avisos y mensajes de la cuenta).',
         ],
         despues: [
@@ -173,7 +173,7 @@ const legal: TextosLegales = {
         titulo: 'Datos recibidos de Google',
         subtitulo: true,
         parrafos: [
-          'Si inicias sesión con Google, solo recibimos tu nombre, tu dirección de email y tu foto de perfil. Los usamos únicamente para crear tu cuenta, identificarte al entrar y comunicarnos contigo sobre tus clases. No los usamos para publicidad, no los vendemos y no los compartimos con terceros distintos de los proveedores indicados arriba. Puedes retirar el acceso en cualquier momento desde la configuración de tu cuenta de Google y eliminar tu cuenta de SpanishNook desde tu área personal.',
+          'Cuando el Usuario inicia sesión con Google, SpanishNook recibe únicamente su nombre, su dirección de correo electrónico y su foto de perfil. Estos datos se utilizan exclusivamente para crear la cuenta, identificar al Usuario y enviarle comunicaciones sobre sus clases. No se utilizan con fines publicitarios, no se venden y no se comparten con terceros distintos de los proveedores indicados en el apartado anterior.',
           'El uso que SpanishNook hace de la información recibida de las API de Google cumple la Política de datos de usuario de los servicios de API de Google (Google API Services User Data Policy), incluidos los requisitos de uso limitado.',
         ],
       },
@@ -202,7 +202,7 @@ const legal: TextosLegales = {
       {
         titulo: 'II. Aceptación y cambios en la política de privacidad',
         parrafos: [
-          'Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. Si el cambio necesita tu consentimiento, te lo pediremos antes.',
+          'Las modificaciones de esta política se publicarán en esta página con su fecha de actualización. Cuando un cambio requiera el consentimiento del Usuario, se solicitará previamente.',
         ],
       },
     ],
@@ -226,21 +226,21 @@ const legal: TextosLegales = {
       {
         titulo: 'Tipos de cookies utilizadas',
         parrafos: [
-          'Usamos estas cookies y datos guardados en tu navegador:',
+          'El Sitio Web utiliza las siguientes cookies y datos almacenados en el navegador:',
         ],
         lista: [
-          '**Necesarias (propias).** Mantienen tu sesión iniciada, recuerdan el carrito de clases y guardan lo que has elegido en el aviso de cookies. No requieren consentimiento.',
-          '**Idioma (propia, sn_idioma).** Recuerda el idioma que has elegido. Dura un año.',
-          '**Análisis (Google Analytics: _ga y _ga_…).** Miden qué páginas se visitan. Duran hasta dos años y solo se instalan si las aceptas.',
+          '**Necesarias (propias).** Mantienen la sesión iniciada, conservan el carrito de clases y recuerdan la elección realizada en el aviso de cookies. No requieren consentimiento.',
+          '**Idioma (propia, sn_idioma).** Recuerda el idioma elegido. Su duración es de un año.',
+          '**Análisis (Google Analytics: _ga y _ga_…).** Permiten conocer las páginas visitadas. Su duración máxima es de dos años y solo se instalan con el consentimiento del Usuario.',
         ],
         despues: [
-          'El pago se hace en la página de Stripe, que usa sus propias cookies para procesarlo y evitar fraudes.',
+          'El pago se realiza en la página de Stripe, que utiliza sus propias cookies para procesarlo y prevenir el fraude. Los vídeos incrustados proceden de YouTube, que puede instalar sus propias cookies cuando el Usuario los abre.',
         ],
       },
       {
         titulo: 'Consentimiento para el uso de cookies',
         parrafos: [
-          'La primera vez que entras te preguntamos si aceptas las cookies de análisis. Si las rechazas o no respondes, no se instalan y la web funciona igual. Puedes cambiar de opinión cuando quieras con el botón que hay al final de esta página.',
+          'En la primera visita se solicita al Usuario su consentimiento para las cookies de análisis. Si las rechaza o no responde, no se instalan y el Sitio Web funciona con normalidad. El Usuario puede modificar su elección en cualquier momento mediante el botón situado al final de esta página.',
         ],
       },
       {
@@ -262,170 +262,172 @@ const legal: TextosLegales = {
     secciones: [
       {
         titulo: 'Resumen',
-        parrafos: ['Lo más importante, en pocas líneas. El detalle está en los apartados de abajo.'],
+        parrafos: [
+          'Este resumen recoge los puntos principales. Las condiciones completas figuran en los apartados siguientes.',
+        ],
         lista: [
-          '**Clase individual:** si la cancelas con 24 horas o más, recuperas un crédito para otra clase. Con menos de 24 horas, la clase se pierde.',
-          '**Curso con suscripción mensual:** puedes darte de baja cuando quieras. No se te cobra el mes siguiente y conservas el acceso hasta el final del mes pagado.',
-          '**Curso de fechas cerradas:** un solo pago por el curso completo. Si no sale adelante, te devolvemos todo.',
-          '**Primeros 14 días desde la compra:** puedes desistir sin dar explicaciones y recuperar el dinero de lo que aún no se haya dado.',
+          '**Clase individual:** si el Usuario la cancela con al menos 24 horas de antelación, recupera un crédito para otra clase. Con menos de 24 horas, la clase se considera impartida.',
+          '**Curso con suscripción mensual:** el Usuario puede darse de baja en cualquier momento. No se realizan más cobros y el acceso se mantiene hasta el final del mes abonado.',
+          '**Curso de fechas cerradas:** se abona en un único pago. Si el curso no llega a celebrarse, se reembolsa el importe íntegro.',
+          '**Derecho de desistimiento:** durante los 14 días naturales siguientes a la compra, el Usuario puede desistir sin indicar el motivo y recuperar el importe de la parte no impartida.',
         ],
       },
       {
-        titulo: 'Quiénes somos y qué regulan estas condiciones',
+        titulo: 'Información general',
         parrafos: [
-          'Estas condiciones regulan la compra de clases, packs, cursos y materiales en www.spanishnook.com. La titular de la web es Paula Fortes Esparza (SpanishNook). Sus datos completos están en el Aviso legal.',
-          'A cada compra se le aplican las condiciones publicadas en el momento de hacerla. Si las cambiamos después, el cambio no afecta a lo que ya has comprado.',
+          'Los presentes Términos y Condiciones regulan la contratación de clases, packs, cursos y materiales a través de www.spanishnook.com (en adelante, el “Sitio Web”), cuya titular es Paula Fortes Esparza (en adelante, “SpanishNook”). Sus datos identificativos y de contacto figuran en el Aviso legal.',
+          'A cada compra se le aplican las condiciones publicadas en el momento de realizarla. Las modificaciones posteriores no afectan a las compras ya efectuadas.',
         ],
       },
       {
-        titulo: 'Quién puede comprar',
+        titulo: 'Requisitos del Usuario',
         parrafos: [
-          'Para comprar tienes que ser mayor de 18 años, tener una cuenta en la web y dar datos verdaderos y actualizados.',
+          'Para contratar, el Usuario debe ser mayor de 18 años, disponer de una cuenta en el Sitio Web y facilitar información veraz y actualizada.',
         ],
       },
       {
         titulo: 'Precios, pago y confirmación',
         parrafos: [
-          'Los precios están en euros e incluyen los impuestos aplicables. Antes de pagar ves siempre el precio total.',
-          'El pago se hace con tarjeta a través de Stripe. SpanishNook no ve ni guarda los datos completos de tu tarjeta. De forma excepcional, y si lo acordamos antes, se puede pagar por transferencia, Bizum o Revolut con estas mismas condiciones.',
-          'Cuando se confirma el pago, lo comprado aparece en tu área personal. Las clases, los packs y los cursos se confirman también por correo electrónico.',
-          'Si alguien ocupa la misma hora o la última plaza justo antes de que termines de pagar, te devolvemos el importe de lo que no se haya podido reservar.',
+          'Los precios se expresan en euros (€) e incluyen los impuestos legalmente aplicables. El precio total se muestra siempre antes del pago.',
+          'El pago se realiza con tarjeta a través de la pasarela segura Stripe. SpanishNook no tiene acceso a los datos completos de la tarjeta ni los almacena. De forma excepcional y previo acuerdo, podrán aceptarse pagos por transferencia bancaria, Bizum o Revolut, a los que se aplicarán estas mismas condiciones.',
+          'Una vez confirmado el pago, la compra queda disponible en el área personal del Usuario. Las clases, los packs y los cursos se confirman, además, por correo electrónico.',
+          'Si la hora o la plaza elegidas dejan de estar disponibles antes de completarse el pago, SpanishNook reembolsará el importe de lo que no haya podido reservarse.',
         ],
       },
       {
-        titulo: 'Qué ofrecemos',
+        titulo: 'Servicios y productos',
       },
       {
         titulo: 'Clases individuales y packs de créditos',
         subtitulo: true,
         parrafos: [
-          'Son clases online en directo, para ti, en la fecha y la hora que eliges. Puedes pagarlas una a una o comprar un pack de 5 o 10 créditos.',
+          'Las clases individuales se imparten online, en directo, en la fecha y hora elegidas por el Usuario. Pueden abonarse de una en una o mediante packs de 5 o 10 créditos.',
         ],
         lista: [
-          'Un crédito equivale a una clase del tipo que has comprado: general o de conversación.',
-          'Los créditos no caducan y son personales: no se pueden pasar a otra persona ni a otra cuenta.',
+          'Cada crédito equivale a una clase del tipo adquirido: general o de conversación.',
+          'Los créditos no caducan. Son personales y no pueden cederse a otra persona ni a otra cuenta.',
         ],
       },
       {
         titulo: 'Cursos en grupo con suscripción mensual',
         subtitulo: true,
         lista: [
-          'Se cobran cada mes, de forma automática, hasta que te das de baja.',
-          'Tienen un horario fijo. Si no puedes asistir a una clase, esa clase no se recupera ni se devuelve.',
-          'Te das de baja tú, desde tu área personal, sin permanencia.',
+          'La suscripción se cobra de forma automática cada mes hasta que el Usuario la cancela.',
+          'Las clases tienen un horario fijo. La falta de asistencia no da derecho a recuperación ni a reembolso.',
+          'La baja se tramita desde el área personal y no existe compromiso de permanencia.',
         ],
       },
       {
         titulo: 'Cursos en grupo de fechas cerradas',
         subtitulo: true,
         parrafos: [
-          'Tienen una fecha de inicio, una fecha de fin y un horario, que aparecen en la ficha del curso.',
+          'Estos cursos tienen una fecha de inicio, una fecha de finalización y un horario determinados, que se indican en la ficha del curso.',
         ],
         lista: [
-          'Se pagan una sola vez, por el curso completo. No hay cobros posteriores.',
-          'La plaza es personal. Si no puedes asistir a una sesión, esa sesión no se recupera ni se devuelve.',
-          'Si la ficha indica un mínimo de alumnos y no se llega, te avisamos y te devolvemos todo lo que has pagado.',
+          'Se abonan en un único pago, que corresponde al curso completo. No se realizan cobros posteriores.',
+          'La plaza es personal. La falta de asistencia a una sesión no da derecho a recuperación ni a reembolso.',
+          'Si la ficha indica un número mínimo de alumnos y este no se alcanza, SpanishNook informará al Usuario y le reembolsará el importe íntegro.',
         ],
       },
       {
         titulo: 'Materiales descargables',
         subtitulo: true,
         parrafos: [
-          'Son archivos PDF para tu uso personal. Cuando se confirma el pago, los descargas desde la web con tu cuenta.',
+          'Los materiales son archivos PDF para uso personal. Una vez confirmado el pago, el Usuario puede descargarlos desde el Sitio Web con su cuenta.',
         ],
       },
       {
-        titulo: 'Cancelaciones y cambios',
+        titulo: 'Cancelaciones',
       },
       {
-        titulo: 'Si cancelas una clase individual',
+        titulo: 'Cancelación de una clase individual por el Usuario',
         subtitulo: true,
         lista: [
-          '**Con 24 horas o más de antelación** (hora de Madrid): la cancelas desde tu área personal y recuperas un crédito, aunque pagaras con tarjeta. Para cambiar la fecha, cancela y reserva otra hora con ese crédito.',
-          '**Con menos de 24 horas, o si no te presentas:** la clase cuenta como dada y no se recupera. Si ha sido por una causa grave, como una urgencia médica, escríbenos y lo vemos.',
+          '**Con 24 horas o más de antelación** (hora de Madrid): el Usuario puede cancelar la clase desde su área personal y recibe un crédito, también si la abonó con tarjeta. Para cambiar la fecha, debe cancelar la clase y reservar otra con dicho crédito.',
+          '**Con menos de 24 horas de antelación, o en caso de no asistir:** la clase se considera impartida y no se recupera. SpanishNook valorará de forma individual las causas graves debidamente comunicadas, como una urgencia médica.',
         ],
       },
       {
-        titulo: 'Si te das de baja de una suscripción',
+        titulo: 'Baja de una suscripción',
         subtitulo: true,
         parrafos: [
-          'La baja evita el siguiente cobro. Conservas el acceso hasta el final del mes que ya has pagado, y ese mes no se devuelve, salvo que estés dentro de los 14 días de desistimiento.',
+          'La baja evita el siguiente cobro. El Usuario conserva el acceso hasta el final del mes abonado, cuyo importe no se reembolsa, salvo que se encuentre dentro del plazo de desistimiento.',
         ],
       },
       {
-        titulo: 'Si dejas un curso de fechas cerradas',
+        titulo: 'Abandono de un curso de fechas cerradas',
         subtitulo: true,
         parrafos: [
-          'Durante los 14 días siguientes a la compra se aplica el derecho de desistimiento. Pasado ese plazo, dejar el curso no da derecho a devolución. Si ha sido por una causa grave, escríbenos y lo vemos.',
+          'Durante los 14 días naturales siguientes a la compra se aplica el derecho de desistimiento. Transcurrido ese plazo, el abandono del curso no da derecho a reembolso. SpanishNook valorará de forma individual las causas graves debidamente comunicadas.',
         ],
       },
       {
-        titulo: 'Si cancelamos nosotros',
+        titulo: 'Cancelación por parte de SpanishNook',
         subtitulo: true,
         lista: [
-          '**Una clase individual:** eliges entre recuperar el crédito o que te devolvamos el dinero de esa clase.',
-          '**Una sesión de un curso:** la damos otro día. Si no es posible, te devolvemos la parte que corresponde a esa sesión.',
-          '**Un curso con suscripción:** no se te cobra más y te devolvemos la parte del mes que quede por disfrutar.',
-          '**Un curso de fechas cerradas:** te devolvemos todo si no ha empezado o, si ya ha empezado, la parte de las sesiones que no se hayan dado.',
+          '**Clase individual:** el Usuario puede elegir entre recuperar el crédito o recibir el reembolso de la clase.',
+          '**Sesión de un curso:** se impartirá en otra fecha. Si no fuera posible, se reembolsará la parte correspondiente a esa sesión.',
+          '**Curso con suscripción:** no se realizarán más cobros y se reembolsará la parte del mes no disfrutada.',
+          '**Curso de fechas cerradas:** se reembolsará el importe íntegro si el curso no ha comenzado o, si ya ha comenzado, la parte correspondiente a las sesiones no impartidas.',
         ],
       },
       {
-        titulo: 'Derecho de desistimiento (14 días)',
+        titulo: 'Derecho de desistimiento',
         parrafos: [
-          'Si compras como consumidor, tienes **14 días naturales desde la compra** para desistir, sin dar explicaciones y sin penalización. Es un derecho legal (artículos 102 a 108 de la Ley General para la Defensa de los Consumidores y Usuarios) y no depende de la regla de las 24 horas.',
-          'Si pides que el servicio empiece antes de que pasen los 14 días y después desistes, pagas solo la parte que ya se haya dado. En la práctica:',
+          'El Usuario que contrate como consumidor dispone de **14 días naturales desde la compra** para desistir, sin necesidad de indicar el motivo y sin penalización, conforme a los artículos 102 a 108 de la Ley General para la Defensa de los Consumidores y Usuarios. Este derecho es independiente del plazo de 24 horas para cancelar una clase.',
+          'Si el Usuario solicita que el servicio comience antes de que finalice ese plazo y posteriormente desiste, abonará únicamente la parte proporcional ya impartida:',
         ],
         lista: [
-          '**Clase individual:** te devolvemos el dinero si la clase aún no se ha dado.',
-          '**Pack de créditos:** te devolvemos el pack, menos la parte proporcional de las clases ya dadas. Los créditos que queden se retiran.',
-          '**Suscripción:** los 14 días cuentan desde que te suscribes. Te devolvemos el primer mes, menos la parte proporcional de las clases ya dadas.',
-          '**Curso de fechas cerradas:** te devolvemos el curso, menos la parte proporcional de las sesiones ya dadas. Si aún no ha empezado, te devolvemos todo.',
-          '**Material descargable:** te devolvemos el dinero si no lo has descargado.',
+          '**Clase individual:** se reembolsa si la clase aún no se ha impartido.',
+          '**Pack de créditos:** se reembolsa el importe del pack, menos la parte proporcional de las clases ya impartidas. Los créditos restantes se retiran.',
+          '**Suscripción:** el plazo se cuenta desde el alta. Se reembolsa el primer mes, menos la parte proporcional de las clases ya impartidas.',
+          '**Curso de fechas cerradas:** se reembolsa el importe del curso, menos la parte proporcional de las sesiones ya impartidas. Si no ha comenzado, se reembolsa íntegramente.',
+          '**Material descargable:** se reembolsa si el Usuario no lo ha descargado.',
         ],
         despues: [
-          'El derecho se pierde cuando el servicio se ha dado por completo, o cuando empieza la descarga de un material, siempre que hayas aceptado expresamente empezar antes de los 14 días sabiendo que lo perdías.',
+          'El derecho de desistimiento se pierde cuando el servicio se ha prestado por completo o cuando comienza la descarga de un material, siempre que el Usuario haya aceptado expresamente el inicio antes de los 14 días y haya reconocido que perdería este derecho.',
         ],
       },
       {
-        titulo: 'Cómo desistir',
+        titulo: 'Cómo ejercer el derecho de desistimiento',
         subtitulo: true,
         parrafos: [
-          'Escribe a info@spanishnook.com antes de que acabe el plazo. Basta con que digas que quieres desistir y de qué compra. Si quieres, puedes usar este modelo:',
-          '«A la atención de Paula Fortes Esparza (SpanishNook), info@spanishnook.com: le comunico que desisto de la compra de [servicio o material], realizada el [fecha]. Nombre: [tu nombre]. Correo de la cuenta: [tu correo]. Fecha: [fecha de hoy].»',
-          'Te confirmaremos por correo que lo hemos recibido.',
+          'El Usuario debe enviar un correo electrónico a info@spanishnook.com antes de que finalice el plazo, indicando que desea desistir y la compra a la que se refiere. Puede utilizar, si lo desea, el siguiente modelo:',
+          '«A la atención de Paula Fortes Esparza (SpanishNook), info@spanishnook.com: por la presente comunico que desisto de la compra de [servicio o material], realizada el [fecha]. Nombre: [nombre]. Correo electrónico de la cuenta: [correo]. Fecha: [fecha].»',
+          'SpanishNook confirmará por correo electrónico la recepción de la solicitud.',
         ],
       },
       {
-        titulo: 'Cómo y cuándo devolvemos el dinero',
+        titulo: 'Reembolsos',
         parrafos: [
-          'La devolución se hace en la misma tarjeta o medio con el que pagaste, sin coste para ti y como máximo 14 días después de que nos comuniques el desistimiento. El banco puede tardar unos días más en mostrarla.',
-          'Al devolver el dinero se retira lo comprado: los créditos, la plaza en el curso o el acceso al material.',
+          'Los reembolsos se efectúan por el mismo medio de pago utilizado en la compra y sin coste para el Usuario. En caso de desistimiento, se realizan en un plazo máximo de 14 días naturales desde su comunicación. La entidad bancaria puede tardar unos días más en reflejar el abono.',
+          'El reembolso íntegro conlleva la retirada de lo adquirido: los créditos, la plaza en el curso o el acceso al material.',
         ],
       },
       {
-        titulo: 'Si algo no va bien',
+        titulo: 'Atención al Usuario y garantía',
         parrafos: [
-          'Para cualquier duda, petición o reclamación, escribe a info@spanishnook.com e indica tu nombre, el correo de tu cuenta y la compra a la que te refieres.',
-          'Si un servicio o un material no se ajusta a lo que has comprado, tienes derecho a que lo corrijamos o, si no es posible, a una rebaja del precio o a la devolución, como establece la ley.',
+          'Las consultas, solicitudes y reclamaciones pueden dirigirse a info@spanishnook.com, indicando el nombre, el correo electrónico de la cuenta y la compra correspondiente.',
+          'Si un servicio o material no se ajusta a lo contratado, el Usuario tiene derecho a su corrección o, cuando no sea posible, a una reducción del precio o al reembolso, en los términos previstos por la ley.',
         ],
       },
       {
         titulo: 'Responsabilidad',
         parrafos: [
-          'El avance en el idioma depende también de tu dedicación, así que no podemos garantizar un resultado concreto.',
-          'Necesitas conexión a internet y un dispositivo con cámara y micrófono. No respondemos de los fallos de tu conexión o de tu equipo. Si el fallo es nuestro o de la plataforma de la clase y no se puede dar, se aplica lo dicho en «Si cancelamos nosotros».',
+          'SpanishNook no garantiza resultados concretos de aprendizaje, ya que estos dependen también de la dedicación del Usuario.',
+          'El Usuario debe disponer de conexión a internet y de un dispositivo con cámara y micrófono. SpanishNook no responde de los fallos de la conexión o del equipo del Usuario. Si la clase no puede impartirse por causas atribuibles a SpanishNook o a la plataforma utilizada, se aplicará lo previsto en el apartado «Cancelación por parte de SpanishNook».',
         ],
       },
       {
         titulo: 'Propiedad intelectual',
         parrafos: [
-          'Los materiales de SpanishNook son para tu uso personal. No se pueden copiar para otras personas, publicar ni vender sin permiso por escrito.',
+          'Los materiales de SpanishNook son para uso personal y educativo del Usuario. Queda prohibida su reproducción, distribución o venta sin autorización expresa por escrito.',
         ],
       },
       {
-        titulo: 'Ley aplicable',
+        titulo: 'Legislación aplicable y jurisdicción',
         parrafos: [
-          'Estas condiciones se rigen por la ley española. Si eres consumidor, conservas los derechos que te dé la ley del país donde vives y puedes reclamar ante los tribunales de tu domicilio.',
+          'Las presentes condiciones se rigen por la legislación española. El Usuario que actúe como consumidor conserva los derechos que le reconozca la ley de su país de residencia y puede reclamar ante los tribunales de su domicilio.',
         ],
       },
     ],
