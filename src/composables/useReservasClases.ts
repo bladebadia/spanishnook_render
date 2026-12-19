@@ -3,6 +3,7 @@ import { useAuth } from 'src/stores/auth';
 import { supabase } from 'src/supabaseClient';
 import { useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import {
   esClaseFutura,
   faltanAlMenos,
@@ -46,6 +47,7 @@ export function useReservasClases() {
   const $q = useQuasar();
   const { t, locale } = useI18n();
   const { user } = useAuth();
+  const router = useRouter();
 
   // --- ESTADO ---
   const seleccionClases = ref<string | null>(null);
@@ -200,10 +202,11 @@ export function useReservasClases() {
   };
 
   const agregarAlCarrito = (hora: string) => {
-    if (!user.value)
-      return $q.notify({ type: 'warning', message: t('reservasClases.debesIniciarSesion') });
-    carrito.value.push({ fecha: fechaSeleccionada.value, hora, tipo: tipoClase.value });
+    if (!estaEnCarrito(hora))
+      carrito.value.push({ fecha: fechaSeleccionada.value, hora, tipo: tipoClase.value });
     guardarCarrito();
+    // Sin cuenta: a iniciar sesión y de ahí al carrito, con la hora ya guardada
+    if (!user.value) void router.push({ path: '/Acceder', query: { redirect: '/CarritoCompra' } });
   };
   const quitarDelCarrito = (i: number) => {
     carrito.value.splice(i, 1);

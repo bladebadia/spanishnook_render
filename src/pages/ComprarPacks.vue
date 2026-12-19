@@ -42,10 +42,9 @@
               <q-card-section
                 class="col q-pa-lg text-center column justify-center relative-position"
               >
-                <span v-if="pack.ahorro" class="cp-ahorro">{{ pack.ahorro }}</span>
+                <span class="cp-ahorro">{{ textoAhorro(pack) }}</span>
 
                 <div
-                  v-if="pack.precioOriginal"
                   class="text-grey-5 text-strike q-mt-md"
                   style="font-size: 1.2rem"
                 >
@@ -54,10 +53,6 @@
 
                 <div class="text-h3 text-weight-bolder q-mb-sm sn-sello-general sn-sello-texto">
                   {{ pack.precio }}€
-                </div>
-
-                <div class="text-caption q-mb-md text-weight-bold sale-text">
-                  {{ pack.saleATexto }}
                 </div>
 
                 <div class="text-caption q-mb-md text-weight-bold">
@@ -95,10 +90,9 @@
               <q-card-section
                 class="col q-pa-lg text-center column justify-center relative-position"
               >
-                <span v-if="pack.ahorro" class="cp-ahorro">{{ pack.ahorro }}</span>
+                <span class="cp-ahorro">{{ textoAhorro(pack) }}</span>
 
                 <div
-                  v-if="pack.precioOriginal"
                   class="text-grey-5 text-strike q-mt-md"
                   style="font-size: 1.2rem"
                 >
@@ -109,10 +103,6 @@
                   class="text-h3 text-weight-bolder q-mb-sm sn-sello-conversacion sn-sello-texto"
                 >
                   {{ pack.precio }}€
-                </div>
-
-                <div class="text-caption q-mb-md text-weight-bold sale-text">
-                  {{ pack.saleATexto }}
                 </div>
 
                 <div class="text-caption q-mb-md text-weight-bold">
@@ -159,6 +149,7 @@ import { supabase } from 'src/supabaseClient';
 import { useAuth } from 'src/stores/auth';
 import { useQuasar, useMeta } from 'quasar';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 
 const { t } = useI18n();
 
@@ -208,7 +199,9 @@ useMeta(() => ({
   },
 }));
 
-const tab = ref('normal');
+const route = useRoute();
+const router = useRouter();
+const tab = ref(route.query.tipo === 'conversacion' ? 'conversacion' : 'normal');
 const loading = ref<string | null>(null);
 
 interface PackCreditos {
@@ -217,10 +210,8 @@ interface PackCreditos {
   creditos: number;
   creditosTexto: string;
   precio: number;
-  precioOriginal?: number;
+  precioOriginal: number;
   descripcion: string;
-  ahorro?: string;
-  saleATexto: string;
   tipo: 'normal' | 'conversacion';
 }
 
@@ -233,8 +224,6 @@ const packsNormales = computed<PackCreditos[]>(() => [
     precio: 148,
     precioOriginal: 160,
     descripcion: t('comprarPacks.idealGen'),
-    ahorro: t('comprarPacks.ahorras1gen'),
-    saleATexto: t('comprarPacks.saleA1'),
     tipo: 'normal',
   },
   {
@@ -245,8 +234,6 @@ const packsNormales = computed<PackCreditos[]>(() => [
     precio: 272,
     precioOriginal: 320,
     descripcion: t('comprarPacks.ideal2Gen'),
-    ahorro: t('comprarPacks.ahorras2gen'),
-    saleATexto: t('comprarPacks.saleA2'),
     tipo: 'normal',
   },
 ]);
@@ -260,8 +247,6 @@ const packsConversacion = computed<PackCreditos[]>(() => [
     precio: 125,
     precioOriginal: 135,
     descripcion: t('comprarPacks.idealConv'),
-    ahorro: t('comprarPacks.ahorras1conv'),
-    saleATexto: t('comprarPacks.saleA3'),
     tipo: 'conversacion',
   },
   {
@@ -272,15 +257,23 @@ const packsConversacion = computed<PackCreditos[]>(() => [
     precio: 230,
     precioOriginal: 270,
     descripcion: t('comprarPacks.ideal2Conv'),
-    ahorro: t('comprarPacks.ahorras2conv'),
-    saleATexto: t('comprarPacks.saleA4'),
     tipo: 'conversacion',
   },
 ]);
 
+// Hacia abajo, para no anunciar nunca más descuento del real
+const textoAhorro = (pack: PackCreditos) =>
+  t('comprarPacks.ahorras', {
+    n: Math.floor((1 - pack.precio / pack.precioOriginal) * 100),
+  });
+
 const comprarPack = async (pack: PackCreditos) => {
   if (!user.value) {
-    $q.notify({ type: 'warning', message: t('comprarPacks.loginRequired') });
+    // A iniciar sesión y vuelta a la misma pestaña de packs
+    await router.push({
+      path: '/Acceder',
+      query: { redirect: `/ComprarPacks?tipo=${pack.tipo}` },
+    });
     return;
   }
 
@@ -439,7 +432,4 @@ const comprarPack = async (pack: PackCreditos) => {
   text-decoration: line-through;
 }
 
-.sale-text {
-  font-size: 0.95rem;
-}
 </style>

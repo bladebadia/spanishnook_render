@@ -20,7 +20,9 @@
           </p>
 
           <div class="q-px-md-lg q-mb-md">
-            <BotonGoogle />
+            <BotonGoogle
+              :redirect="typeof route.query.redirect === 'string' ? route.query.redirect : undefined"
+            />
           </div>
 
           <q-form @submit="siguientePaso" class="q-gutter-md q-px-md-lg">
@@ -110,9 +112,11 @@
           </q-form>
 
           <div class="texto-responsivo2 text-center q-mt-lg">
-            <router-link to="/Acceder" class="text-primary link-sin-subrayar">{{
-              t('registroCuenta.yatienescuenta')
-            }}</router-link>
+            <router-link
+              :to="{ path: '/Acceder', query: route.query }"
+              class="text-primary link-sin-subrayar"
+              >{{ t('registroCuenta.yatienescuenta') }}</router-link
+            >
           </div>
         </q-step>
 
@@ -331,13 +335,15 @@
 import { computed, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { supabase } from 'src/supabaseClient';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAnalytics } from 'src/composables/useAnalytics';
 import BotonGoogle from 'src/components/BotonGoogle.vue';
+import { destinoSeguro } from 'src/utils/acceso';
 
 const $q = useQuasar();
 const router = useRouter();
+const route = useRoute();
 const { t, locale } = useI18n();
 const { registroIniciado, registroCompletado } = useAnalytics();
 
@@ -419,6 +425,12 @@ const registrarUsuario = async () => {
       email: form.value.email,
       password: form.value.password,
       options: {
+        // Quien venía de reservar vuelve a su carrito al confirmar el correo
+        ...(route.query.redirect
+          ? {
+              emailRedirectTo: `${window.location.origin}/AuthCallback?redirect=${encodeURIComponent(destinoSeguro(route.query.redirect))}`,
+            }
+          : {}),
         // Aquí metemos todos los datos para que el Trigger los lea
         data: {
           nombre: form.value.nombre,
@@ -465,7 +477,7 @@ const registrarUsuario = async () => {
         timeout: 8000,
         position: 'top',
       });
-      await router.push('/CheckEmail'); // Página que dice "Revisa tu correo"
+      await router.push({ path: '/CheckEmail', query: route.query }); // Página que dice "Revisa tu correo"
     }
     // Si hay sesión, entró directo (por si desactivas la confirmación en el futuro)
     else if (authData.session) {
@@ -474,7 +486,7 @@ const registrarUsuario = async () => {
         message: t('registro.bienvenido'),
         position: 'top',
       });
-      await router.push('/AreaPersonal');
+      await router.push(destinoSeguro(route.query.redirect));
     }
   } catch (error: unknown) {
     let msg = t('registro.errorInesperado');

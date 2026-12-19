@@ -143,7 +143,6 @@ export default {
     horariosDisponiblesPara: 'Horarios disponibles para',
     claseConversacion: 'Clase de conversación',
     noHayHuecosLibres: 'No hay huecos libres (revisa si hay un curso grupal ese día)',
-    debesIniciarSesion: 'Debes iniciar sesión para reservar',
     reservada: 'Reservada',
     errorCargando: 'Error al cargar los datos de la página',
     seguro: '¿Seguro?',
@@ -227,6 +226,8 @@ export default {
     paso3: 'Reservas el día y la hora, y en el carrito marcas "Utilizar créditos disponibles".',
   },
   ReservasPagina: {
+    cancelacion:
+      'Puedes cancelar la clase hasta 24 h antes (hora de Madrid) y recuperas un crédito para otra.',
     entrada: 'Elige el tipo de clase, el día y la hora. Después confirmas y pagas en el carrito.',
     dia: 'Elige el día',
     hora: 'Elige la hora',
@@ -747,19 +748,13 @@ export default {
     ideal2Gen: 'Perfecto para comprometerte con tu aprendizaje y ser constante.',
     ideal2Conv: 'Genial para avanzar con regularidad y mejorar tu fluidez.',
     comprar: 'Comprar pack',
-    saleA1: '¡Sale a 30€ / clase!',
-    saleA2: '¡Sale a 27€ / clase!',
-    saleA3: '¡Sale a 25€ / clase!',
-    saleA4: '¡Sale a 23€ / clase!',
-    ahorras1gen: 'Ahorras 12€',
-    ahorras2gen: 'Ahorras 48€',
-    ahorras1conv: 'Ahorras 7€',
-    ahorras2conv: 'Ahorras 40€',
-    loginRequired: 'Debes iniciar sesión para comprar un pack.',
+    ahorras: 'Ahorras un {n} %',
     errorConexion: 'Error de conexión',
   },
 
   accederForm: {
+    motivoReserva: 'Para reservar necesitas una cuenta. Hemos guardado la hora que has elegido.',
+    motivoPack: 'Para comprar un pack necesitas una cuenta.',
     correoElectronico: 'Correo Electrónico',
     teEnviaremosUnCorreo:
       'Te enviaremos un correo electrónico para que puedas acceder a tu cuenta.',

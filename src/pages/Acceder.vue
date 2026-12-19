@@ -6,6 +6,7 @@
           {{ t('accederForm.entrar') }}
         </h1>
         <div class="text-caption text-grey-7">{{ t('accederForm.bienvenidoDeNuevo') }}</div>
+        <p v-if="motivo" class="sn-nota ac-motivo">{{ motivo }}</p>
       </q-card-section>
 
       <q-card-section class="q-px-lg">
@@ -75,7 +76,10 @@
       <q-card-section class="text-center q-pb-xl q-pt-md">
         <div class="text-body2 text-grey-8">
           {{ t('accederForm.aunNoTienes') }} <br />
-          <router-link to="/RegistroCuenta" class="text-primary text-weight-bold link-sin-subrayar">
+          <router-link
+            :to="{ path: '/RegistroCuenta', query: route.query }"
+            class="text-primary text-weight-bold link-sin-subrayar"
+          >
             {{ t('accederForm.registrateAqui') }}
           </router-link>
         </div>
@@ -174,6 +178,14 @@ const { login: trackLogin } = useAnalytics();
 // Vuelve a la página que pidió el login (?redirect=/ruta); solo rutas internas
 const destinoTrasLogin = (): string => destinoSeguro(route.query.redirect);
 
+// Quien llega desde una reserva o un pack sabe por qué está aquí
+const motivo = computed(() => {
+  const destino = destinoTrasLogin();
+  if (destino.startsWith('/CarritoCompra')) return t('accederForm.motivoReserva');
+  if (destino.startsWith('/ComprarPacks')) return t('accederForm.motivoPack');
+  return '';
+});
+
 const togglePasswordVisibility = () => {
   passwordVisible.value = !passwordVisible.value;
 };
@@ -257,6 +269,11 @@ async function login() {
 </script>
 
 <style scoped>
+.ac-motivo {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--sn-r-campo);
+}
 .my-card {
   border-radius: 16px; /* Borde redondeado igual que registro */
 }

@@ -43,7 +43,7 @@
       <q-card-actions align="center" class="column q-gutter-sm q-mt-sm">
         <q-btn
           :label="t('checkEmail.iniciar')"
-          to="/Acceder"
+          :to="{ path: '/Acceder', query: route.query }"
           color="primary"
           unelevated
           size="lg"
@@ -59,7 +59,9 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 const { t } = useI18n();
+const route = useRoute();
 defineOptions({ name: 'CheckEmail' });
 </script>
 

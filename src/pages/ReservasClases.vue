@@ -89,6 +89,7 @@
               </p>
             </q-no-ssr>
           </template>
+          <p class="rs-cancelacion">{{ t('ReservasPagina.cancelacion') }}</p>
         </section>
       </div>
 
@@ -429,6 +430,11 @@ watch(
   background: var(--sn-burdeos);
   color: #fff;
   font-size: 0.95rem;
+}
+.rs-cancelacion {
+  margin: 16px 0 0;
+  font-size: var(--sn-t-peq);
+  color: var(--sn-tinta-suave);
 }
 .rs-ayuda {
   color: var(--sn-tinta-suave);

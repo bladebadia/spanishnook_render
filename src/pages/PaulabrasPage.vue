@@ -1,12 +1,32 @@
 <template>
   <q-page class="pa">
-    <div class="pa-contenedor">
+    <div class="pa-intro">
+      <img
+        src="/img/web/paulabras-gatito.webp"
+        alt=""
+        width="480"
+        height="425"
+        class="pa-gatito"
+      />
       <header class="pa-cabecera">
         <h1 class="pa-h1">{{ t('paulabras.titulo') }}</h1>
         <p class="pa-subtitulo">{{ t('paulabras.subtitulo') }}</p>
         <p class="pa-explica">{{ t('paulabras.explica') }}</p>
       </header>
+    </div>
 
+    <section
+      v-if="!error && datos?.ultima"
+      class="pa-semana"
+      :aria-label="t('paulabras.ultima')"
+    >
+      <div class="pa-ultima">
+        <p class="pa-ultima__rotulo">{{ t('paulabras.ultima') }}</p>
+        <EntradaPaulabra :entrada="datos.ultima" con-quiz enlace />
+      </div>
+    </section>
+
+    <div class="pa-contenedor">
       <div v-if="error" class="pa-aviso" role="alert">
         <p>{{ t('paulabras.error') }}</p>
         <q-btn
@@ -21,11 +41,6 @@
       <p v-else-if="!datos.ultima" class="pa-aviso">{{ t('paulabras.vacio') }}</p>
 
       <template v-else>
-        <section class="pa-ultima" :aria-label="t('paulabras.ultima')">
-          <p class="pa-ultima__rotulo">{{ t('paulabras.ultima') }}</p>
-          <EntradaPaulabra :entrada="datos.ultima" con-quiz enlace />
-        </section>
-
         <section class="pa-indice">
           <h2 class="pa-h2">{{ t('paulabras.todas') }}</h2>
           <div class="pa-filtros">
@@ -150,11 +165,39 @@ const grupos = computed(() => {
 .pa-contenedor {
   max-width: 860px;
   margin-inline: auto;
-  padding: clamp(24px, 5vw, 56px) var(--sn-margen) var(--sn-seccion);
+  padding: 56px var(--sn-margen) var(--sn-seccion);
+}
+/* El gatito, en la esquina y apoyado en la franja de rayas. Es solo trazo, sin fondo */
+.pa-intro {
+  position: relative;
+  padding: 20px var(--sn-margen) 28px;
+}
+.pa-gatito {
+  display: block;
+  width: 132px;
+  height: auto;
+  margin: 0 0 4px auto;
+}
+@media (min-width: 1100px) {
+  .pa-intro {
+    padding-block: 56px;
+  }
+  .pa-gatito {
+    position: absolute;
+    right: clamp(16px, 3vw, 64px);
+    bottom: 0;
+    width: clamp(190px, 17vw, 250px);
+    margin: 0;
+  }
 }
 .pa-cabecera {
-  margin-bottom: 44px;
+  max-width: 660px;
+  margin-inline: auto;
   text-align: center;
+}
+.pa-semana {
+  padding: clamp(32px, 6vw, 72px) var(--sn-margen);
+  background: #f3e9e6 url('/img/web/paulabras-rayas.svg') center top / 428px 788px;
 }
 .pa p {
   margin: 0;
@@ -184,6 +227,8 @@ const grupos = computed(() => {
   margin-top: 12px;
 }
 .pa-ultima {
+  max-width: 860px;
+  margin-inline: auto;
   background: var(--sn-hoja);
   border: 1px solid var(--sn-borde);
   border-radius: var(--sn-r-tarjeta);
@@ -193,9 +238,6 @@ const grupos = computed(() => {
 .pa .pa-ultima__rotulo {
   font-weight: 600;
   margin-bottom: 18px;
-}
-.pa-indice {
-  margin-top: 56px;
 }
 .pa-h2 {
   font-family: var(--sn-fuente-titulos);

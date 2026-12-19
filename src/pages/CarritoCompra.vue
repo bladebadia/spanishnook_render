@@ -97,6 +97,7 @@
               {{ reservasConflictivas.length }}
               {{ t('carrito.reservaNoDisponible', { count: reservasConflictivas.length }) }}
             </p>
+            <p class="ca-total__cancelacion">{{ t('ReservasPagina.cancelacion') }}</p>
 
             <q-btn
               color="primary"
@@ -651,6 +652,10 @@ const esReservaConflictiva = (reserva: ReservaCarrito) => {
   margin: 6px 0 0;
   color: var(--sn-oliva);
   font-weight: 700;
+  font-size: var(--sn-t-peq);
+}
+.ca-total__cancelacion {
+  margin: 8px 0 0;
   font-size: var(--sn-t-peq);
 }
 .ca-total__conflicto {
