@@ -62,9 +62,11 @@ Sistema "Papel y tinta" en `src/css/app.scss`: tokens `--sn-*` (burdeos #851319,
    - Falta probar con el curso de prueba oculto «PRUEBA: Conversación B1 en otoño» (programa 1, grupos 57 y 58, creado el 19-dic por SQL; `/ReservasCursos?programa=1`; no pagar, Stripe es live): en la web sale el desplegable «Elige tu horario» con la hora local del alumno y la de Madrid. Probar también el aviso de clases que chocan y `cancel-reserva` (motivo 'curso'). Borrar las pruebas al terminar (preguntar antes).
 10. **Calendario de disponibilidad de Paula** (en `master` desde el 19-dic): `src/components/admin/AdminCalendario.vue` + reglas en `src/utils/semanaTipo.ts`. Semana tipo aplicada hasta una fecha, cierre de vacaciones y edición de un día. Sin migración: la semana se deduce de la tabla `Calendario`. Al rellenar, `laborable` se actualiza, `especial` (cambiado a mano) y `festivo` (cerrado) se respetan. Falta que lo pruebe Paula con su sesión.
 11. **Seguridad y políticas** (desplegado el 19-dic: funciones, web y migraciones `20261219090000`, `20261219100000` y `20261219150000`).
-   - Desde `20261219100000` nada nace abierto: cada migración tiene que dar sus permisos con `grant`.
+   - Desde `20261219100000` las tablas nuevas nacen cerradas: cada migración tiene que dar sus permisos con `grant`.
+   - Las funciones nuevas siguen naciendo abiertas hasta aplicar `20261219160000_funciones_nuevas_cerradas.sql` (SIN aplicar, preguntar). Mientras tanto, cada función lleva `revoke all ... from public, anon, authenticated` y el `grant` que necesite.
    - `20261219150000`: `reservar_con_credito` aceptaba el tipo vacío y cambiaba créditos de conversación por generales.
-   - Stripe: el webhook de `stripe-webhook` necesita los eventos `charge.refunded` y `charge.dispute.created`.
+   - Stripe: `charge.refunded` ya está en el webhook de `stripe-webhook`; falta añadir `charge.dispute.created` (aviso a Paula de una disputa).
+   - Los webhooks de Stripe llegan con la API 2025-11-17, que ya no trae `charge.invoice` ni `invoice.subscription`: hay que releer el objeto con `clienteStripe()` (2024-06-20).
    - Reembolso total en Stripe = la web retira créditos, material, clases o plaza y avisa a Paula. Parcial o de suscripción: solo avisa. Pagos anteriores al despliegue no están en `entregas_pago`: créditos y materiales se retiran a mano.
    - Condiciones reescritas: desistimiento de 14 días también en clases y cursos. Falta la casilla de consentimiento antes de pagar y el botón de desistimiento (obligatorio desde el 25-ene-2027, art. 106 bis TRLGDCU).
 12. **Paulabras** (palabras y expresiones; en `master` desde el 19-dic): páginas `/Paulabras` y `/Paulabras/:slug`, tarjeta en inicio y pestaña en el panel (`AdminPaulabras.vue`).
