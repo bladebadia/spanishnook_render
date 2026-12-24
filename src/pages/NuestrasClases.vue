@@ -223,7 +223,7 @@
         </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
           <!-- Cada curso: su imagen (el diseño de Paula) y, debajo y sueltas, etiquetas con
-               el tipo, la forma de pago, el precio y las fechas. Todo es un enlace a su página. -->
+               el tipo, la forma de pago y el precio. Todo es un enlace a su página. -->
           <router-link
             v-for="curso in cursosPromo"
             :key="curso.id"
@@ -265,9 +265,6 @@
                   >{{ precioAntesCurso(curso) }}</s
                 >
                 {{ precioCurso(curso) }}
-              </span>
-              <span v-if="fechasCurso(curso)" class="cl-etiqueta">
-                {{ fechasCurso(curso) }}
               </span>
             </span>
           </router-link>
@@ -331,7 +328,6 @@ import { useI18n } from 'vue-i18n';
 import { supabase } from 'src/supabaseClient';
 import { useRoute } from 'vue-router';
 import { scroll, useMeta } from 'quasar';
-import { formatFechaCorta } from 'src/utils/zonaHoraria';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
 import { elementoDeAncla } from 'src/utils/ancla';
 const route = useRoute();
@@ -478,13 +474,6 @@ function precioAntesCurso(c: CursoPromo): string {
   if (!c.showPrice) return '';
   const n = numeroPrecio(c.originalPrice);
   return n == null ? '' : euros(n);
-}
-
-// Fechas del curso (solo los de fechas fijas): «25 ene – 11 mar»
-function fechasCurso(c: CursoPromo): string {
-  if (c.tipoCurso !== 'cerrado' || !c.fechaInicio) return '';
-  const inicio = formatFechaCorta(c.fechaInicio, locale.value);
-  return c.fechaFin ? `${inicio} – ${formatFechaCorta(c.fechaFin, locale.value)}` : inicio;
 }
 
 // Precio mensual más bajo de los grupos de suscripción con precio visible
