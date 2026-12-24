@@ -222,12 +222,14 @@
           {{ t('PaginaClases.gruposAbiertos') }}
         </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
-          <!-- Cada curso es solo su imagen (el diseño de Paula), que lleva a su página -->
+          <!-- Cada curso: su imagen (el diseño de Paula) y una franja con el tipo y el precio.
+               Todo es un enlace a su página. -->
           <router-link
             v-for="curso in cursosPromo"
             :key="curso.id"
             :to="curso.buttonLink"
             class="cl-curso"
+            :class="curso.categoria === 'general' ? 'sn-sello-general' : 'sn-sello-conversacion'"
           >
             <img
               v-if="curso.imagen_tarjeta"
@@ -239,6 +241,27 @@
             />
             <span v-else class="cl-curso__sin-imagen">
               {{ textoCurso(curso, 'titulo_tarjeta', locale) }}
+            </span>
+            <span class="cl-curso__franja">
+              <span class="cl-curso__tipo">
+                {{
+                  curso.categoria === 'general'
+                    ? t('PaginaClases.tipoGeneral')
+                    : t('PaginaClases.tipoConversacion')
+                }}
+              </span>
+              <span v-if="precioCurso(curso)" class="cl-curso__precio">
+                <s
+                  v-if="precioAntesCurso(curso)"
+                  class="cl-curso__antes"
+                  :aria-label="t('PaginaClases.precioAntes', { precio: precioAntesCurso(curso) })"
+                  >{{ precioAntesCurso(curso) }}</s
+                >
+                <strong>{{ precioCurso(curso) }}</strong>
+              </span>
+              <span v-if="detallePagoCurso(curso)" class="cl-curso__detalle">
+                {{ detallePagoCurso(curso) }}
+              </span>
             </span>
           </router-link>
         </div>
@@ -301,6 +324,7 @@ import { useI18n } from 'vue-i18n';
 import { supabase } from 'src/supabaseClient';
 import { useRoute } from 'vue-router';
 import { scroll, useMeta } from 'quasar';
+import { formatFechaCorta } from 'src/utils/zonaHoraria';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
 import { elementoDeAncla } from 'src/utils/ancla';
 const route = useRoute();
@@ -424,6 +448,41 @@ const cursosPromo = ref<
     categoria: 'conversacion' | 'general';
   }>
 >([]);
+
+type CursoPromo = (typeof cursosPromo.value)[number];
+
+/** '65' o '64,50' (texto del panel) → número, o null si no es un precio. */
+function numeroPrecio(valor: string): number | null {
+  const n = Number(String(valor ?? '').replace('€', '').replace(',', '.').trim());
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// Franja de cada curso: precio total (fechas fijas) o al mes (suscripción)
+function precioCurso(c: CursoPromo): string {
+  if (c.tipoCurso === 'cerrado') {
+    return c.precioTotalCentimos != null ? euros(c.precioTotalCentimos / 100) : '';
+  }
+  const n = numeroPrecio(c.price);
+  return n == null ? '' : t('PaginaClases.precioMes', { precio: euros(n) });
+}
+
+// Precio tachado: solo si el panel tiene activado el distintivo de precio
+function precioAntesCurso(c: CursoPromo): string {
+  if (!c.showPrice) return '';
+  const n = numeroPrecio(c.originalPrice);
+  return n == null ? '' : euros(n);
+}
+
+// Fechas fijas: «pago único · 25 ene – 11 mar»; suscripción: nada (ya dice «/ mes»)
+function detallePagoCurso(c: CursoPromo): string {
+  if (c.tipoCurso !== 'cerrado') return '';
+  const partes = [t('PaginaClases.pagoUnico')];
+  if (c.fechaInicio) {
+    const inicio = formatFechaCorta(c.fechaInicio, locale.value);
+    partes.push(c.fechaFin ? `${inicio} – ${formatFechaCorta(c.fechaFin, locale.value)}` : inicio);
+  }
+  return partes.join(' · ');
+}
 
 // Precio mensual más bajo de los grupos de suscripción con precio visible
 const precioMinimoGrupos = computed(() => {
@@ -887,10 +946,12 @@ watch(
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
 .cl-curso {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
   border-radius: 18px;
   overflow: hidden;
   background: var(--sn-papel, #fffdf8);
@@ -911,6 +972,51 @@ watch(
   display: block;
   width: 100%;
   height: auto;
+}
+/* Franja bajo la imagen: tipo (sello con su color) y precio */
+.cl-curso__franja {
+  display: flex;
+  align-content: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  flex: 1;
+  padding: 12px 16px;
+  border-top: 3px solid var(--sn-sello);
+  color: var(--sn-tinta, #2b1d1f);
+}
+.cl-curso__tipo {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--sn-fuente-titulos);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sn-sello);
+  background: var(--sn-sello-tenue);
+}
+.cl-curso__precio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  margin-left: auto;
+  text-align: right;
+}
+.cl-curso__precio strong {
+  font-family: var(--sn-fuente-titulos);
+  font-size: 1.1rem;
+}
+.cl-curso__antes {
+  font-size: 0.9rem;
+  color: #67585a;
+}
+.cl-curso__detalle {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 0.85rem;
+  color: #67585a;
 }
 .cl-curso__sin-imagen {
   display: flex;
