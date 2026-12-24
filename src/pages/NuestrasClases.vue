@@ -967,6 +967,7 @@ watch(
 .cl-curso__etiquetas {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 .cl-etiqueta {
