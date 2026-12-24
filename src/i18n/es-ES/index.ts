@@ -314,7 +314,7 @@ export default {
     etiquetaPagoUnico: 'Fechas fijas · pago único',
     desdePorMes: 'Desde {precio} / mes',
     precioMes: '{precio} / mes',
-    pagoUnico: 'pago único',
+    pagoUnico: 'Pago único',
     precioAntes: 'Antes {precio}',
     gruposAbiertosN: '{n} grupo abierto | {n} grupos abiertos',
     proximosGrupos: 'Próximos grupos en preparación',

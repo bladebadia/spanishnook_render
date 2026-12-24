@@ -302,7 +302,7 @@ export default {
     etiquetaPagoUnico: 'Fixed dates · one payment',
     desdePorMes: 'From {precio} / month',
     precioMes: '{precio} / month',
-    pagoUnico: 'one payment',
+    pagoUnico: 'One payment',
     precioAntes: 'Was {precio}',
     gruposAbiertosN: '{n} open group | {n} open groups',
     proximosGrupos: 'New groups coming soon',

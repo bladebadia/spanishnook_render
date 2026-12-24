@@ -222,8 +222,8 @@
           {{ t('PaginaClases.gruposAbiertos') }}
         </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
-          <!-- Cada curso: su imagen (el diseño de Paula) y una franja con el tipo y el precio.
-               Todo es un enlace a su página. -->
+          <!-- Cada curso: su imagen (el diseño de Paula) y, debajo y sueltas, etiquetas con
+               el tipo, la forma de pago, el precio y las fechas. Todo es un enlace a su página. -->
           <router-link
             v-for="curso in cursosPromo"
             :key="curso.id"
@@ -242,25 +242,32 @@
             <span v-else class="cl-curso__sin-imagen">
               {{ textoCurso(curso, 'titulo_tarjeta', locale) }}
             </span>
-            <span class="cl-curso__franja">
-              <span class="cl-curso__tipo">
+            <span class="cl-curso__etiquetas">
+              <span class="cl-etiqueta">
                 {{
                   curso.categoria === 'general'
                     ? t('PaginaClases.tipoGeneral')
                     : t('PaginaClases.tipoConversacion')
                 }}
               </span>
-              <span v-if="precioCurso(curso)" class="cl-curso__precio">
+              <span class="cl-etiqueta">
+                {{
+                  curso.tipoCurso === 'cerrado'
+                    ? t('PaginaClases.pagoUnico')
+                    : t('PaginaClases.etiquetaMensual')
+                }}
+              </span>
+              <span v-if="precioCurso(curso)" class="cl-etiqueta cl-etiqueta--precio">
                 <s
                   v-if="precioAntesCurso(curso)"
-                  class="cl-curso__antes"
+                  class="cl-etiqueta__antes"
                   :aria-label="t('PaginaClases.precioAntes', { precio: precioAntesCurso(curso) })"
                   >{{ precioAntesCurso(curso) }}</s
                 >
-                <strong>{{ precioCurso(curso) }}</strong>
+                {{ precioCurso(curso) }}
               </span>
-              <span v-if="detallePagoCurso(curso)" class="cl-curso__detalle">
-                {{ detallePagoCurso(curso) }}
+              <span v-if="fechasCurso(curso)" class="cl-etiqueta">
+                {{ fechasCurso(curso) }}
               </span>
             </span>
           </router-link>
@@ -473,15 +480,11 @@ function precioAntesCurso(c: CursoPromo): string {
   return n == null ? '' : euros(n);
 }
 
-// Fechas fijas: «pago único · 25 ene – 11 mar»; suscripción: nada (ya dice «/ mes»)
-function detallePagoCurso(c: CursoPromo): string {
-  if (c.tipoCurso !== 'cerrado') return '';
-  const partes = [t('PaginaClases.pagoUnico')];
-  if (c.fechaInicio) {
-    const inicio = formatFechaCorta(c.fechaInicio, locale.value);
-    partes.push(c.fechaFin ? `${inicio} – ${formatFechaCorta(c.fechaFin, locale.value)}` : inicio);
-  }
-  return partes.join(' · ');
+// Fechas del curso (solo los de fechas fijas): «25 ene – 11 mar»
+function fechasCurso(c: CursoPromo): string {
+  if (c.tipoCurso !== 'cerrado' || !c.fechaInicio) return '';
+  const inicio = formatFechaCorta(c.fechaInicio, locale.value);
+  return c.fechaFin ? `${inicio} – ${formatFechaCorta(c.fechaFin, locale.value)}` : inicio;
 }
 
 // Precio mensual más bajo de los grupos de suscripción con precio visible
@@ -945,80 +948,69 @@ watch(
 .cl-cursos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 24px;
-  align-items: stretch;
+  gap: 28px 24px;
+  align-items: start;
 }
 .cl-curso {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   text-decoration: none;
+  color: inherit;
+}
+.cl-curso__imagen,
+.cl-curso__sin-imagen {
   border-radius: 18px;
-  overflow: hidden;
-  background: var(--sn-papel, #fffdf8);
   box-shadow: 0 6px 20px rgba(43, 29, 31, 0.12);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
-.cl-curso:hover {
+.cl-curso:hover .cl-curso__imagen,
+.cl-curso:hover .cl-curso__sin-imagen {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px rgba(43, 29, 31, 0.18);
 }
 .cl-curso:focus-visible {
   outline: 3px solid var(--sn-burdeos, #851319);
-  outline-offset: 3px;
+  outline-offset: 4px;
+  border-radius: 18px;
 }
 .cl-curso__imagen {
   display: block;
   width: 100%;
   height: auto;
 }
-/* Franja bajo la imagen: tipo (sello con su color) y precio */
-.cl-curso__franja {
+/* Etiquetas sueltas bajo la imagen, con el color del tipo de curso */
+.cl-curso__etiquetas {
   display: flex;
-  align-content: flex-start;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  flex: 1;
-  padding: 12px 16px;
-  border-top: 3px solid var(--sn-sello);
-  color: var(--sn-tinta, #2b1d1f);
+  gap: 8px;
 }
-.cl-curso__tipo {
-  padding: 4px 12px;
+.cl-etiqueta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-family: var(--sn-fuente-titulos);
   font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--sn-sello);
   background: var(--sn-sello-tenue);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sn-sello) 30%, transparent);
 }
-.cl-curso__precio {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 2px 8px;
-  margin-left: auto;
-  text-align: right;
+.cl-etiqueta--precio {
+  color: #fff;
+  background: var(--sn-sello);
 }
-.cl-curso__precio strong {
-  font-family: var(--sn-fuente-titulos);
-  font-size: 1.1rem;
-}
-.cl-curso__antes {
-  font-size: 0.9rem;
-  color: #67585a;
-}
-.cl-curso__detalle {
-  flex-basis: 100%;
-  text-align: right;
-  font-size: 0.85rem;
-  color: #67585a;
+.cl-etiqueta__antes {
+  font-weight: 600;
+  opacity: 0.8;
 }
 .cl-curso__sin-imagen {
+  background: var(--sn-papel, #fffdf8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1031,10 +1023,12 @@ watch(
   color: var(--sn-tinta, #2b1d1f);
 }
 @media (prefers-reduced-motion: reduce) {
-  .cl-curso {
+  .cl-curso__imagen,
+  .cl-curso__sin-imagen {
     transition: none;
   }
-  .cl-curso:hover {
+  .cl-curso:hover .cl-curso__imagen,
+  .cl-curso:hover .cl-curso__sin-imagen {
     transform: none;
   }
 }
