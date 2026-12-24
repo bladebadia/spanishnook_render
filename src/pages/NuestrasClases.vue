@@ -222,24 +222,25 @@
           {{ t('PaginaClases.gruposAbiertos') }}
         </h3>
         <div v-if="cursosPromo.length" class="cl-cursos">
-          <PromoCard
+          <!-- Cada curso es solo su imagen (el diseño de Paula), que lleva a su página -->
+          <router-link
             v-for="curso in cursosPromo"
             :key="curso.id"
-            :image-src="curso.imagen_tarjeta"
-            :title="textoCurso(curso, 'titulo_tarjeta', locale)"
-            :description="textoCurso(curso, 'texto_tarjeta', locale)"
-            :button-text="botonCurso(curso)"
-            :show-promo="curso.showPromo"
-            :promo-text="promoCurso(curso)"
-            :show-price="curso.showPrice"
-            :price="curso.price"
-            :original-price="curso.originalPrice"
-            :button-link="curso.buttonLink"
-            :fecha-inicio="curso.fechaInicio"
-            :precio-total="precioTotalCurso(curso)"
-            :fechas-curso="fechasCursoCerrado(curso)"
-            :etiquetas="etiquetasCurso(curso)"
-          />
+            :to="curso.buttonLink"
+            class="cl-curso"
+          >
+            <img
+              v-if="curso.imagen_tarjeta"
+              :src="curso.imagen_tarjeta"
+              :alt="textoCurso(curso, 'titulo_tarjeta', locale)"
+              class="cl-curso__imagen"
+              loading="lazy"
+              decoding="async"
+            />
+            <span v-else class="cl-curso__sin-imagen">
+              {{ textoCurso(curso, 'titulo_tarjeta', locale) }}
+            </span>
+          </router-link>
         </div>
         <div v-else class="cl-aviso cl-aviso--vacio">
           <q-icon name="event_available" class="cl-aviso__icono" />
@@ -296,12 +297,10 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, nextTick, watch } from 'vue';
 import '../css/pages/EstilosGenerales.css';
-import PromoCard from '../components/PromoCard.vue';
 import { useI18n } from 'vue-i18n';
 import { supabase } from 'src/supabaseClient';
 import { useRoute } from 'vue-router';
 import { scroll, useMeta } from 'quasar';
-import { formatFechaCorta } from 'src/utils/zonaHoraria';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
 import { elementoDeAncla } from 'src/utils/ancla';
 const route = useRoute();
@@ -426,45 +425,6 @@ const cursosPromo = ref<
   }>
 >([]);
 
-type CursoPromo = (typeof cursosPromo.value)[number];
-
-// Textos por defecto que guarda el panel: en inglés se sustituyen por su traducción
-const BOTON_POR_DEFECTO = 'Más información';
-const PROMO_POR_DEFECTO = '¡Prueba tu clase gratis!';
-const enIngles = computed(() => locale.value.startsWith('en'));
-
-const botonCurso = (c: CursoPromo): string => {
-  if (
-    enIngles.value &&
-    !c.textos_en.boton_tarjeta &&
-    (!c.boton_tarjeta || c.boton_tarjeta === BOTON_POR_DEFECTO)
-  ) {
-    return t('NuestrasClases.masInformacion');
-  }
-  return textoCurso(c, 'boton_tarjeta', locale.value) || t('NuestrasClases.masInformacion');
-};
-
-const promoCurso = (c: CursoPromo): string => {
-  if (
-    enIngles.value &&
-    !c.textos_en.texto_promo &&
-    (!c.texto_promo || c.texto_promo === PROMO_POR_DEFECTO)
-  ) {
-    return t('NuestrasClases.pruebaTuClaseGratis');
-  }
-  return textoCurso(c, 'texto_promo', locale.value) || t('NuestrasClases.pruebaTuClaseGratis');
-};
-
-// Etiquetas de la tarjeta: categoría (con el color de su sello) y formato de pago
-const etiquetasCurso = (c: CursoPromo) => [
-  c.categoria === 'general'
-    ? { texto: t('PaginaClases.tipoGeneral'), clase: 'sn-sello-general' }
-    : { texto: t('PaginaClases.tipoConversacion'), clase: 'sn-sello-conversacion' },
-  c.tipoCurso === 'cerrado'
-    ? { texto: t('PaginaClases.etiquetaPagoUnico') }
-    : { texto: t('PaginaClases.etiquetaMensual') },
-];
-
 // Precio mensual más bajo de los grupos de suscripción con precio visible
 const precioMinimoGrupos = computed(() => {
   const precios = cursosPromo.value
@@ -481,25 +441,6 @@ const resumenGrupos = computed(() => {
     return t('PaginaClases.gruposAbiertosN', { n: cursosPromo.value.length });
   return t('PaginaClases.proximosGrupos');
 });
-
-// Cursos de fechas cerradas: precio total y fechas en vez del precio mensual
-const precioTotalCurso = (c: CursoPromo): string => {
-  if (c.tipoCurso !== 'cerrado' || c.precioTotalCentimos == null) return '';
-  const decimales = c.precioTotalCentimos % 100 === 0 ? 0 : 2;
-  return new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: 'EUR',
-    // '120 €' para importes redondos, '119,50 €' con céntimos
-    minimumFractionDigits: decimales,
-    maximumFractionDigits: decimales,
-  }).format(c.precioTotalCentimos / 100);
-};
-
-const fechasCursoCerrado = (c: CursoPromo): string => {
-  if (c.tipoCurso !== 'cerrado' || !c.fechaInicio) return '';
-  const inicio = formatFechaCorta(c.fechaInicio, locale.value);
-  return c.fechaFin ? `${inicio} – ${formatFechaCorta(c.fechaFin, locale.value)}` : inicio;
-};
 
 async function cargarCursosPromo(): Promise<void> {
   const { data, error } = await supabase
@@ -946,10 +887,50 @@ watch(
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
-.cl-cursos :deep(.q-card) {
-  height: 100%;
+.cl-curso {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sn-papel, #fffdf8);
+  box-shadow: 0 6px 20px rgba(43, 29, 31, 0.12);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.cl-curso:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(43, 29, 31, 0.18);
+}
+.cl-curso:focus-visible {
+  outline: 3px solid var(--sn-burdeos, #851319);
+  outline-offset: 3px;
+}
+.cl-curso__imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cl-curso__sin-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 24px;
+  text-align: center;
+  font-family: var(--sn-fuente-titulos);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--sn-tinta, #2b1d1f);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-curso {
+    transition: none;
+  }
+  .cl-curso:hover {
+    transform: none;
+  }
 }
 
 /* Desplegables de detalles */

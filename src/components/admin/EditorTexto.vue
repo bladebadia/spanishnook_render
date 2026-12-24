@@ -20,7 +20,8 @@
           icon="format_color_text"
           :label="t('adminCursos.editor.color')"
           class="et-boton"
-          @show="guardarSeleccion"
+          no-focus
+          no-refocus
         >
           <div class="et-paleta" role="list">
             <button
@@ -32,6 +33,7 @@
               :style="{ background: c.hex }"
               :title="t(`adminCursos.editor.colores.${c.clave}`)"
               :aria-label="t(`adminCursos.editor.colores.${c.clave}`)"
+              @mousedown.prevent
               @click="aplicar('foreColor', c.hex)"
             />
           </div>
@@ -49,7 +51,7 @@
  * tachado, 4 tamaños, las 2 tipografías de la web, la paleta de colores de la marca,
  * títulos, alineación, listas y enlaces. El HTML se limpia al guardar.
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QEditor } from 'quasar';
 import { COLORES_TEXTO, FUENTES_TEXTO, TAMANOS_TEXTO } from 'src/utils/estiloTexto';
@@ -129,18 +131,30 @@ const definiciones = computed(() => {
   return d;
 });
 
-// Al abrir la paleta el editor pierde la selección: se guarda y se recupera al aplicar
-function guardarSeleccion() {
-  const caret = editor.value?.caret;
-  if (caret?.range) caret.save(caret.range);
+// La paleta se abre sin quitar el foco (no-focus) y las muestras no lo toman al pulsarlas:
+// si el foco acaba en la paleta, el navegador no aplica el color. Además se guarda una
+// copia de la última selección hecha dentro del editor y se recupera antes de aplicarlo.
+let ultimaSeleccion: Range | null = null;
+
+function recordarSeleccion() {
+  const contenido = editor.value?.getContentEl();
+  const sel = document.getSelection();
+  if (!contenido || !sel || sel.rangeCount === 0) return;
+  const rango = sel.getRangeAt(0);
+  if (contenido.contains(rango.commonAncestorContainer)) ultimaSeleccion = rango.cloneRange();
 }
+
+onMounted(() => document.addEventListener('selectionchange', recordarSeleccion));
+onBeforeUnmount(() => document.removeEventListener('selectionchange', recordarSeleccion));
 
 function aplicar(cmd: string, valor: string) {
   const e = editor.value;
-  if (!e) return;
-  e.caret.restore();
+  const contenido = e?.getContentEl() as HTMLElement | undefined;
+  if (!e || !contenido) return;
+  const rango = ultimaSeleccion;
+  contenido.focus({ preventScroll: true });
+  if (rango) e.caret.save(rango.cloneRange());
   e.runCmd(cmd, valor);
-  e.focus();
 }
 </script>
 

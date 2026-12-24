@@ -83,12 +83,10 @@
             style="font-size: 1rem"
           />
         </q-no-ssr>
-        <div class="q-ma-none q-pa-none">
-          <img round src="/img/Logotexto_500.png" alt="Logo Spanish nook" class="logo-responsivo" />
-        </div>
-        <div>
+        <router-link to="/" class="sn-marca">
+          <img src="/img/Logotexto_500.png" alt="" class="logo-responsivo" />
           <q-toolbar-title class="spanishnook-titl"> SpanishNook </q-toolbar-title>
-        </div>
+        </router-link>
 
         <!-- Navegación desktop - Siempre visible en DOM, oculto con CSS -->
         <div class="nav-container" v-if="showDesktopNav">
@@ -540,6 +538,22 @@ defineExpose({ $q, t });
   justify-content: center;
 }
 
+/* Logo y nombre: enlace al inicio */
+.sn-marca {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+.sn-marca .q-toolbar__title {
+  flex: 0 0 auto;
+}
+.sn-marca:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 /* Logo responsivo */
 .logo-responsivo {
   height: auto;
