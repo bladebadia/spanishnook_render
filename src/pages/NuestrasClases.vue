@@ -126,17 +126,6 @@
           </li>
         </ul>
 
-        <div class="cl-acciones">
-          <q-btn
-            color="primary"
-            unelevated
-            no-caps
-            size="lg"
-            class="cl-boton"
-            :label="t('PaginaClases.reservarClase')"
-            to="/Reservas"
-          />
-        </div>
 
         <div class="cl-aviso sn-nota">
           <q-icon name="savings" class="cl-aviso__icono" />
@@ -861,6 +850,10 @@ watch(
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px 32px;
+}
+/* Los packs van justo después de la lista de puntos */
+.cl-checks + .cl-aviso {
+  margin-top: 32px;
 }
 @media (min-width: 700px) {
   .cl-checks {
