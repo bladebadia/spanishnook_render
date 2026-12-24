@@ -36,6 +36,23 @@ export function lenisActivo(): Lenis | null {
   return lenis;
 }
 
+/**
+ * Lleva la página a una altura. Con Lenis activo hay que pedírselo a él: si se mueve el
+ * scroll por fuera mientras Lenis aún se desliza (tras girar la rueda), Lenis ignora ese
+ * movimiento y devuelve la página a donde iba: el salto «va y vuelve».
+ */
+export function desplazarA(top: number, opciones: { suave?: boolean } = {}): void {
+  if (lenis) {
+    lenis.resize(); // la página puede haber crecido (otra página, datos recién cargados)
+    lenis.scrollTo(
+      top,
+      opciones.suave ? { duration: 0.6, force: true } : { immediate: true, force: true },
+    );
+    return;
+  }
+  window.scrollTo({ top, left: 0, behavior: opciones.suave ? 'smooth' : 'auto' });
+}
+
 function scrollSuaveActivado(): boolean {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const param = new URLSearchParams(window.location.search).get('suave');

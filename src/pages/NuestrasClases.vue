@@ -316,11 +316,11 @@ import '../css/pages/EstilosGenerales.css';
 import { useI18n } from 'vue-i18n';
 import { supabase } from 'src/supabaseClient';
 import { useRoute } from 'vue-router';
-import { scroll, useMeta } from 'quasar';
+import { useMeta } from 'quasar';
+import { desplazarA } from 'src/boot/movimiento';
 import { textoCurso, type TextosEn } from 'src/utils/textoCurso';
 import { elementoDeAncla } from 'src/utils/ancla';
 const route = useRoute();
-const { getScrollTarget, setVerticalScrollPosition } = scroll;
 const { t, locale } = useI18n();
 
 // Animaciones (GSAP): las marcadas con en la plantilla
@@ -377,9 +377,7 @@ function euros(cantidad: number): string {
 function scrollDirecto(hash: string, offset = 80) {
   const el = elementoDeAncla(hash);
   if (!el) return;
-  const target = getScrollTarget(el);
-  const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  setVerticalScrollPosition(target, top, 250);
+  desplazarA(el.getBoundingClientRect().top + window.scrollY - offset, { suave: true });
 }
 
 // Botones del selector: baja a la sección y deja el ancla en la URL para compartirla

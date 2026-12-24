@@ -9,6 +9,7 @@ import { watch } from 'vue';
 import routes from './routes';
 import { obtenerSesion, useAuth } from 'src/stores/auth';
 import { elementoDeAncla } from 'src/utils/ancla';
+import { desplazarA, lenisActivo } from 'src/boot/movimiento';
 
 /*
  * If not building with SSR mode, you can
@@ -29,19 +30,28 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   const Router = createRouter({
     routes,
     scrollBehavior(to, _from, savedPosition) {
-      if (savedPosition) return savedPosition;
+      // Con el scroll suave (Lenis) activo, la posición se le pide a él y el router no
+      // mueve nada: si no, un deslizamiento de la rueda aún en marcha devolvía la página
+      // a donde iba ("va y vuelve"). Sin Lenis, el router coloca el scroll como siempre.
+      const colocar = (top: number) => {
+        if (lenisActivo()) {
+          desplazarA(top);
+          return false as const;
+        }
+        return { left: 0, top };
+      };
+      if (savedPosition) return colocar(savedPosition.top);
       if (to.hash) {
         // Scroll directo (sin animación) con offset del header
         return new Promise((resolve) => {
           requestAnimationFrame(() => {
             const el = elementoDeAncla(to.hash);
-            if (!el) return resolve({ left: 0, top: 0 });
-            const top = el.getBoundingClientRect().top + window.scrollY - 80;
-            resolve({ left: 0, top, behavior: 'auto' });
+            if (!el) return resolve(colocar(0));
+            resolve(colocar(el.getBoundingClientRect().top + window.scrollY - 80));
           });
         });
       }
-      return { left: 0, top: 0 };
+      return colocar(0);
     },
     // Leave this as is and make changes in quasar.conf.js instead!
     // quasar.conf.js -> build -> vueRouterMode
